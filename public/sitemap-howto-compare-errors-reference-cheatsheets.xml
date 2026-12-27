@@ -47,7 +47,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/category/bestpractices/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/compare/clickhouse-vs-druid/</loc>
@@ -450,6 +450,14 @@
     <lastmod>2026-12-19</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/compare/airflow-sensor-poke-vs-reschedule-vs-deferrable/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/compare/airflow-xcom-vs-task-state-store-vs-object-storage/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/compare/great-expectations-vs-soda/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -811,15 +819,15 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-set-slas-and-alerts-in-airflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-control-catchup-and-backfill-behaviour-in-airflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-datasets-and-data-aware-scheduling-in-airflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-choose-celery-or-kubernetes-executor-in-airflow/</loc>
@@ -855,11 +863,11 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-test-dags-in-airflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-trigger-dags-via-the-rest-api-in-airflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-write-deferrable-operators-in-airflow/</loc>
@@ -867,7 +875,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-custom-timetables-in-airflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-params-in-airflow-dags/</loc>
@@ -875,11 +883,75 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-use-callbacks-in-airflow/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-emit-lineage-with-openlineage-in-airflow/</loc>
     <lastmod>2026-12-19</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-clear-and-rerun-failed-tasks-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-use-depends-on-past-without-deadlocks-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-alert-task-failures-to-slack-and-email-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-manage-metadata-database-growth-db-clean-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-upgrade-airflow-2-to-3-breaking-changes/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-keep-dag-parsing-fast-dag-processor-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-template-dates-logical-date-data-interval-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-run-scheduler-dag-processor-triggerer-in-production-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-replace-externaltasksensor-with-asset-scheduling-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-ship-task-logs-to-remote-storage-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-deploy-dags-with-git-bundles-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-schedule-warehouse-loads-by-timezone-dst-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-migrate-imports-to-task-sdk-airflow-sdk/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-event-driven-scheduling-asset-watcher-rest-api-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-asset-partitioning-rerun-changed-partition-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/how-to/how-to-human-in-the-loop-approval-gates-in-airflow/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/how-to/how-to-deduplicate-rows-in-bigquery/</loc>
@@ -2518,6 +2590,70 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-dagrun-stuck-running-no-active-tasks-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-task-instance-did-not-exist-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-scheduler-triggerer-heartbeat-jobs-check-failed-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-pool-does-not-exist-task-never-schedules-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-deferred-task-never-resumes-triggerer-blocked-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-task-queued-celery-queue-no-worker-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-dag-not-found-stale-git-bundle-refresh-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-task-stuck-queued-timeout-no-logs-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-task-stuck-scheduled-pool-concurrency-full-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-schedule-interval-typeerror-upgrade-3-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-downstream-task-skipped-after-branching-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-externaltasksensor-poking-forever-logical-date-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-kubernetes-pod-pending-imagepullbackoff-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-rest-api-trigger-401-403-422-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-asset-consumer-dag-never-triggers-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/errors/airflow-sla-miss-alerts-stopped-after-upgrade-3-error/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/errors/snowflake-sql-compilation-error-object-does-not-exist/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -3206,6 +3342,38 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-config-reference-settings-that-matter/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-trigger-rules-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-dag-run-task-instance-states-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-template-variables-macros-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-3-import-migration-map-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-scheduling-cron-timetable-asset-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-pools-concurrency-knobs-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/reference/airflow-asset-expressions-partition-mappers-reference/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-window-functions-reference/</loc>
     <lastmod>2026-12-19</lastmod>
   </url>
@@ -3307,7 +3475,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/airflow-db-cli-reference/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/reference/snowflake-credits-cost-model-explained/</loc>
@@ -3363,7 +3531,7 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/airflow-best-practices/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/snowflake-streams-tasks-interview/</loc>
@@ -3635,6 +3803,10 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/cheatsheets/dbt-mesh-governance/</loc>
+    <lastmod>2026-12-27</lastmod>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/cheatsheets/airflow-stuck-task-triage/</loc>
     <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>

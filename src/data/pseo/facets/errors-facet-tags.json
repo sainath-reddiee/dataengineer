@@ -2255,6 +2255,214 @@
         "dataLossRisk": false,
         "fixTime": "under-an-hour"
       }
+    },
+    {
+      "slug": "airflow-dagrun-stuck-running-no-active-tasks-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-task-instance-did-not-exist-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "not-found",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-scheduler-triggerer-heartbeat-jobs-check-failed-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-pool-does-not-exist-task-never-schedules-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-deferred-task-never-resumes-triggerer-blocked-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-task-queued-celery-queue-no-worker-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-dag-not-found-stale-git-bundle-refresh-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "not-found",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-task-stuck-queued-timeout-no-logs-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-task-stuck-scheduled-pool-concurrency-full-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-schedule-interval-typeerror-upgrade-3-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "version-compatibility",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-downstream-task-skipped-after-branching-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-externaltasksensor-poking-forever-logical-date-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-kubernetes-pod-pending-imagepullbackoff-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "resource-oom",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-rest-api-trigger-401-403-422-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "permissions-access",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-asset-consumer-dag-never-triggers-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "blocks-pipeline",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
+    },
+    {
+      "slug": "airflow-sla-miss-alerts-stopped-after-upgrade-3-error",
+      "facets": {
+        "platform": "airflow",
+        "platformLabel": "Airflow",
+        "secondaryPlatforms": [],
+        "errorType": "scheduling-state",
+        "secondaryErrorTypes": [],
+        "severity": "warning",
+        "dataLossRisk": false,
+        "fixTime": "under-an-hour"
+      }
     }
   ]
 }

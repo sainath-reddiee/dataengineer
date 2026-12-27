@@ -2760,6 +2760,27 @@ export const CHEATSHEET_FACETS = {
       "dbt Mesh governance",
       "cross-project ref"
     ]
+  },
+"airflow-stuck-task-triage": {
+    "platforms": [
+      "airflow"
+    ],
+    "topics": [
+      "orchestration",
+      "troubleshooting"
+    ],
+    "level": "Intermediate",
+    "printable": null,
+    "searchTerms": [
+      "State map: owner and first check",
+      "First five checks before touching the Dag",
+      "Queued: executor and queue checks",
+      "Scheduled: pools and concurrency",
+      "Deferred and reschedule waits",
+      "Commands for component sanity",
+      "Running but not progressing",
+      "Escalation decision table"
+    ]
   }
 };
 

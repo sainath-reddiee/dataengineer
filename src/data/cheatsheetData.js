@@ -1550,135 +1550,241 @@ models:
   // 10. Airflow Best Practices
   // ────────────────────────────────────────────
   {
-    slug: 'airflow-best-practices',
-    title: 'Apache Airflow Best Practices for Production',
-    shortDescription: 'Production-hardened Airflow best practices for DAG design, task management, monitoring, and deployment. Avoid common pitfalls that cause pipeline failures.',
-    category: 'bestpractices',
-    difficulty: 'Intermediate',
-    lastUpdated: '2026-12-19',
-    intro: "Airflow at scale is where DAG authoring skill separates from distributed-scheduler operations knowledge. The DAGs that survive production: **idempotent tasks** (rerunning a task produces the same result), **externalized state** (don't store data in XCom; store pointers to S3/GCS), **clear retry semantics** (retry on transient failures, not on logic bugs), **TaskFlow API over the classic operator pattern** in Airflow 2.x, and **sensible DAG parsing** (don't do heavy work at module import time).\n\nThis cheat sheet is opinionated patterns from managed Airflow at scale (MWAA, Composer, Astronomer) and self-hosted Kubernetes deployments. If you follow half of these you'll avoid 80% of Airflow pain.\n\n### The patterns that matter most in production\n\n**(1) Make every task idempotent.** A task that processes yesterday's events must produce the same output whether it runs once or five times. Use MERGE/UPSERT with deduplication keys, not INSERT-only. Delete-then-insert is also idempotent (and easier to reason about for batch).\n\n**(2) Parameterize by data_interval_start / data_interval_end, not execution_date.** In Airflow 2.2+, `execution_date` is deprecated. `data_interval_start` is the start of the interval, `data_interval_end` is the end. For daily DAGs at midnight, `data_interval_start = yesterday 00:00`, `data_interval_end = today 00:00`. This is what your SQL should filter on.\n\n**(3) Heavy imports belong inside task functions, not at module top level.** The scheduler re-parses DAGs every 30 seconds. If your DAG imports pandas/spark at the top, every parse burns CPU. Move heavy imports inside the `@task` function body.\n\n**(4) Use KubernetesPodOperator or ECS/Fargate operators for heavy work.** Don't run pandas pipelines inside the Airflow worker. Spin up a pod/container for the heavy lifting. Airflow becomes the orchestrator, not the compute.\n\n**(5) Use Connections and Variables, never hardcoded secrets.** Store DB creds in Airflow Connections (backed by Secrets Manager in production). Store config in Variables. Code should reference by connection_id and var key only.\n\n**(6) Test DAGs with `airflow dags test` before merging.** `airflow dags test my_dag 2026-04-09` runs a DAG end-to-end locally without scheduler state. It's the closest to \"unit test for a DAG\" Airflow offers.",
-    whenToUse: {
-      use: [
-        "You're setting up a new Airflow deployment and need opinionated defaults",
-        "You're debugging flaky tasks and suspect idempotency issues",
-        "You're on MWAA/Composer/Astronomer and hitting parse timeouts",
-        "You're migrating DAGs from Airflow 1.x to 2.x",
-        "You're reviewing DAGs in PR and need a checklist"
-      ],
-      avoid: [
-        "You need Airflow CLI syntax reference — use the Airflow essentials cheat sheet",
-        "You need to decide between Airflow and Dagster/Prefect — this assumes Airflow",
-        "You need deep Kubernetes/Helm operations — this focuses on the DAG layer",
-        "You're new to Airflow — start with the essentials cheat sheet first"
+  "slug": "airflow-best-practices",
+  "title": "Apache Airflow Best Practices for Production",
+  "shortDescription": "Production Airflow 3 best practices: idempotent tasks, asset scheduling, deadline alerting, light DAG parsing, DagBag tests, and bounded backfills.",
+  "category": "bestpractices",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "Airflow at scale separates DAG authoring skill from distributed-scheduler operations. The DAGs that survive production share habits: **idempotent tasks** whose rerun produces the same partition, **externalised state** with XCom carrying URIs rather than data, **retry semantics** that distinguish transient failure from logic bugs, **light DAG files** the dag processor can parse continuously, and **asset scheduling** where data readiness, not padded cron, drives consumers.\n\nVersion framing is part of the practice now. Airflow 3.4.1 is current, authoring imports come from `airflow.sdk`, Datasets are Assets, SLAs were removed in favour of experimental Deadline Alerts, catchup defaults off, and backfills are scheduler-managed. Patterns copied from Airflow 2 tutorials, including `schedule_interval`, `sla=`, and Dataset imports, should be treated as migration debt.\n\n### Patterns that matter most\n\n**(1) Make every task idempotent.** Merge on keys or delete-then-insert the partition for the logical date, so retries, clears, and backfills converge instead of duplicating.\n\n**(2) Template from the interval, deliberately.** Airflow 3 cron uses trigger semantics by default; interval loads should choose a data-interval timetable and filter on `data_interval_start` and `data_interval_end`.\n\n**(3) Keep top-level DAG code light.** Heavy imports, API calls, and Variable lookups at module scope tax every parse. Defer them into task callables.\n\n**(4) Schedule consumers on assets.** Producer outlets and consumer asset expressions replace sensor waiting and cron offsets, paired with absence monitoring for silent producers.\n\n**(5) Alert on failure, lateness, and absence separately.** Failure callbacks, Deadline Alerts, and output freshness checks answer different questions and should not share one noisy channel.",
+  "whenToUse": {
+    "use": [
+      "Setting production defaults for a new Airflow 3 deployment",
+      "Reviewing DAGs for idempotency, parsing cost, and alerting gaps",
+      "Migrating Airflow 2 patterns such as Datasets and SLAs to 3.x equivalents",
+      "Debugging flaky tasks, stuck runs, and unsafe backfills"
+    ],
+    "avoid": [
+      "CLI syntax lookup, which the Airflow essentials sheet covers",
+      "Choosing between orchestrators, since this sheet assumes Airflow",
+      "Deep Kubernetes or Helm operations beyond DAG-layer practice"
+    ]
+  },
+  "sections": [
+    {
+      "title": "DAG Design Principles",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Keep DAG files lightweight",
+          "detail": "The dag processor parses DAG files continuously. Heavy imports, database calls, and API calls at module scope slow parsing for every DAG; move them inside task callables.",
+          "checked": true
+        },
+        {
+          "label": "State schedule and catchup explicitly",
+          "detail": "Airflow 3 defaults catchup off and cron to trigger semantics. Explicit schedule, start_date, and catchup values document intent across environments.",
+          "checked": true
+        },
+        {
+          "label": "Bound concurrency with max_active_runs and pools",
+          "detail": "Overlapping runs and unbounded backfills corrupt partitions and saturate shared warehouse capacity. Bound both, then raise deliberately.",
+          "checked": true
+        },
+        {
+          "label": "Use TaskGroups; SubDAGs are removed",
+          "detail": "SubDAG support was removed in Airflow 3. TaskGroups provide visual grouping without the old deadlock and scheduling problems.",
+          "checked": true
+        },
+        {
+          "label": "Make every task idempotent",
+          "detail": "Merge on keys, delete-then-insert the partition, or overwrite deterministic paths so retries and backfills converge.",
+          "checked": true
+        },
+        {
+          "label": "Use trigger rules deliberately",
+          "detail": "Rules such as all_done run tasks regardless of upstream outcome and can mask failures; reserve them for cleanup and notification.",
+          "checked": false
+        }
       ]
     },
-    sections: [
-      {
-        title: 'DAG Design Principles',
-        type: 'checklist',
-        items: [
-          { label: 'Keep DAG files lightweight — no heavy imports at module level', detail: 'Airflow parses all DAG files every 30 seconds. Heavy imports (pandas, sqlalchemy) in the module scope slow down the scheduler. Move imports inside task callables.', checked: true },
-          { label: 'Set catchup=False unless you need historical backfills', detail: 'catchup=True with a start_date months ago triggers hundreds of DAG runs. Set False by default and use manual backfills (airflow dags backfill) when needed.', checked: true },
-          { label: 'Use max_active_runs=1 for ETL DAGs', detail: 'Prevents overlapping runs that can cause data corruption or duplicate processing. Allow >1 only for independent, idempotent workloads.', checked: true },
-          { label: 'Use TaskGroups instead of SubDAGs', detail: 'SubDAGs are deprecated and have known deadlock issues. TaskGroups provide the same visual grouping without the operational problems.', checked: true },
-          { label: 'Make every task idempotent', detail: 'Running a task twice with the same input should produce the same output. Use MERGE instead of INSERT, truncate-then-load patterns, and deterministic file naming.', checked: true },
-          { label: 'Don\'t use trigger_rule="all_done" carelessly', detail: 'all_done runs the task regardless of upstream success/failure. This can mask failures and propagate bad data. Use it only for cleanup or notification tasks.', checked: false },
+    {
+      "title": "Task Management",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Retry transient failures only",
+          "detail": "Two or three retries with backoff suit API and warehouse transients. Logic bugs should fail fast and page, not retry into the same error.",
+          "checked": true
+        },
+        {
+          "label": "Connections and secret backends, never literals",
+          "detail": "Reference credentials by connection id from a secrets backend. DAG code lives in git and must not carry secrets, including in asset URIs or conf.",
+          "checked": true
+        },
+        {
+          "label": "XCom carries URIs and small metadata",
+          "detail": "XCom payloads pass through the metadata database. Store data in object storage or the warehouse and pass pointers.",
+          "checked": true
+        },
+        {
+          "label": "Template dates from logical date and interval",
+          "detail": "Use logical_date and data interval fields for partitioning, never wall-clock now, and handle manually triggered runs that may carry no logical date.",
+          "checked": true
+        },
+        {
+          "label": "Keep SQL reviewable",
+          "detail": "Store substantial SQL in versioned files or dbt models rather than inline strings, so changes diff and test cleanly.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Assets, Deadlines, and Alerting",
+      "type": "callout",
+      "items": [
+        {
+          "variant": "tip",
+          "title": "Assets replaced Datasets",
+          "body": "Data-aware scheduling arrived as Datasets in Airflow 2.4 and became Assets in Airflow 3. Producer outlets emit asset events; consumers schedule on asset expressions. Airflow 3.4 creates one consumer run per event by default, with batch_asset_events restoring coalescing."
+        },
+        {
+          "variant": "warning",
+          "title": "SLAs were removed; Deadline Alerts are experimental",
+          "body": "The sla argument and sla_miss_callback do not exist in Airflow 3. Deadline Alerts, added in 3.1 and experimental through 3.4, fire AsyncCallback in the triggerer or SyncCallback through the executor when a run passes its deadline unfinished."
+        },
+        {
+          "variant": "tip",
+          "title": "Alert on absence as well as failure",
+          "body": "A paused DAG or dead producer creates no run to fail. Pair failure callbacks and deadline alerts with freshness checks on output data."
+        },
+        {
+          "variant": "info",
+          "title": "Callback errors hide in dag processor logs",
+          "body": "Manual UI state changes fire no callbacks, and callback exceptions surface in dag processor logs rather than task logs. Test alerting by genuinely failing a staging task."
+        }
+      ]
+    },
+    {
+      "title": "Deployment and CI/CD",
+      "type": "tips",
+      "items": [
+        "Deploy DAGs through git review, with DagBag parse tests asserting import_errors is empty on production Airflow and provider versions",
+        "Test task logic as plain functions, render templates in tests, and run one logical date twice to prove idempotency",
+        "Pin Airflow, provider, and Python versions; provider upgrades change operator behaviour silently",
+        "Trigger from CI through REST API v2 with a scoped JWT, explicit logical_date, and run-state monitoring until terminal",
+        "Preview backfill dates with a dry run, choose reprocessing behaviour, and bound concurrency before starting"
+      ]
+    },
+    {
+      "title": "Production Defaults at a Glance",
+      "type": "table",
+      "columns": [
+        "Area",
+        "Default",
+        "Why"
+      ],
+      "items": [
+        [
+          "Schedule",
+          "Explicit schedule and catchup",
+          "Airflow 3 changed both defaults"
         ],
-      },
-      {
-        title: 'Task Management',
-        type: 'checklist',
-        items: [
-          { label: 'Set meaningful retries and retry_delay', detail: 'retries=2, retry_delay=timedelta(minutes=5) handles most transient failures (API timeouts, network blips). Don\'t retry indefinitely — fail fast for persistent errors.', checked: true },
-          { label: 'Use Airflow Variables and Connections — never hardcode credentials', detail: 'Store secrets in Airflow Connections (encrypted). Use Variables for config values. Or better: integrate with a secrets backend (AWS Secrets Manager, HashiCorp Vault).', checked: true },
-          { label: 'Keep XCom payloads small (<48KB)', detail: 'XComs are stored in the metadata database. Large payloads (dataframes, file contents) bloat the DB and slow the scheduler. Write large data to S3/GCS and pass the path via XCom.', checked: true },
-          { label: 'Use execution_date for partitioning, not datetime.now()', detail: 'execution_date is deterministic and enables proper backfills. datetime.now() makes tasks non-idempotent and breaks reruns.', checked: true },
-          { label: 'Store SQL in separate files, not inline strings', detail: 'Put SQL in a /sql directory and reference with SnowflakeOperator(sql=\'sql/transform.sql\'). Easier to version, review, and test than inline SQL strings.', checked: true },
+        [
+          "Retries",
+          "2-3 with exponential backoff",
+          "Transients self-heal; logic bugs fail fast"
         ],
-      },
-      {
-        title: 'Monitoring & Alerting',
-        type: 'callout',
-        items: [
-          { variant: 'tip', title: 'Alert on Freshness, Not Removed SLAs', body: 'The sla parameter was removed in Airflow 3 (deadline alerts are its replacement). Alert on task-failure callbacks plus a data-freshness check on the output table, so a DAG that succeeds late with stale data still pages someone. (Legacy Airflow 2 spelling was sla=timedelta(hours=2) means "this task should complete within 2 hours of the DAG\'s execution_date."' },
-          { variant: 'tip', title: 'Use on_failure_callback for Custom Alerts', body: 'Define a callback function that sends Slack/PagerDuty alerts on task failure. More flexible than email_on_failure and can include context like task logs, execution date, and error messages.' },
-          { variant: 'warning', title: 'Monitor the Scheduler Health', body: 'A common production issue: the scheduler falls behind or stops parsing DAGs. Monitor scheduler heartbeat, DAG file processing time, and the task instance queue length. Set up alerts for scheduler lag exceeding 5 minutes.' },
-          { variant: 'info', title: 'Use DAG Tags for Organization', body: 'tags=[\'etl\', \'daily\', \'team:data-eng\'] enables filtering in the Airflow UI. With hundreds of DAGs, tags are the primary way teams find and monitor their pipelines. Adopt a consistent tagging convention early.' },
+        [
+          "Idempotency",
+          "Partition overwrite or merge",
+          "Retries and backfills must never double-load"
         ],
-      },
-      {
-        title: 'Deployment & CI/CD',
-        type: 'tips',
-        items: [
-          'Use a Git-based deployment workflow: PR → review → merge to main → deploy DAGs to production',
-          'Test DAGs locally with airflow dags test before deploying — catches import errors and logic bugs',
-          'Pin all Python and provider package versions in requirements.txt to prevent surprise breakage',
-          'Use Docker/Kubernetes for consistent environments across dev, staging, and production',
-          'Implement DAG integrity tests in CI: parse all DAG files, check for import errors, validate task dependencies',
-          'Use Airflow\'s REST API or CLI for programmatic DAG management in CI/CD pipelines',
-          'Deploy DAG files separately from Airflow infrastructure — DAGs change frequently, Airflow version changes are infrequent',
+        [
+          "XCom",
+          "URIs and small metadata only",
+          "Payloads live in the metadata DB"
         ],
-      },
-      {
-        title: "Production Defaults at a Glance",
-        type: "table",
-        columns: ["Area", "Default", "Why"],
-        items: [
-          ["Schedule & catchup", "schedule= set explicitly; catchup chosen, not inherited", "Airflow 3 flipped both defaults (None / False)"],
-          ["Retries", "retries=2-3, exponential backoff", "Transient API/warehouse failures self-heal; logic bugs still fail fast"],
-          ["Idempotency", "Re-running a logical date overwrites/merges its partition", "Backfills and retries must never double-load"],
-          ["XCom", "URIs and small metadata only", "Payloads live in the metadata DB; data belongs in object storage"],
-          ["Parsing", "No heavy imports or DB calls at DAG-file top level", "The scheduler re-parses DAG files constantly"],
-          ["Secrets", "Connections / secret backend, never literals", "DAG code is in git; credentials must not be"],
-          ["Alerting", "on_failure_callback + output freshness check", "Catches failed tasks and successful-but-stale runs"],
-          ["Versioning", "Pin Airflow + provider versions", "Provider upgrades change operator behaviour silently"],
+        [
+          "Parsing",
+          "No heavy top-level code",
+          "Dag processor parses continuously"
         ],
-      },
-      {
-        title: "A Production-Shaped TaskFlow DAG (Airflow 3)",
-        type: "code",
-        language: "python",
-        code: `from airflow.sdk import dag, task
-from pendulum import datetime
-from datetime import timedelta
-
-@dag(schedule="@daily", start_date=datetime(2026, 1, 1), catchup=False,
-     max_active_runs=1, tags=["etl"],
-     default_args={"retries": 3, "retry_delay": timedelta(minutes=5),
-                   "retry_exponential_backoff": True})
-def orders_daily():
-    @task
-    def extract(ds=None):
-        return f"s3://raw/orders/dt={ds}/"   # URI via XCom, data in S3
-
-    @task
-    def load(uri: str, ds=None):
-        ...  # MERGE into the dt=ds partition: reruns are idempotent
-
-    load(extract())
-
-orders_daily()`,
-      },
-      {
-        title: "Field Rules From Production Airflow",
-        type: "tips",
-        items: [
-          "Top-level DAG code runs on every parse: no API calls, no Variable.get, no heavy imports at module scope",
-          "Backfills are a feature of idempotent tasks, not a separate system — design the partition overwrite first",
-          "Sensor poke mode holds a worker slot; deferrable/reschedule mode exists for waits longer than a few minutes",
-          "depends_on_past=True serializes history and turns one bad day into a queue; use it only for true stateful loads",
-          "Test DAGs in CI with an import check plus airflow dags test on a sample date before merge",
-          "Freshness alerting on output tables catches the failures task callbacks cannot: success with stale data",
+        [
+          "Cross-DAG",
+          "Assets over sensors or cron offsets",
+          "Readiness beats guessed timing"
         ],
-      },
-    ],
-    faqs: [
-      { question: 'Should I use Airflow or Dagster/Prefect?', answer: 'Airflow is the industry standard with the largest ecosystem and community. Choose Airflow if: your team already knows it, you need extensive operator libraries, or you\'re running on managed services (MWAA, Cloud Composer, Astronomer). Consider Dagster/Prefect if: starting fresh, want better local development experience, or prefer software-defined assets over task-based orchestration.' },
-      { question: 'How do I handle DAG dependencies (cross-DAG)?', answer: 'Options: (1) TriggerDagRunOperator — triggers another DAG at a specific point. (2) ExternalTaskSensor — waits for a task in another DAG to complete. (3) Datasets (Airflow 2.4+) — data-aware scheduling where DAGs trigger when upstream data is updated. Datasets are the recommended modern approach.' },
-    ],
-    relatedSlugs: ['airflow-essentials', 'dbt-best-practices'],
-    relatedArticles: ['/articles/snowflake-dbt-projects-airflow-orchestration', '/articles/dynamic-airflow-dags-snowflake-metadata'],
-  },
+        [
+          "Alerting",
+          "Failure callback + deadline + freshness",
+          "Catches failed, late, and absent runs"
+        ],
+        [
+          "Backfill",
+          "Dry run, behaviour, bounded runs",
+          "History reprocessing is a capacity decision"
+        ]
+      ]
+    },
+    {
+      "title": "A Production-Shaped TaskFlow DAG (Airflow 3)",
+      "type": "code",
+      "language": "python",
+      "code": "import pendulum\nfrom datetime import timedelta\nfrom airflow.sdk import Asset, dag, task\n\norders = Asset(\"snowflake://analytics/orders\")\n\n@dag(schedule=\"@daily\", start_date=pendulum.datetime(2026, 12, 1),\n     catchup=False, max_active_runs=1, tags=[\"etl\"],\n     default_args={\"retries\": 3, \"retry_delay\": timedelta(minutes=5),\n                   \"retry_exponential_backoff\": True})\ndef orders_daily():\n    @task\n    def extract(data_interval_start=None):\n        return f\"s3://raw/orders/dt={data_interval_start.date()}/\"\n\n    @task(outlets=[orders])\n    def load(uri: str, data_interval_start=None):\n        ...  # MERGE into the interval partition; reruns converge\n\n    load(extract())\n\norders_daily()"
+    },
+    {
+      "title": "Field Rules From Production Airflow",
+      "type": "tips",
+      "items": [
+        "Top-level DAG code runs on every parse: no API calls, no Variable.get, no heavy imports at module scope",
+        "Backfills are a feature of idempotent tasks; design the partition overwrite before the reprocessing range",
+        "Sensor poke mode holds a worker slot; deferrable or reschedule mode exists for waits longer than a few minutes",
+        "depends_on_past serialises history and turns one bad day into a queue; reserve it for true stateful loads",
+        "Freshness alerting on output tables catches success with stale data, which task callbacks cannot see",
+        "Metadata database growth is an operations task: schedule db clean with dry runs and retention that audit needs"
+      ]
+    },
+    {
+      "title": "Operations and Recovery",
+      "type": "tips",
+      "items": [
+        "Clear and rerun failed tasks for the affected logical date instead of triggering a fresh run that loses interval identity",
+        "Check pools and max_active_runs before blaming the scheduler for queued tasks that never start",
+        "Monitor scheduler and triggerer heartbeat, dag processor parse time, and metadata database growth as platform signals",
+        "Keep a runbook per paging alert with owner, first checks, and the safe rerun procedure for that DAG",
+        "Review deadline and freshness alert quality quarterly, deleting alerts nobody acts on"
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Should Airflow or Dagster/Prefect be chosen?",
+      "answer": "Airflow suits teams that value its provider ecosystem, installed base, and managed-service options. Dagster centres software-defined assets and Prefect centres Python-native flows. Existing skills, hiring, and warehouse integrations usually decide more than feature lists."
+    },
+    {
+      "question": "How are cross-DAG dependencies handled in Airflow 3?",
+      "answer": "Prefer asset scheduling: producer tasks declare outlets and consumer DAGs schedule on asset expressions. ExternalTaskSensor remains for cases assets cannot express, and TriggerDagRunOperator fits explicit imperative triggering. Datasets were the Airflow 2 name for assets."
+    },
+    {
+      "question": "What replaced SLAs for lateness alerting?",
+      "answer": "Deadline Alerts, added in Airflow 3.1 and experimental through 3.4. A reference plus interval defines the deadline and a callback fires while the run is still late. Pair them with output freshness checks for absent runs."
+    },
+    {
+      "question": "How is a backfill run safely?",
+      "answer": "Prove task idempotency for one logical date, dry-run the date range, choose reprocessing behaviour (none, failed, or completed), bound max_active_runs and pools, then verify early partitions before the full range proceeds."
+    }
+  ],
+  "relatedSlugs": [
+    "airflow-essentials",
+    "airflow-stuck-task-triage",
+    "dbt-best-practices"
+  ],
+  "relatedArticles": [
+    "/articles/airflow-asset-data-aware-scheduling-data-quality-gates",
+    "/articles/snowflake-dbt-projects-airflow-orchestration",
+    "/articles/cosmos-dbt-airflow-production-pattern"
+  ]
+},
 
   // ════════════════════════════════════════════
   // EXPERT-LEVEL SNOWFLAKE INTERVIEW QUESTIONS
@@ -10288,6 +10394,268 @@ WHERE d.customer_id IS NULL
   "relatedArticles": [
     "/articles/data-contracts-dbt-model-contracts-ci-breaking-changes",
     "/articles/dbt-exposures-metrics-semantic-layer-governance"
+  ]
+},
+{
+  "slug": "airflow-stuck-task-triage",
+  "title": "Airflow Stuck Task Triage Cheat Sheet",
+  "shortDescription": "Airflow stuck-task triage by state: queued, scheduled, deferred, up_for_reschedule, and running checks with first actions for Airflow 3.4.",
+  "category": "orchestration",
+  "difficulty": "Intermediate",
+  "lastUpdated": "2026-12-27",
+  "intro": "A stuck Airflow task announces its problem through state before logs say anything useful. Queued tasks wait for executor capacity or a worker listening on the right queue. Scheduled tasks wait for pool slots, concurrency limits, or dependencies the scheduler still counts as unmet. Deferred tasks wait for a triggerer and a trigger condition. Tasks in up_for_reschedule wait for the next sensor check. Running tasks with stale heartbeats point at worker failure rather than scheduling. Reading state first, then checking the component owning that state, cuts triage from random log reading to a short decision path. The checks here target Airflow 3.4 topologies with scheduler, Dag processor, API server, triggerer, and executor workers as separate components. State age matters as much as state itself: a task queued for ninety seconds during a deployment surge needs patience, while the same state at ninety minutes needs escalation. Comparing state age against the Dag normal duration profile, upstream arrival expectations, and business deadline turns triage from guesswork into threshold-based decisions, and recording the finding in the incident timeline preserves the evidence for capacity or reliability follow-up.",
+  "whenToUse": {
+    "use": [
+      "A task sits in queued, scheduled, deferred, or up_for_reschedule beyond expectation",
+      "A Dag run shows running state with no active task making progress",
+      "Sensor waits outlast upstream data arrival without failing",
+      "Capacity changes or deployments coincide with new stalls"
+    ],
+    "avoid": [
+      "Task failures with clear tracebacks, where error pages give direct fixes",
+      "Dag import errors, where DagBag and processor checks come first",
+      "Data quality incidents where tasks succeed against wrong data",
+      "Performance tuning of healthy pipelines, which needs profiling instead"
+    ]
+  },
+  "sections": [
+    {
+      "title": "State map: owner and first check",
+      "type": "table",
+      "columns": [
+        "State",
+        "Waiting on",
+        "First check"
+      ],
+      "items": [
+        [
+          "queued",
+          "Executor capacity or queue listener",
+          "Worker count, queue name, executor health"
+        ],
+        [
+          "scheduled",
+          "Pool slots, concurrency, dependencies",
+          "Pool occupancy, max_active limits, upstream states"
+        ],
+        [
+          "deferred",
+          "Triggerer plus trigger condition",
+          "Triggerer heartbeat, deferred age, trigger logs"
+        ],
+        [
+          "up_for_reschedule",
+          "Next sensor poke interval",
+          "Poke interval, timeout, upstream condition truth"
+        ],
+        [
+          "running, stale heartbeat",
+          "Worker process health",
+          "Worker logs, heartbeat age, zombie detection"
+        ],
+        [
+          "none or upstream_failed",
+          "Trigger rule and upstream outcome",
+          "Upstream states, trigger rule, branch decisions"
+        ]
+      ]
+    },
+    {
+      "title": "First five checks before touching the Dag",
+      "type": "checklist",
+      "items": [
+        {
+          "label": "Confirm the exact task state and state age",
+          "detail": "State plus duration separates capacity waits from condition waits",
+          "checked": true
+        },
+        {
+          "label": "Check scheduler and triggerer heartbeat",
+          "detail": "Dead control components stall tasks without worker errors",
+          "checked": true
+        },
+        {
+          "label": "Verify the Dag is unpaused and the run is active",
+          "detail": "Paused Dags and finished runs mimic scheduling failures",
+          "checked": true
+        },
+        {
+          "label": "Read the latest task log and reschedule history",
+          "detail": "Attempt history shows whether checks run and what they saw",
+          "checked": true
+        },
+        {
+          "label": "Compare against upstream truth outside Airflow",
+          "detail": "File, table, or API state decides whether waiting is correct",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "title": "Queued: executor and queue checks",
+      "type": "table",
+      "columns": [
+        "Symptom",
+        "Likely cause",
+        "Action"
+      ],
+      "items": [
+        [
+          "Queued with idle workers",
+          "Queue name mismatch, no listener on that queue",
+          "Align task queue with worker queues or add listeners"
+        ],
+        [
+          "Queued during deploy",
+          "Workers draining or executor backlog",
+          "Wait for rollout, then watch queue depth trend"
+        ],
+        [
+          "Queued on Kubernetes executor",
+          "Pod pending, image pull, resource requests",
+          "Inspect pod events, image, namespace quotas"
+        ],
+        [
+          "Queued after pool change",
+          "Executor capacity below scheduled demand",
+          "Rebalance parallelism, pools, and worker count together"
+        ]
+      ]
+    },
+    {
+      "title": "Scheduled: pools and concurrency",
+      "type": "tips",
+      "items": [
+        "Pool occupancy at the limit means scheduled tasks wait correctly; raise slots or reduce parallelism deliberately.",
+        "A pool name that does not exist can leave tasks unscheduled without an obvious failure, so verify pool spelling.",
+        "Dag-level max_active_runs and task-level concurrency caps queue work behind long-running predecessors.",
+        "Priority weights decide which scheduled tasks claim freed slots first during contention.",
+        "depends_on_past chains serialise runs; one stuck predecessor blocks every later run of that task.",
+        "Scheduled tasks behind a saturated pool still consume scheduler attention; long queues argue for admission control at Dag level."
+      ]
+    },
+    {
+      "title": "Deferred and reschedule waits",
+      "type": "table",
+      "columns": [
+        "Check",
+        "Healthy sign",
+        "Problem sign"
+      ],
+      "items": [
+        [
+          "Triggerer heartbeat",
+          "Recent heartbeat from at least one triggerer",
+          "No heartbeat, deferred age climbing across Dags"
+        ],
+        [
+          "Trigger condition",
+          "Upstream file, table, or job genuinely pending",
+          "Condition already true while the task still waits"
+        ],
+        [
+          "Sensor timeout",
+          "Explicit timeout shorter than the business deadline",
+          "Multi-day default timeout hiding a dead upstream"
+        ],
+        [
+          "Reschedule cadence",
+          "Checks at the configured poke interval",
+          "No new attempts, suggesting scheduler trouble"
+        ],
+        [
+          "Callback waits",
+          "Approval pending with a named owner",
+          "Human-in-the-loop pause nobody owns or notices"
+        ]
+      ]
+    },
+    {
+      "title": "Commands for component sanity",
+      "type": "code",
+      "language": "bash",
+      "code": "# Component and Dag sanity checks (Airflow 3.4)\nairflow info\nairflow dags list\nairflow tasks list <dag_id> --tree\n# Then confirm in the UI or API: task state and age, pool occupancy,\n# triggerer heartbeat, Dag paused status, latest attempt logs.\n# Avoid clearing tasks before state ownership is identified;\n# clearing a correctly waiting task restarts the wait, not the fix."
+    },
+    {
+      "title": "Running but not progressing",
+      "type": "tips",
+      "items": [
+        "Stale heartbeat with running state points at worker death; zombie detection should fail and retry the attempt.",
+        "A task running far beyond its normal duration needs execution_timeout review, not only a manual kill.",
+        "External job waits inside running tasks suggest deferrable operators or state store reattachment patterns.",
+        "Log silence plus CPU silence usually means a blocked call; log silence with CPU activity means compute without instrumentation.",
+        "Clearing and rerunning without identifying the block converts one stuck task into a recurring incident.",
+        "Repeated zombie tasks on one worker host indicate host or network faults, so drain the host rather than retrying tasks onto it."
+      ]
+    },
+    {
+      "title": "Escalation decision table",
+      "type": "table",
+      "columns": [
+        "Finding",
+        "Escalate to",
+        "Evidence to attach"
+      ],
+      "items": [
+        [
+          "Triggerer heartbeat absent",
+          "Platform operations",
+          "Deferred task list, heartbeat age, triggerer logs"
+        ],
+        [
+          "Pool saturated by one Dag",
+          "Dag owner plus platform",
+          "Pool occupancy, priority weights, run queue"
+        ],
+        [
+          "Upstream condition false past deadline",
+          "Upstream data owner",
+          "Expected arrival, actual state, deadline impact"
+        ],
+        [
+          "Worker pods pending or crashing",
+          "Infrastructure operations",
+          "Pod events, image tags, resource requests"
+        ],
+        [
+          "State correct, wait legitimate",
+          "No escalation",
+          "Expected completion window and monitoring link"
+        ],
+        [
+          "Import error masking new Dag code",
+          "Dag owner plus platform",
+          "Processor logs, DagBag import errors, bundle version"
+        ]
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Why is a task queued while workers sit idle?",
+      "answer": "Queue mismatch is the classic cause: the task targets a queue no worker listens on, common after executor or queue configuration changes. Executor backlog during deployments and Kubernetes pod scheduling problems produce the same state. Checking queue names against worker configuration separates routing faults from capacity faults. Recording state, age, and the owning component in the incident note keeps the next responder from repeating the same checks."
+    },
+    {
+      "question": "What separates scheduled from queued in Airflow?",
+      "answer": "Scheduled means the scheduler counts the task as ready subject to pool slots, concurrency limits, and dependencies. Queued means the task passed scheduling and waits for executor capacity or a worker. The distinction directs triage toward pools and limits for scheduled tasks, and toward workers and queues for queued tasks. Logging which limit binds, and for how long, stops the next on-call repeating pool arithmetic."
+    },
+    {
+      "question": "Why do deferred tasks never resume?",
+      "answer": "Absent or unhealthy triggerers lead the list, followed by triggers polling a condition that never becomes true, blocked trigger event loops from synchronous code, and trigger classes missing from the triggerer image. Triggerer heartbeat, deferred age across Dags, and triggerer logs identify the layer quickly. Noting triggerer health beside deferred age gives the handover a starting point instead of a blank log search."
+    },
+    {
+      "question": "When is clearing a stuck task the right move?",
+      "answer": "Clearing suits tasks stuck through transient faults after the cause is fixed, such as a restored triggerer or corrected pool. Clearing a task that waits correctly on upstream data only restarts the wait. State ownership first, cause second, clearing last keeps reruns from masking recurring platform faults. Writing down why clearing was chosen, not just that it ran, makes the rerun auditable later."
+    }
+  ],
+  "relatedSlugs": [
+    "airflow-essentials",
+    "airflow-best-practices",
+    "airflow-operators"
+  ],
+  "relatedArticles": [
+    "/articles/airflow-interview-scenarios-backfills-sensors-failures",
+    "/articles/airflow-pools-concurrency-slots-design"
   ]
 }
 ];

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27T05:51:30.438Z",
+  "version": "2026-12-27T06:43:25.448Z",
   "glossary": [
     {
       "term": "ACCOUNT_USAGE",
@@ -32,6 +32,42 @@
       "shortDefinition": "An open-source data integration platform with hundreds of connectors for syncing data from APIs, databases and files to data warehouses and lakes."
     },
     {
+      "term": "Airflow Asset",
+      "slug": "airflow-asset",
+      "category": "data-orchestration",
+      "shortDefinition": "An Airflow Asset is a named data object, identified by a URI, whose update events can schedule consumer Dags in Airflow 3.4. Assets replaced Datasets in Airflow 3.0, turning producer completion into a first-class scheduling signal instead of a cron guess or a polling sensor."
+    },
+    {
+      "term": "Airflow DagBag and Dag Processor",
+      "slug": "airflow-dagbag-dag-processor",
+      "category": "data-orchestration",
+      "shortDefinition": "A DagBag is the collection of Dags Airflow builds by importing Dag files, and the Dag processor is the Airflow 3.4 component that parses those files, serializes the resulting Dags, and stores them for the scheduler and UI. Parse-time code runs repeatedly inside that process."
+    },
+    {
+      "term": "Airflow Deferrable Operator",
+      "slug": "airflow-deferrable-operator",
+      "category": "data-orchestration",
+      "shortDefinition": "A deferrable operator is an Airflow operator that suspends itself while waiting, handing the wait to a trigger running in the triggerer process and freeing the worker slot. When the trigger fires, the scheduler reschedules the task, which resumes in a completion method with the event payload."
+    },
+    {
+      "term": "Airflow Task SDK",
+      "slug": "airflow-task-sdk",
+      "category": "data-orchestration",
+      "shortDefinition": "The Airflow Task SDK, imported as airflow.sdk, is the stable authoring and execution interface introduced in Airflow 3.0. Dag and task code imports DAG, task, asset, and related definitions from the SDK, and running tasks communicate with the API server instead of the metadata database."
+    },
+    {
+      "term": "Airflow Triggerer",
+      "slug": "airflow-triggerer",
+      "category": "data-orchestration",
+      "shortDefinition": "The triggerer is the Apache Airflow component that runs asynchronous triggers for deferred tasks, async Deadline Alert callbacks, and asset watchers. One triggerer process watches many waits concurrently through an asyncio event loop, replacing worker slots that polling sensors would otherwise occupy."
+    },
+    {
+      "term": "Airflow XCom",
+      "slug": "airflow-xcom",
+      "category": "data-orchestration",
+      "shortDefinition": "XCom, short for cross-communication, is the mechanism Airflow tasks use to exchange small values within a Dag run. Values are stored by key against the producing task instance, pulled by downstream tasks, cleared on retry, and kept small by design rather than by accident."
+    },
+    {
       "term": "Anomaly Detection",
       "slug": "anomaly-detection",
       "category": "data-observability",
@@ -41,7 +77,7 @@
       "term": "Apache Airflow",
       "slug": "apache-airflow",
       "category": "data-orchestration",
-      "shortDefinition": "An open-source platform to programmatically author, schedule, and monitor workflows, commonly used for orchestrating data pipelines and ETL jobs."
+      "shortDefinition": "Apache Airflow is an open-source workflow orchestrator that authors, schedules, and monitors DAGs of tasks in Python. Airflow 3.4.1 is the current release line, with asset-aware scheduling, a Task SDK authoring surface, scheduler-managed backfills, and experimental Deadline Alerts replacing removed SLAs."
     },
     {
       "term": "Apache Arrow",
@@ -516,6 +552,12 @@
       "slug": "dead-letter-queue",
       "category": "streaming",
       "shortDefinition": "A dead letter queue captures messages that repeatedly fail processing, isolating poison messages so the main stream keeps flowing while failures are inspected and replayed."
+    },
+    {
+      "term": "Deadline Alert (Experimental)",
+      "slug": "airflow-deadline-alert",
+      "category": "data-orchestration",
+      "shortDefinition": "Deadline Alert is the experimental Airflow feature, added in 3.1 and still labelled experimental in Airflow 3.4.1 documentation, that fires a callback when a Dag run passes a configured time threshold. Deadline Alerts replaced the SLA feature removed in Airflow 3.0."
     },
     {
       "term": "Debezium",
@@ -2386,6 +2428,15 @@
       "winner": "Permanent tables for data that must survive mistakes; transient tables for rebuildable staging and intermediate results"
     },
     {
+      "title": "Poke mode vs Reschedule/deferrable",
+      "slug": "airflow-sensor-poke-vs-reschedule-vs-deferrable",
+      "category": "data-orchestration",
+      "toolA": "Poke mode",
+      "toolB": "Reschedule/deferrable",
+      "shortVerdict": "Waiting strategy decides whether an Airflow 3.4 deployment spends worker capacity on computation or on staring at external systems. Poke mode holds a worker slot and checks repeatedly inside one task process. Reschedule mode exits between checks and restarts at the poke interval, releasing the slot in between. Deferrable mode hands the wait to an asynchronous trigger in the triggerer and resumes the task when the condition fires. The three modes can watch the same file, table, or API, yet their capacity, latency, and failure profiles differ enough that mode choice belongs in Dag design review rather than sensor defaults.",
+      "winner": "Deferrable mode wins wherever a triggerer runs and the sensor supports it; reschedule mode is the fallback without deferral support, and poke mode suits only short, bounded waits."
+    },
+    {
       "title": "Polars vs Apache Spark",
       "slug": "polars-vs-spark",
       "category": "analytics",
@@ -2762,6 +2813,15 @@
       "toolB": "Apache Polaris",
       "shortVerdict": "Unity Catalog governs the Databricks estate. Polaris catalogues Iceberg openly for any engine. Platform commitment decides.",
       "winner": "Unity Catalog for Databricks-centred governance across data and AI assets; Apache Polaris for open, vendor-neutral Iceberg catalog infrastructure"
+    },
+    {
+      "title": "XCom vs State store/object storage",
+      "slug": "airflow-xcom-vs-task-state-store-vs-object-storage",
+      "category": "data-orchestration",
+      "toolA": "XCom",
+      "toolB": "State store/object storage",
+      "shortVerdict": "Data passing defects in Airflow rarely announce themselves as design errors. A DataFrame pushed through XCom works in testing, then bloats the metadata database in production. An external job identifier stored in XCom vanishes on retry, and the rerun submits a duplicate job. A checkpoint file on worker disk disappears when the next attempt lands on another machine. Airflow 3.4 offers three distinct mechanisms with different scopes and lifetimes: XCom for between-task values inside a run, the task state store from Airflow 3.3 for state surviving retries within a task instance, and object storage for payloads of any serious size. Choosing by scope and lifetime prevents the whole defect class.",
+      "winner": "No single winner: XCom passes small values between tasks, the task state store survives retries inside one task, and object storage holds payloads, with paths crossing through XCom."
     }
   ],
   "categories": [

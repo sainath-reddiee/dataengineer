@@ -10935,5 +10935,1013 @@
       "check_cols unique_key"
     ],
     "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-config-reference-settings-that-matter",
+    "title": "Airflow Config Reference: The Settings That Matter in Airflow 3.4, With Defaults",
+    "task": "airflow config reference settings defaults",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "On Airflow 3.4.1 the defaults that decide most behaviour are `[core] parallelism = 32`, `max_active_tasks_per_dag = 16`, `max_active_runs_per_dag = 16`, `default_task_retries = 0`, `[scheduler] catchup_by_default = False` and `create_cron_data_intervals = False`. Every value below is the stable-docs default; a deployment value can differ, so confirm the effective value in the running config before tuning anything.",
+    "intro": "Airflow configuration is read from `airflow.cfg` and from environment variables named `AIRFLOW__<SECTION>__<KEY>`, with the environment taking precedence over the file. That precedence is the first lookup rule: a value edited in the file but also set as an environment variable in the scheduler, Dag processor or worker container silently loses. The second rule is component scope. In Airflow 3 the scheduler, Dag processor, triggerer, API server and workers are separate processes, and a setting only matters on the component that reads it — `[dag_processor] parsing_processes` on a worker changes nothing.\n\nThis reference lists the settings that change scheduling, retries, parsing and deferral on a warehouse-style deployment, grouped by section, with the Airflow 3.4.1 stable default for each. Settings whose default is a placeholder, a path or a secret are described by behaviour rather than value. Where a Dag-level or task-level argument overrides the config value, the override is named, because most 'config not working' reports are an argument in code winning over a correct config change.\n\nTwo habits prevent most configuration incidents. First, pin behaviour-changing values in deployment code rather than inheriting them, because a default that changes across a major version — catchup and cron data intervals both did — then changes production behaviour during an upgrade that was supposed to be mechanical. Second, treat every config change as component-scoped: roll it to the scheduler, Dag processor, triggerer, API server and workers that read it, restart or redeploy those components, and confirm the resolved value afterwards instead of assuming a file edit propagated. Configuration that exists in only one replica is a common cause of behaviour that differs between scheduler loops.",
+    "steps": [
+      {
+        "title": "Core concurrency and Dag limits",
+        "body": "[core] defaults: `parallelism = 32` (running task instances per scheduler, regardless of worker count), `max_active_tasks_per_dag = 16` (running tasks in each Dag run; Dag argument `max_active_tasks`), `max_active_runs_per_dag = 16` (active runs per Dag; Dag argument `max_active_runs`), `default_pool_task_slot_count = 128` (slots created for `default_pool` on a fresh deployment only — changing it later does not resize an existing pool), and `max_map_length = 1024` (largest list or dict an XCom may push to trigger dynamic task mapping before the pushing task is failed). `executor = LocalExecutor` is the floor in Airflow 3; SequentialExecutor was removed."
+      },
+      {
+        "title": "Core retries, timeouts and task defaults",
+        "body": "`default_task_retries = 0` and `default_task_retry_delay = 300` seconds apply unless `default_args` or the task sets `retries` / `retry_delay`. `max_task_retry_delay = 86400` seconds caps the wait between retries globally and cannot be overridden at Dag or task level, which matters when exponential backoff is configured with a larger `max_retry_delay`. `default_task_execution_timeout` defaults to empty, meaning no execution timeout unless the task sets one. `killed_task_cleanup_time = 60` seconds is the grace period after SIGTERM before SIGKILL. `default_task_weight_rule = downstream` decides how `priority_weight` accumulates through the graph."
+      },
+      {
+        "title": "Scheduler behaviour defaults",
+        "body": "`[scheduler] catchup_by_default = False` and `create_cron_data_intervals = False` are the two Airflow 3 defaults that most change migrated Dags: no scheduler catchup, and a bare cron string uses CronTriggerTimetable instead of CronDataIntervalTimetable. `create_delta_data_intervals = False` is the documented default for `timedelta` schedules, but stable timetables docs note it is not currently consulted and timedelta schedules follow `create_cron_data_intervals` — verify in the running config before relying on either flag. Throughput knobs: `max_tis_per_query = 16` task instances evaluated per scheduler loop (0 means use `parallelism`), `max_dagruns_per_loop_to_schedule = 20`, `scheduler_heartbeat_sec = 5`. `task_instance_heartbeat_timeout = 300` seconds is how long a task job may go without heartbeat before the scheduler fails and reschedules it. `ignore_first_depends_on_past_by_default = True` lets a newly added `depends_on_past` task start without manual intervention."
+      },
+      {
+        "title": "Dag processor parsing settings",
+        "body": "`[dag_processor] min_file_process_interval = 30` seconds is how often a Dag file is re-parsed; `parsing_processes = 2` caps parallel parsing; `dag_file_processor_timeout = 50` seconds bounds one file's processing, while `[core] dagbag_import_timeout = 30.0` seconds bounds the import itself. `refresh_interval = 300` seconds is how often a Dag bundle is checked for new files, and `bundle_refresh_check_interval = 5` how often processors check whether a bundle is ready to refresh. Slow top-level code in Dag files is paid on every parse cycle, so these values multiply import cost rather than hide it."
+      },
+      {
+        "title": "Operator, triggerer and asset defaults",
+        "body": "`[operators] default_deferrable = false` means sensors and operators run in poke or reschedule mode unless `deferrable=True` is set in code; flipping it globally changes every deferrable-capable sensor at once and requires a running triggerer. `default_queue = default` and `default_owner = airflow` fill task arguments left unset. `[triggerer] capacity = 1000` is how many triggers one triggerer runs at once. Two newer scheduler defaults affect assets: `batch_asset_events = False` (added in 3.4.0 — each asset event creates its own Dag run unless batching is restored) and `partition_mapper_max_downstream_keys = 1000`, the default cap on downstream partition keys from one mapper invocation."
+      },
+      {
+        "title": "Creation, timezone and visibility defaults",
+        "body": "`[core] dags_are_paused_at_creation = True` pauses every newly discovered Dag until it is unpaused. `default_timezone = utc` interprets naive datetimes; cron timetables take their own timezone argument, so a Dag can fire at local midnight while stored times stay UTC. `load_examples = True` in core config, although the official Docker image sets it to `False` by environment variable — a classic file-versus-environment surprise. `[api] expose_config = False` hides configuration in the UI, and `[core] hide_sensitive_var_conn_fields = True` masks sensitive variable and connection fields in UI and logs."
+      },
+      {
+        "title": "Reading the effective value, not the intended one",
+        "body": "Lookup order for a stuck setting: first check whether an `AIRFLOW__SECTION__KEY` environment variable exists on the component that reads it, then the `airflow.cfg` that component actually loads, then any Dag or task argument overriding it, and only then the documented default. `airflow config get-value core parallelism` prints the resolved value in that environment. After an Airflow 2 to 3 upgrade, `airflow config update` reports incompatible configuration and `airflow config update --fix` rewrites it; renamed sections such as webserver settings moving to the API server are caught there rather than at runtime. Secrets use `_CMD` and `_SECRET` environment variants so credentials are fetched at startup, not stored in the file."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "ini",
+        "title": "The core settings worth setting explicitly",
+        "code": "[core]\nparallelism = 64\nmax_active_tasks_per_dag = 32\nmax_active_runs_per_dag = 4\ndefault_task_retries = 2\ndefault_task_retry_delay = 120\ndags_are_paused_at_creation = True\n\n[scheduler]\ncatchup_by_default = False\ncreate_cron_data_intervals = False\nmax_tis_per_query = 64",
+        "explanation": "Explicit values survive upgrades better than inherited defaults, and the two scheduler lines pin Airflow 3 scheduling semantics even if a future default changes."
+      },
+      {
+        "language": "bash",
+        "title": "Environment variable form and effective-value check",
+        "code": "export AIRFLOW__CORE__PARALLELISM=64\nexport AIRFLOW__OPERATORS__DEFAULT_DEFERRABLE=True\nairflow config get-value core parallelism\nairflow config get-value operators default_deferrable",
+        "explanation": "The environment form is `AIRFLOW__<SECTION>__<KEY>` in uppercase. Checking the resolved value in the same container that runs the scheduler settles file-versus-environment disputes immediately."
+      },
+      {
+        "language": "python",
+        "title": "Dag and task arguments override config defaults",
+        "code": "from datetime import timedelta\nfrom airflow.sdk import DAG, task\n\nwith DAG(dag_id='warehouse_load', schedule='0 2 * * *',\n         max_active_runs=1, max_active_tasks=8, catchup=False):\n    @task(retries=3, retry_delay=timedelta(minutes=2))\n    def load():\n        ...\n    load()",
+        "explanation": "`max_active_runs`, `max_active_tasks`, `catchup`, `retries` and `retry_delay` in code win over the corresponding config defaults for that Dag or task only."
+      }
+    ],
+    "pitfalls": [
+      "Raising `parallelism` without worker capacity only moves tasks from scheduled to queued; the queue then looks like a scheduler fault.",
+      "Changing `default_pool_task_slot_count` on an existing deployment does nothing — resize `default_pool` through the UI, API or CLI instead.",
+      "Setting a config value on the wrong component (Dag processor keys on workers, triggerer keys on the scheduler) has no effect and no error.",
+      "`default_deferrable = True` without a running triggerer converts working sensors into deferred tasks that never resume.",
+      "Assuming `load_examples` follows the file in the official Docker image, where an environment variable already sets it to `False`.",
+      "Copying an Airflow 2 `airflow.cfg` forward without `airflow config update`; renamed and removed options fail quietly or at startup."
+    ],
+    "faqs": [
+      {
+        "question": "What is the default parallelism in Airflow 3.4?",
+        "answer": "`[core] parallelism` defaults to 32 running task instances per scheduler. With multiple schedulers the installation-wide ceiling is roughly that value multiplied by the scheduler count, and worker capacity still has to exist behind it."
+      },
+      {
+        "question": "Why did a config change have no effect?",
+        "answer": "Usually an `AIRFLOW__SECTION__KEY` environment variable overrides the file, the change was made on a component that does not read that section, or a Dag or task argument overrides the default. `airflow config get-value <section> <key>` in the component's own environment shows the resolved value."
+      },
+      {
+        "question": "Does Airflow 3 catch up missed runs by default?",
+        "answer": "No. `[scheduler] catchup_by_default` defaults to `False`, and a Dag can still opt in with `catchup=True`. Command-line and scheduler-managed backfills remain available either way."
+      },
+      {
+        "question": "What does create_cron_data_intervals change?",
+        "answer": "At its Airflow 3 default of `False`, a bare cron string uses CronTriggerTimetable: the run fires at the cron time and the data interval is that instant. Setting it to `True` restores CronDataIntervalTimetable, where the logical date is the interval start and the run starts after the interval ends."
+      },
+      {
+        "question": "How many retries does a task get by default?",
+        "answer": "Zero: `default_task_retries = 0`, with `default_task_retry_delay = 300` seconds between attempts once retries are configured in `default_args` or on the task. The global cap between retries is `max_task_retry_delay = 86400` seconds."
+      },
+      {
+        "question": "Where is the deferrable default controlled?",
+        "answer": "`[operators] default_deferrable` defaults to `false`. Setting it to `True` makes deferrable-capable operators and sensors defer by default, which requires a triggerer with capacity — `[triggerer] capacity` defaults to 1000 triggers per triggerer."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-pools-concurrency-slots-design",
+      "airflow-dbt-snowflake-orchestration-guide"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer"
+    ],
+    "relatedComparisons": [
+      "airflow-vs-dagster"
+    ],
+    "relatedHowto": [
+      "how-to-run-scheduler-dag-processor-triggerer-in-production-airflow",
+      "how-to-keep-dag-parsing-fast-dag-processor-in-airflow",
+      "how-to-upgrade-airflow-2-to-3-breaking-changes"
+    ],
+    "relatedErrors": [
+      "airflow-task-stuck-queued-pool-full",
+      "airflow-scheduler-triggerer-heartbeat-jobs-check-failed-error",
+      "airflow-deferred-task-no-triggerer-running"
+    ],
+    "relatedReference": [
+      "airflow-pools-concurrency-knobs-reference",
+      "airflow-scheduling-cron-timetable-asset-reference"
+    ],
+    "keywords": [
+      "airflow config reference",
+      "airflow parallelism default",
+      "airflow.cfg settings",
+      "AIRFLOW__CORE__PARALLELISM",
+      "airflow default_task_retries"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-trigger-rules-reference",
+    "title": "Airflow Trigger Rules Reference: All 13 Rules, Skipped and Failed Behaviour",
+    "task": "airflow trigger rules reference",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "Airflow 3.4 has 13 trigger rules. The default `all_success` runs a task only when every direct upstream task succeeded; a skipped upstream skips the downstream task and a failed upstream marks it `upstream_failed`. After branching, `none_failed_min_one_success` is the usual join rule, and `all_done_min_one_success` (added in 3.1) waits for every upstream to finish while still requiring one success and no skips.",
+    "intro": "A trigger rule is evaluated by the scheduler against the states of a task's direct upstream task instances — not the whole Dag, and not transitive ancestors except where setup and teardown wiring says otherwise. Two questions decide every rule: when does the task become eligible to run, and what state does it receive when the rule can never be satisfied. The second answer is where pipelines silently lose work: a join task set to `skipped` looks intentional in the grid view even when the branch logic made success impossible.\n\nRules fall into families. The `all_*` family waits for every upstream to reach a named state. The `none_*` family tolerates skips but not failures, which is what branch joins need. The `one_*` family fires as soon as a single upstream qualifies, without waiting for the rest. `always` ignores upstream state entirely, and `all_done_setup_success` exists only for teardown tasks. Setting a rule is a task argument, `trigger_rule='all_done'` or `TriggerRule.ALL_DONE` from `airflow.sdk`, and it can be set for a whole Dag through `default_args`.\n\nTrigger rules also interact with clearing and reruns in ways that surprise operators. Clearing a failed upstream task does not clear a downstream task already set to `upstream_failed` unless downstream clearing is requested, so a rerun can complete the repaired task and still leave the join in its old verdict state. The same applies to a `skipped` join after branch logic is fixed: the state is a stored outcome of the previous evaluation, not a live opinion, and it persists until the task is cleared. Incident runbooks should therefore clear from the failed or skipped join itself, or clear the repaired upstream with downstream included, and then watch the rule re-evaluate against fresh upstream states.",
+    "steps": [
+      {
+        "title": "The all_* family: wait for every upstream",
+        "body": "| Rule | Runs when | Otherwise |\n| --- | --- | --- |\n| `all_success` (default) | every upstream succeeded | skipped upstream → `skipped`; failed/`upstream_failed` → `upstream_failed` |\n| `all_failed` | every upstream is `failed` or `upstream_failed` | any success or skip → `skipped` |\n| `all_skipped` | every upstream is `skipped` | any other terminal state → `skipped` |\n| `all_done` | every upstream finished, any state | always runs once all finish |\n| `all_done_min_one_success` | all finished as success/failed/`upstream_failed`, at least one success, none skipped | all failed → `upstream_failed`; any skip → `skipped` |"
+      },
+      {
+        "title": "The none_* family: branch joins",
+        "body": "| Rule | Runs when | Otherwise |\n| --- | --- | --- |\n| `none_failed` | all upstream succeeded or skipped | any failure → `upstream_failed` |\n| `none_failed_min_one_success` | all finished, none failed, at least one success | failure → `upstream_failed`; all skipped → `skipped` |\n| `none_skipped` | all finished and none skipped (success and failure both allowed) | any skip → `skipped` |\n\n`none_failed` runs even when every upstream was skipped, which can publish an empty result after a branch chose nothing. `none_failed_min_one_success` closes that hole and is the standard join after a `BranchPythonOperator` or `@task.branch`."
+      },
+      {
+        "title": "The one_* family and always: fire early",
+        "body": "| Rule | Runs when | Otherwise |\n| --- | --- | --- |\n| `one_success` | first upstream succeeds | all skipped → `skipped`; failures without success → `upstream_failed` |\n| `one_failed` | first upstream is `failed` or `upstream_failed` | all finish without failure → `skipped` |\n| `one_done` | first upstream succeeds or fails | all skipped/`upstream_failed` → `skipped` |\n| `always` | as soon as the Dag run starts, ignoring upstream | never blocked by upstream state |\n\nEarly-firing rules do not wait, so the task body must tolerate sibling branches still running. `one_failed` suits alerting; `always` suits telemetry that must record even a broken run."
+      },
+      {
+        "title": "Setup and teardown: all_done_setup_success",
+        "body": "Teardown tasks use `all_done_setup_success`: the task runs when all upstream tasks have finished and at least one directly connected setup task succeeded. It is normally set for the author by `@teardown` / `as_teardown(setups=...)` rather than written by hand. The distinction from a plain `all_done` cleanup task is Dag run state: teardown outcomes are ignored when deciding whether the run succeeded, so cleanup cannot mask an upstream failure, whereas an `all_done` task that succeeds after a failed load can leave the run looking successful if it is a leaf task."
+      },
+      {
+        "title": "Skipped is a decision, upstream_failed is a verdict",
+        "body": "When several upstream states compete, order matters under `all_success`: whichever non-success state finishes first decides whether the downstream task is `skipped` or `upstream_failed`, and if both land in the same scheduler evaluation the result is `upstream_failed`. `skipped` propagates as a deliberate branch outcome and does not fail a Dag run by itself; `upstream_failed` records that required work did not happen. Choosing a rule is therefore also choosing which of those two signals a missing input produces in monitoring and in the run's final state."
+      },
+      {
+        "title": "Trigger rules with mapped tasks and fail_fast",
+        "body": "With dynamic task mapping, trigger rules evaluate over the mapped task instances as a group: `all_success` on a downstream task waits for every mapped instance, and one failed instance makes the join `upstream_failed` unless the rule tolerates failure. A Dag-level `fail_fast=True` changes the contract entirely — on the first task failure, running tasks are set to `failed` and unstarted tasks to `skipped` — and only `all_success` (plus `all_done_setup_success` on teardowns) may be used in such a Dag, so branch-join rules and `fail_fast` cannot be combined."
+      },
+      {
+        "title": "Choosing a rule by intent",
+        "body": "Lookup by job: normal dependency → `all_success`; join after branching → `none_failed_min_one_success`; cleanup that must always run → teardown with `all_done_setup_success`, or `all_done` if no setup exists; report over partial results where failures are acceptable but skips are not → `all_done_min_one_success`; alert on first failure → `one_failed`; fallback path when everything was skipped → `all_skipped`; heartbeat or audit row regardless of outcome → `always`. If none of the 13 expresses the condition, restructure the graph with an explicit decision task instead of stacking rules on one join. Document the chosen rule in the Dag file next to the join or cleanup task it governs; six months later, the difference between `none_failed` and `none_failed_min_one_success` is invisible in the graph view and only the code explains why an all-skipped outcome must or must not publish."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Branch join with none_failed_min_one_success",
+        "code": "from airflow.sdk import DAG, task\n\nwith DAG(dag_id='branch_join', schedule=None):\n    @task.branch\n    def choose():\n        return 'load_a'\n\n    @task\n    def load_a(): ...\n\n    @task\n    def load_b(): ...\n\n    @task(trigger_rule='none_failed_min_one_success')\n    def publish(): ...\n\n    choose() >> [load_a(), load_b()] >> publish()",
+        "explanation": "One branch is always skipped, so `all_success` would skip `publish` on every run. The join rule tolerates the skip, requires one real success, and still fails if the chosen branch fails."
+      },
+      {
+        "language": "python",
+        "title": "Partial-results report with all_done_min_one_success",
+        "code": "from airflow.sdk import TriggerRule, task\n\n@task(trigger_rule=TriggerRule.ALL_DONE_MIN_ONE_SUCCESS)\ndef summarise_regions():\n    ...",
+        "explanation": "The summary waits for every region load to finish, runs if at least one succeeded even when others failed, and is skipped if any region was skipped — the skip is treated as a wiring error, not a tolerable outcome."
+      },
+      {
+        "language": "python",
+        "title": "Teardown cleanup that cannot mask failure",
+        "code": "from airflow.sdk import task, teardown\n\n@task\ndef create_staging(): ...\n\n@task\ndef load(): ...\n\n@teardown\ndef drop_staging(): ...\n\nstaging = create_staging()\nstaging >> load() >> drop_staging().as_teardown(setups=staging)",
+        "explanation": "The teardown runs under `all_done_setup_success` once upstream work finishes, provided the setup succeeded, and its own success does not turn a failed load into a successful Dag run."
+      }
+    ],
+    "pitfalls": [
+      "Leaving `all_success` on a branch join: the unchosen branch is skipped, so the join is skipped on every run and the pipeline looks green.",
+      "Using `none_failed` where an all-skipped outcome must not publish; `none_failed_min_one_success` is the rule that requires real work.",
+      "An `all_done` cleanup leaf succeeding after a failed load and flipping the Dag run to success; use a teardown task instead.",
+      "Expecting `one_success` or `one_failed` to wait for siblings — both fire on the first qualifying upstream while others still run.",
+      "Setting trigger rules in `default_args` for a whole Dag, then debugging one task whose rule was inherited rather than written.",
+      "Combining branch-join rules with `fail_fast=True`, which only permits `all_success` and the teardown rule."
+    ],
+    "faqs": [
+      {
+        "question": "How many trigger rules does Airflow 3.4 have?",
+        "answer": "Thirteen: `all_success`, `all_failed`, `all_skipped`, `all_done`, `all_done_min_one_success`, `all_done_setup_success`, `none_failed`, `none_failed_min_one_success`, `none_skipped`, `one_success`, `one_failed`, `one_done` and `always`."
+      },
+      {
+        "question": "Which trigger rule should join branches?",
+        "answer": "`none_failed_min_one_success`. It tolerates the skipped unchosen branches, requires at least one branch to have succeeded, and marks the join `upstream_failed` if a branch actually failed."
+      },
+      {
+        "question": "What is the difference between all_done and all_done_min_one_success?",
+        "answer": "`all_done` runs after every upstream finishes, including all-failed and all-skipped outcomes. `all_done_min_one_success` additionally requires at least one success and no skipped upstream; all-failed gives `upstream_failed` and any skip gives `skipped`."
+      },
+      {
+        "question": "When was all_done_min_one_success added?",
+        "answer": "In Airflow 3.1. Dags migrated from 2.x that approximated it with `all_done` plus a check inside the task can replace that pattern with the rule itself."
+      },
+      {
+        "question": "Does a skipped task fail the Dag run?",
+        "answer": "Not by itself. Dag run state is decided from leaf tasks; a skipped leaf does not fail the run, while a failed or `upstream_failed` leaf does. That is why a wrongly skipped join can hide missing output."
+      },
+      {
+        "question": "Can trigger_rule be set for every task at once?",
+        "answer": "Yes, through `default_args={'trigger_rule': ...}` on the Dag, but a blanket rule usually breaks branch joins and cleanup tasks in opposite directions. Setting it on the specific join, cleanup or alert task keeps the intent visible."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-dynamic-task-mapping-patterns-limits",
+      "airflow-dbt-snowflake-orchestration-guide"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-deferrable-operator"
+    ],
+    "relatedComparisons": [
+      "airflow-xcom-vs-task-state-store-vs-object-storage"
+    ],
+    "relatedHowto": [
+      "how-to-use-trigger-rules-in-airflow",
+      "how-to-branch-between-tasks-in-airflow",
+      "how-to-organise-tasks-with-task-groups-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-downstream-task-skipped-after-branching-error",
+      "airflow-dagrun-stuck-running-no-active-tasks-error",
+      "airflow-task-stuck-scheduled-pool-concurrency-full-error"
+    ],
+    "relatedReference": [
+      "airflow-dag-run-task-instance-states-reference",
+      "airflow-scheduling-cron-timetable-asset-reference"
+    ],
+    "keywords": [
+      "airflow trigger rules",
+      "none_failed_min_one_success",
+      "all_done_min_one_success",
+      "all_done_setup_success",
+      "airflow branch join skipped"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-dag-run-task-instance-states-reference",
+    "title": "Airflow Dag Run and Task Instance States Reference: Queued, Scheduled, Deferred, Removed",
+    "task": "airflow dag run task instance states reference",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "A Dag run is `queued`, `running`, `success` or `failed`. A task instance moves through `none` → `scheduled` → `queued` → `running` → `success` or `failed`, with `skipped`, `upstream_failed`, `up_for_retry`, `up_for_reschedule`, `deferred` and `removed` as the states that explain most stuck pipelines. The state name tells which component owns the next move: scheduler, executor, worker or triggerer.",
+    "intro": "State is the fastest triage signal Airflow gives, because each state has exactly one owner responsible for the next transition. A task in `scheduled` is waiting on the scheduler to find capacity — pool slots, `parallelism`, Dag limits or priority order. A task in `queued` has been handed to the executor and is waiting on worker capacity or the right queue. A task in `deferred` has released its worker slot and is waiting on the triggerer. Confusing those three states sends debugging to the wrong component for hours.\n\nThis reference covers Airflow 3.4 Dag run states, task instance states, which states are terminal, and how leaf-task outcomes decide the run state. It is a lookup for reading the grid view, the REST API and `airflow tasks state` output during an incident, including the states that look like failures but are scheduling decisions, and the failure-looking states that leave a run green.\n\nStates are also the vocabulary of the REST API, metrics and alerting, so naming them precisely in dashboards matters. Alerting on `failed` task instances alone misses `upstream_failed` leaves that never executed, and alerting on Dag runs in `running` for longer than a threshold catches deferred, reschedule and retry-backoff waits that no failure alert will ever fire for. A useful production view counts task instances by state over time: a growing `scheduled` band is scheduler capacity, a growing `queued` band is worker capacity, and a growing `deferred` band is triggerer or external-condition latency. Each band has a different owner and a different fix.",
+    "steps": [
+      {
+        "title": "Dag run states: four values, two terminal",
+        "body": "| State | Meaning | Terminal |\n| --- | --- | --- |\n| `queued` | run created, no task instance scheduled yet | no |\n| `running` | at least one task instance is active or scheduled | no |\n| `success` | leaf tasks finished without a failure verdict | yes |\n| `failed` | a leaf task failed or is `upstream_failed` | yes |\n\nA run with every task finished but state still `running` usually has a task in a non-terminal state such as `deferred`, `up_for_reschedule` or `none` that the grid view makes easy to overlook, or a teardown still executing."
+      },
+      {
+        "title": "Task states before execution: none, scheduled, queued",
+        "body": "| State | Owner of next move | Typical blocker |\n| --- | --- | --- |\n| `none` | scheduler (dependencies, trigger rule, `depends_on_past`) | upstream not finished, rule not satisfied, Dag paused |\n| `scheduled` | scheduler (capacity) | pool full, `parallelism` reached, `max_active_tasks`, priority order |\n| `queued` | executor / workers | no worker on the task's queue, worker concurrency full, executor backlog |\n\n`none` is also the state a task returns to when it is cleared. A long-lived `scheduled` task with free workers points at pools or limits; a long-lived `queued` task points at queues and worker capacity."
+      },
+      {
+        "title": "Task states during and after execution",
+        "body": "`running` means a worker process owns the task; heartbeats keep it there, and `[scheduler] task_instance_heartbeat_timeout` (default 300 seconds) bounds how long a silent task stays `running` before the scheduler fails and reschedules it. `success` and `failed` are terminal for that attempt. `up_for_retry` means the attempt failed and retries remain — the task will be scheduled again after `retry_delay`, so a Dag run can sit in `running` for the length of the backoff. Clearing a task resets it toward `none` and, depending on the clear options, its downstream tasks too."
+      },
+      {
+        "title": "Deferred and up_for_reschedule: waiting without a worker",
+        "body": "`deferred` means the task yielded to a trigger and released its worker slot; the triggerer owns the next move, and when the trigger fires the task is queued again to run its `execute_complete` logic. No triggerer, a blocked triggerer event loop, or trigger capacity exhausted leaves tasks `deferred` indefinitely with healthy workers. `up_for_reschedule` is the sensor reschedule-mode equivalent: the sensor poked, found nothing, and released the slot until its next poke time. Both states are waiting by design — duration, not presence, is the fault signal."
+      },
+      {
+        "title": "Skipped, upstream_failed and removed",
+        "body": "`skipped` records a decision: a branch not taken, a trigger rule that could not be satisfied by skips, or `AirflowSkipException` raised in the task. `upstream_failed` records a verdict: required upstream work failed, so this task never ran. `removed` marks a task instance whose task no longer exists in the Dag definition for that run — common after editing a Dag with historical runs, and excluded from run-state decisions. In trigger-rule evaluation, `removed` instances are handled separately from the success/failed/skipped counts, which is why a renamed task can change join behaviour on old runs."
+      },
+      {
+        "title": "How leaf tasks decide the Dag run state",
+        "body": "When all task instances reach terminal states, the scheduler sets the Dag run state from its leaf tasks — tasks with no downstream dependencies — ignoring teardown tasks. A failed or `upstream_failed` leaf makes the run `failed`; skipped and successful leaves make it `success`. Two consequences follow. First, an interior failure absorbed by an `all_done` cleanup leaf can produce a successful run. Second, a branch join wrongly `skipped` as the only leaf also produces success. Run state is therefore a statement about leaves, not a proof that every intended output was produced."
+      },
+      {
+        "title": "Reading state during triage",
+        "body": "Lookup by symptom: run `queued` for long → scheduler not creating or scheduling runs, check Dag paused state and `max_active_runs`; tasks `scheduled` → pool slots, `parallelism`, Dag task limits; tasks `queued` → executor queue has no worker or worker concurrency is full; tasks `deferred` → triggerer health and capacity; task `running` with no new logs → heartbeat timeout window, then zombie handling; run `success` but output missing → inspect leaf states for `skipped` joins. State plus duration plus owning component narrows the fault before logs are opened. When escalating, report the state, how long the instance has held it, and the owning component in one line — 'load_orders scheduled for 40 minutes, pool warehouse full' routes the incident correctly, while 'task stuck' starts the triage from zero."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Inspect run and task state from the CLI",
+        "code": "airflow dags state warehouse_load 2026-12-27T02:00:00+00:00\nairflow tasks state warehouse_load load_orders 2026-12-27T02:00:00+00:00",
+        "explanation": "Both commands take the Dag id and the run's logical date; the task form adds the task id. They answer from the metadata database, so they work while the UI is unreachable."
+      },
+      {
+        "language": "python",
+        "title": "Branch on upstream state inside a task",
+        "code": "from airflow.sdk import get_current_context, task\n\n@task(trigger_rule='all_done')\ndef report():\n    ti = get_current_context()['task_instance']\n    print(ti.task_id, ti.state)",
+        "explanation": "An `all_done` reporting task can read its own task instance from the context. Upstream states are better read through trigger rules than queried task by task."
+      },
+      {
+        "language": "ini",
+        "title": "Heartbeat bound for silent running tasks",
+        "code": "[scheduler]\ntask_instance_heartbeat_timeout = 300\njob_heartbeat_sec = 5",
+        "explanation": "A task that stops heartbeating stays `running` until the timeout, then the scheduler marks it failed and reschedules it. Shortening the timeout speeds zombie detection and raises false positives on loaded workers."
+      }
+    ],
+    "pitfalls": [
+      "Treating `queued` and `scheduled` as the same symptom; one is executor capacity, the other is scheduler capacity, and the fixes do not overlap.",
+      "Restarting workers for `deferred` tasks that are waiting on a dead or saturated triggerer.",
+      "Reading a `success` Dag run as proof of output when the only leaf was a skipped branch join.",
+      "Clearing a `failed` task without checking `up_for_retry` siblings still backing off, then running two attempts of related work.",
+      "Deleting a task from a Dag and expecting historical runs to recompute; those instances become `removed`, not re-evaluated.",
+      "Assuming `none` means broken — it is the normal pre-dependency state and the state cleared tasks return to."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between scheduled and queued?",
+        "answer": "`scheduled` means the scheduler has decided the task may run but has not yet handed it to the executor, usually because pool slots, `parallelism` or Dag limits are exhausted. `queued` means the executor has it and worker capacity or the named queue is the blocker."
+      },
+      {
+        "question": "Why is a task deferred for hours?",
+        "answer": "A deferred task waits on a trigger evaluated by the triggerer. Causes are a missing or unhealthy triggerer, a trigger blocked on a slow external call, trigger capacity reached, or the awaited condition genuinely not occurring. Worker health is irrelevant to this state."
+      },
+      {
+        "question": "Which task states are terminal?",
+        "answer": "`success`, `failed`, `skipped`, `upstream_failed` and `removed` end a task instance's lifecycle for that run unless it is cleared. `none`, `scheduled`, `queued`, `running`, `up_for_retry`, `up_for_reschedule` and `deferred` are non-terminal."
+      },
+      {
+        "question": "Why did the Dag run succeed when a task failed?",
+        "answer": "Run state comes from leaf tasks, ignoring teardowns. If the failed task feeds an `all_done` cleanup leaf that succeeded, or the failing path ends in a skipped join, the run can be marked `success`. A watcher or teardown pattern keeps the failure visible."
+      },
+      {
+        "question": "What does up_for_reschedule mean?",
+        "answer": "A sensor in reschedule mode poked, did not find its condition, and released the worker slot until the next poke. It is the non-deferrable way to wait without holding capacity, at the cost of repeated short task executions."
+      },
+      {
+        "question": "What happens to task instances when a task is renamed?",
+        "answer": "Instances in existing runs for the old task id become `removed` once the Dag is re-parsed without that task. They remain visible in history but no longer drive scheduling or run-state decisions."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-interview-scenarios-backfills-sensors-failures",
+      "airflow-pools-concurrency-slots-design"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer"
+    ],
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable"
+    ],
+    "relatedHowto": [
+      "how-to-clear-and-rerun-failed-tasks-in-airflow",
+      "how-to-use-deferrable-sensors-in-airflow",
+      "how-to-use-trigger-rules-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-dagrun-stuck-running-no-active-tasks-error",
+      "airflow-deferred-task-never-resumes-triggerer-blocked-error",
+      "airflow-task-stuck-queued-timeout-no-logs-error"
+    ],
+    "relatedReference": [
+      "airflow-trigger-rules-reference",
+      "airflow-pools-concurrency-knobs-reference"
+    ],
+    "keywords": [
+      "airflow task instance states",
+      "airflow dag run states",
+      "airflow deferred state",
+      "airflow scheduled vs queued",
+      "airflow up_for_reschedule"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-template-variables-macros-reference",
+    "title": "Airflow Template Variables and Macros Reference: logical_date, ds, Data Interval, Removed Keys",
+    "task": "airflow template variables macros reference",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "In Airflow 3.4 templates, `logical_date`, `data_interval_start` and `data_interval_end` carry the run's timing, `ds` and `ts` are string forms of the logical date, and `execution_date`, `prev_ds`, `next_ds`, `yesterday_ds` and `tomorrow_ds` no longer exist. Asset-triggered Dags have no logical date at all, so time-based variables are absent there and `triggering_asset_events` carries the provenance instead.",
+    "intro": "Template variables are the contract between the scheduler's idea of a run and the SQL, shell commands and file paths a task renders. Airflow 3 narrowed that contract deliberately: the logical date identifies the run, the data interval describes the slice of data, and a family of convenience dates derived from the old execution-date model was removed rather than kept as approximations. Code that still renders `{{ execution_date }}` or `{{ yesterday_ds }}` fails at render time after upgrade, which is preferable to the silent off-by-one those keys produced under trigger timetables.\n\nThis reference lists the context keys available in Airflow 3.4, the string forms and filters, the `macros` namespace, variable and connection access, and the removed keys with their replacements. Types matter throughout: `logical_date` and the data-interval bounds are pendulum datetimes that support arithmetic and formatting, while `ds`, `ds_nodash`, `ts` and `ts_nodash` are already strings.\n\nRendering happens before execution, in the worker, for the operator fields declared as templated — typically SQL, shell commands, file paths and op_kwargs values passed through template fields. A variable that exists in context but is used in a non-templated argument is passed through as literal text, which is why the same `{{ ds }}` string works in a BashOperator command and does nothing inside a Python callable argument that was never declared templated. TaskFlow tasks invert the model: arguments are real Python values, and context is read through declared parameters or `get_current_context()`. Knowing which side of that line a task sits on explains most 'template did not render' reports, ahead of any variable-name mistake.\n\nStrict undefined behaviour is the other rendering rule worth knowing: referencing a removed or misspelled key fails the render rather than substituting an empty string, so template errors surface as task failures with the offending field named in the log. That strictness is protective for warehouse loads, where an empty date filter would otherwise delete or reload the wrong slice silently. The correct response to a render failure is to fix the key or pass the value explicitly, never to loosen undefined handling globally to make the error disappear.",
+    "steps": [
+      {
+        "title": "Run timing keys: logical date and data interval",
+        "body": "| Key | Type | Meaning |\n| --- | --- | --- |\n| `logical_date` | pendulum.DateTime | identifies the Dag run; no data semantics of its own |\n| `data_interval_start` | pendulum.DateTime | start of the interval the run is responsible for |\n| `data_interval_end` | pendulum.DateTime | end of that interval |\n| `run_id` | str | unique run identifier; use this, not the logical date, for uniqueness |\n| `dag_run` | DagRun | the run object, including `logical_date` and partition fields |\n\nUnder a data-interval timetable the logical date equals `data_interval_start`; under a trigger timetable all three timestamps are the fire time. Warehouse loads should filter on the interval bounds, not on the logical date."
+      },
+      {
+        "title": "String forms and Jinja filters",
+        "body": "When the run has a logical date: `ds` is `YYYY-MM-DD`, `ds_nodash` is `YYYYMMDD`, `ts` is the ISO timestamp with offset, `ts_nodash` drops separators and timezone, and `ts_nodash_with_tz` keeps the offset. The same conversions exist as filters on any datetime — `{{ logical_date | ds }}`, `{{ data_interval_end | ds_nodash }}`, `{{ partition_date | ds }}` — which is the form to use for interval bounds and partition dates that have no pre-rendered string twin. Formatting beyond those shapes belongs in Python or in `macros.ds_format`, not in string slicing inside SQL."
+      },
+      {
+        "title": "Previous-success and partition keys",
+        "body": "`prev_data_interval_start_success` and `prev_data_interval_end_success` give the interval of the prior successful Dag run, or `None`; `prev_start_date_success` and `prev_end_date_success` give that run's wall-clock start and end. These replace the removed `prev_ds` family for incremental loads that resume from the last good interval. Partitioned runs add `partition_key` (string or `None`) and `partition_date` (datetime or `None`, added in 3.3); `partition_date` is only set when the consumer's partition mapper resolves the key to a datetime, so categorical keys leave it `None` even when the key looks like a date."
+      },
+      {
+        "title": "Task, Dag and asset context keys",
+        "body": "`task` and `dag` expose the operator and Dag objects (`{{ task.task_id }}`, `{{ task.owner }}`); `task_instance` and its alias `ti` expose the running instance; `task_instance_key_str` is a human-readable key built from Dag id, task id and `ds_nodash` for time-based runs, or the run id for asset-triggered runs. `params` holds Dag params, overridable by run conf when `[core] dag_run_conf_overrides_params` is enabled (default `True`). Asset wiring adds `inlets`, `outlets`, `inlet_events`, `outlet_events` and `triggering_asset_events`. Mapped tasks add `expanded_ti_count` and `map_index_template`; reschedule sensors can read `task_reschedule_count`."
+      },
+      {
+        "title": "Variables, connections and the macros namespace",
+        "body": "`{{ var.value.example_var }}` reads an Airflow Variable as text, `{{ var.json.example_var.path }}` walks a JSON variable, and `var.value.get('example.var', 'fallback')` handles dotted names and defaults. `{{ conn.example_conn_id.host }}` and `conn.example_conn_id.extra_dejson` expose connection fields — rendered templates are stored and visible in the UI, so secrets belong in the connection itself, not interpolated into commands. The `macros` namespace provides `macros.datetime`, `macros.timedelta`, `macros.dateutil`, `macros.uuid`, `macros.random`, plus Airflow helpers `macros.ds_add(ds, days)`, `macros.ds_format(ds, in_fmt, out_fmt)` and `macros.datetime_diff_for_humans(dt)`. Custom macros come from plugins or `DAG(user_defined_macros=...)`. Rendered fields are visible in the UI, so credentials must never be interpolated into templated commands."
+      },
+      {
+        "title": "Removed keys and their replacements",
+        "body": "Airflow 3 removed these context keys: `execution_date`, `prev_execution_date`, `prev_execution_date_success`, `next_execution_date`, `prev_ds`, `prev_ds_nodash`, `next_ds`, `next_ds_nodash`, `yesterday_ds`, `yesterday_ds_nodash`, `tomorrow_ds`, `tomorrow_ds_nodash`. Replacements: `execution_date` → `logical_date`; previous interval → `prev_data_interval_start_success` / `prev_data_interval_end_success`; yesterday or tomorrow relative to the run → arithmetic on `data_interval_start` in Python, or `macros.ds_add(ds, -1)` for a date string. There is no next-run key, because asset and trigger schedules have no fixed next interval to name."
+      },
+      {
+        "title": "Asset-triggered runs have no logical date",
+        "body": "An asset-triggered Dag run is identified by its triggering events, not by a schedule tick, so `logical_date`, `ds`, `ds_nodash` and derived values are not provided. Templates in such Dags should read `triggering_asset_events` for source run intervals and timestamps, `dag_run.run_id` for identity, and `partition_key` / `partition_date` on partitioned consumers. A shared operator or SQL file used by both time-based and asset-triggered Dags must not assume `ds` exists; pass the date explicitly through params or op_kwargs from each Dag instead."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "sql",
+        "title": "Interval-bounded warehouse load",
+        "code": "DELETE FROM analytics.orders_daily\nWHERE order_date >= '{{ data_interval_start | ds }}'\n  AND order_date <  '{{ data_interval_end | ds }}';\n\nINSERT INTO analytics.orders_daily\nSELECT * FROM staging.orders\nWHERE order_date >= '{{ data_interval_start | ds }}'\n  AND order_date <  '{{ data_interval_end | ds }}';",
+        "explanation": "Filtering on the half-open data interval makes reruns and backfills idempotent: each run owns exactly one slice, and adjacent runs neither overlap nor gap."
+      },
+      {
+        "language": "python",
+        "title": "Reading context in a TaskFlow task",
+        "code": "from airflow.sdk import get_current_context, task\n\n@task\ndef load():\n    context = get_current_context()\n    start = context['data_interval_start']\n    end = context['data_interval_end']\n    print(context['run_id'], start, end)",
+        "explanation": "TaskFlow tasks do not render Jinja in arguments; the same context is available programmatically through `get_current_context()` from `airflow.sdk`, or by declaring context keys as task parameters."
+      },
+      {
+        "language": "jinja",
+        "title": "Replacing yesterday_ds after upgrade",
+        "code": "{{ macros.ds_add(ds, -1) }}",
+        "explanation": "`yesterday_ds` was removed in Airflow 3. `macros.ds_add` on the run's `ds` reproduces the date string in templates, and interval arithmetic is the better replacement when the load is interval-based."
+      }
+    ],
+    "pitfalls": [
+      "Filtering warehouse loads on `ds` under a trigger timetable, where the logical date is the fire time and the interval is empty — the load silently covers the wrong day.",
+      "Assuming `ds` exists in an asset-triggered Dag; time-based keys are absent there and rendering fails or produces empty strings depending on the operator.",
+      "Interpolating connection passwords or variable secrets into templated commands, which are stored as rendered fields visible in the UI.",
+      "Using the logical date as a unique key for output paths; manual and asset-triggered runs can repeat it, while `run_id` is unique.",
+      "Expecting `partition_date` for categorical partition keys; only temporal mappers resolve it, other keys leave it `None`.",
+      "Keeping `execution_date` or `prev_ds` in shared SQL after upgrading; both were removed in Airflow 3 and fail at render time."
+    ],
+    "faqs": [
+      {
+        "question": "What replaced execution_date in Airflow 3?",
+        "answer": "`logical_date`. It identifies the Dag run, while `data_interval_start` and `data_interval_end` describe the data slice. Templates and context access using `execution_date` must be migrated; the key no longer exists."
+      },
+      {
+        "question": "What is the difference between ds and data_interval_start?",
+        "answer": "`ds` is the logical date formatted as `YYYY-MM-DD`. Under a data-interval timetable that equals the interval start date; under a trigger timetable it is the fire date and the interval is a single instant, so the two diverge in meaning."
+      },
+      {
+        "question": "Why is ds missing in an asset-triggered Dag?",
+        "answer": "Asset-triggered runs have no logical date, so `logical_date`, `ds`, `ds_nodash` and derived strings are not provided. Use `triggering_asset_events`, `dag_run.run_id` and partition keys for provenance and identity."
+      },
+      {
+        "question": "How are Airflow Variables read in templates?",
+        "answer": "`{{ var.value.name }}` for text, `{{ var.json.name.path }}` for JSON values, and `var.value.get('name', 'default')` for dotted names or fallbacks. Values render into stored template fields, so secrets should stay in connections or a secrets backend."
+      },
+      {
+        "question": "Which macros ship with Airflow?",
+        "answer": "The `macros` namespace exposes `datetime`, `timedelta`, `dateutil`, `time`, `uuid` and `random`, plus `ds_add`, `ds_format` and `datetime_diff_for_humans`. Dag-level additions go through `user_defined_macros`, global ones through plugins."
+      },
+      {
+        "question": "What replaces prev_ds for incremental loads?",
+        "answer": "`prev_data_interval_start_success` and `prev_data_interval_end_success` describe the prior successful run's interval, or `None` when there is none. That is the correct resume point for loads that must not skip a failed interval."
+      }
+    ],
+    "relatedArticles": [
+      "cdc-backfill-idempotency-runbook-snowflake-dbt-airflow",
+      "idempotent-dbt-airflow-reruns-merge-keys-partition-overwrite-backfill"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-asset"
+    ],
+    "relatedComparisons": [
+      "airflow-xcom-vs-task-state-store-vs-object-storage"
+    ],
+    "relatedHowto": [
+      "how-to-template-dates-logical-date-data-interval-in-airflow",
+      "how-to-use-params-in-airflow-dags",
+      "how-to-use-airflow-variables-safely"
+    ],
+    "relatedErrors": [
+      "airflow-jinja-undefined-variable-templating",
+      "airflow-externaltasksensor-poking-forever-logical-date-error",
+      "airflow-variable-not-found"
+    ],
+    "relatedReference": [
+      "airflow-scheduling-cron-timetable-asset-reference",
+      "airflow-asset-expressions-partition-mappers-reference"
+    ],
+    "keywords": [
+      "airflow template variables",
+      "airflow logical_date ds",
+      "airflow data_interval_start",
+      "airflow macros ds_add",
+      "execution_date removed airflow 3"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-3-import-migration-map-reference",
+    "title": "Airflow 3 Import Migration Map: airflow.sdk and Standard Provider Paths",
+    "task": "airflow 3 import migration map reference",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "In Airflow 3, Dag-authoring classes moved to the Task SDK: `DAG`, `task`, `dag`, `Asset`, `Variable`, `Param` and `TriggerRule` import from `airflow.sdk`. Operators and sensors that shipped in core, such as `BashOperator`, `PythonOperator` and `ExternalTaskSensor`, moved to the `apache-airflow-providers-standard` package. Legacy paths warn in 3.1 and later and will be removed in a future version; ruff rules AIR301, AIR302, AIR311 and AIR312 find and fix most of them.",
+    "intro": "The import migration is mechanical, which is exactly why it is dangerous to do by hand across hundreds of Dag files: the same class name can resolve through a deprecated compatibility path, a provider package, or the Task SDK, and only one of those is the supported surface. Airflow 3 split authoring into two homes. The Task SDK (`airflow.sdk`) holds the building blocks a Dag file defines structure with. Provider packages hold operators, sensors and hooks that talk to systems, including the standard provider that absorbed the former core operators.\n\nThis map covers the imports a warehouse Dag codebase actually contains, the ruff workflow that rewrites them, and the non-import breaking changes that travel with the same upgrade — removed Dag arguments, removed context keys, renamed concepts and changed defaults. Imports that still work with a deprecation warning are marked as such; working today is not the same as supported.\n\nProvider packages version independently of core, so the migration is also a dependency-pinning exercise. The standard provider, and every other provider a Dag file imports, must be installed in every environment that parses or executes Dag files: the Dag processor, workers, triggerer and any CI job that imports Dags for testing. A provider present on workers but missing on the Dag processor produces import errors and vanishing Dags; present on the processor but missing on workers produces tasks that fail at startup. Pin provider versions in the same requirements file as core, upgrade them deliberately, and read provider changelogs for operator argument renames, which core upgrade guides do not cover.\n\nCustom operators, hooks and sensors need the deepest review. Subclassing `BaseOperator` or `BaseSensorOperator` from `airflow.sdk` is the supported surface; reaching into `airflow.models`, session factories or serialized-Dag internals from task code crosses the isolation boundary Airflow 3 introduced and will break without a deprecation cycle. Where custom code genuinely needs Dag run or task instance data at runtime, the supported routes are the context object, XCom, the Task SDK surface, or the REST API through the official Python client — in that order of preference. Plugins follow the same split: external views, FastAPI apps and middlewares replace Flask-AppBuilder views, menus and blueprints, with the FAB provider available as a compatibility layer rather than a destination.",
+    "steps": [
+      {
+        "title": "Task SDK: structure and decorators",
+        "body": "| Airflow 2 path | Airflow 3 path |\n| --- | --- |\n| `airflow.models.dag.DAG` / `airflow.DAG` | `airflow.sdk.DAG` |\n| `airflow.decorators.dag` | `airflow.sdk.dag` |\n| `airflow.decorators.task` | `airflow.sdk.task` |\n| `airflow.decorators.task_group` | `airflow.sdk.task_group` |\n| `airflow.decorators.setup` / `.teardown` | `airflow.sdk.setup` / `airflow.sdk.teardown` |\n| `airflow.utils.task_group.TaskGroup` | `airflow.sdk.TaskGroup` |\n| `airflow.models.baseoperator.BaseOperator` | `airflow.sdk.BaseOperator` |\n| `airflow.sensors.base.BaseSensorOperator` | `airflow.sdk.BaseSensorOperator` |\n| `airflow.hooks.base.BaseHook` | `airflow.sdk.BaseHook` |\n| `airflow.utils.context.Context` | `airflow.sdk.Context` |\n| `airflow.utils.trigger_rule.TriggerRule` | `airflow.sdk.TriggerRule` |"
+      },
+      {
+        "title": "Task SDK: assets, params, variables, connections",
+        "body": "| Airflow 2 path | Airflow 3 path |\n| --- | --- |\n| `airflow.datasets.Dataset` | `airflow.sdk.Asset` |\n| `airflow.datasets.DatasetAlias` | `airflow.sdk.AssetAlias` |\n| `airflow.datasets.DatasetAll` / `DatasetAny` | `airflow.sdk.AssetAll` / `airflow.sdk.AssetAny` |\n| `airflow.models.param.Param` / `ParamsDict` | `airflow.sdk.Param` / `airflow.sdk.ParamsDict` |\n| `airflow.models.variable.Variable` | `airflow.sdk.Variable` |\n| `airflow.models.connection.Connection` | `airflow.sdk.Connection` |\n| `airflow.notifications.basenotifier.BaseNotifier` | `airflow.sdk.BaseNotifier` |\n| `airflow.models.baseoperatorlink.BaseOperatorLink` | `airflow.sdk.BaseOperatorLink` |\n| `airflow.io.*` | `airflow.sdk.io.*` |\n\n`get_current_context` also imports from `airflow.sdk`. Dataset was renamed Asset in 3.0; the concept dates to 2.4."
+      },
+      {
+        "title": "Standard provider: operators and sensors",
+        "body": "`BashOperator`, `PythonOperator`, `BranchPythonOperator`, `EmptyOperator`, `ExternalTaskSensor` and `FileSensor` left `airflow-core` for the `apache-airflow-providers-standard` package, installable on Airflow 2.x as well so imports can move before the upgrade. Paths follow the provider layout: `airflow.providers.standard.operators.bash.BashOperator`, `airflow.providers.standard.operators.python.PythonOperator`, `airflow.providers.standard.operators.empty.EmptyOperator`, `airflow.providers.standard.sensors.external_task.ExternalTaskSensor`. Old paths such as `airflow.operators.bash` still import with a deprecation warning on current 3.x and will be removed in a future version."
+      },
+      {
+        "title": "Ruff AIR rules: the automated pass",
+        "body": "The official upgrade path uses ruff (at least version 0.13.1) with the AIR rules: AIR301 and AIR302 flag breaking Airflow 3 changes, AIR311 and AIR312 flag deprecated-but-working usage. `ruff check dags/ --select AIR301` reports, `--show-fixes` previews, and `--fix` applies. Some fixes are marked unsafe because they change import paths while keeping the imported name, which requires removing the old import; adding the unused-import rule F401 to the selection cleans up what `--fix` leaves behind. Review the diff rather than trusting it: renamed concepts such as Dataset to Asset change names in code, not just paths."
+      },
+      {
+        "title": "Removed arguments and concepts travelling with imports",
+        "body": "Imports are only half the migration. `schedule_interval` and the separate `timetable` Dag argument were removed in favour of the unified `schedule`. SubDAGs were removed in favour of TaskGroups and asset scheduling. SLAs were removed, replaced by Deadline Alerts (experimental through 3.4). SequentialExecutor and the CeleryKubernetes / LocalKubernetes hybrid executors were removed; LocalExecutor is the floor and multiple executors are configured explicitly. The REST API moved from `/api/v1` to `/api/v2`, the webserver became the API server (`airflow api-server`), and the Dag processor must run as its own process (`airflow dag-processor`)."
+      },
+      {
+        "title": "Behaviour changes no import rewrite catches",
+        "body": "Four defaults changed under migrated code: `catchup` now defaults to `False`, a bare cron string uses CronTriggerTimetable instead of CronDataIntervalTimetable (`create_cron_data_intervals = False`), `schedule` defaults to `None` instead of daily, and `xcom_pull()` without `task_ids` now pulls only from the current task instead of the most recent value in the run. Context keys `execution_date`, `prev_ds`, `next_ds`, `yesterday_ds` and `tomorrow_ds` were removed. Direct metadata-database access from task code is restricted; tasks reach Airflow resources through the Task Execution API, so custom operators importing sessions or models need rework, not a new import path."
+      },
+      {
+        "title": "Migration order that keeps Dags loadable",
+        "body": "Lookup order for a codebase: install `apache-airflow-providers-standard` while still on the latest 2.x, run ruff AIR301/AIR302 and fix breaking items, move operator imports to provider paths, move authoring imports to `airflow.sdk`, replace removed context keys and Dag arguments, pin `catchup` and timetable choices explicitly in each Dag, then upgrade the deployment and run `airflow config update` plus `airflow db migrate`. Verify with `airflow dags reserialize` reporting no import errors before blaming the scheduler for missing Dags. Keep the migration diff reviewable by separating it into three commits — provider installation, import rewrites, and behaviour pinning for catchup, timetables and context keys — so a regression after upgrade can be bisected to the change class that caused it instead of one undifferentiated rewrite."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Ruff pass over a Dag folder",
+        "code": "ruff check dags/ --select AIR301,AIR302\nruff check dags/ --select AIR301,AIR302,AIR311,AIR312,F401 --fix --unsafe-fixes\nairflow dags reserialize",
+        "explanation": "Breaking rules first, deprecation rules second, F401 to remove legacy imports the fixer leaves behind. Reserialize proves every Dag file imports cleanly in the new environment."
+      },
+      {
+        "language": "python",
+        "title": "A migrated Dag file header",
+        "code": "import pendulum\nfrom airflow.sdk import DAG, Asset, Param, TriggerRule, task\nfrom airflow.providers.standard.operators.bash import BashOperator\nfrom airflow.providers.standard.sensors.external_task import ExternalTaskSensor\n\norders = Asset('s3://warehouse/orders/')\n\nwith DAG(dag_id='orders_load', schedule='0 2 * * *',\n         start_date=pendulum.datetime(2026, 1, 1, tz='UTC'),\n         catchup=False, params={'env': Param('prod')}):\n    wait = ExternalTaskSensor(task_id='wait', external_dag_id='ingest')\n    load = BashOperator(task_id='load', bash_command='dbt build',\n                        outlets=[orders])\n    wait >> load",
+        "explanation": "Structure from `airflow.sdk`, operators from the standard provider, explicit `catchup=False`, and the asset outlet replacing the old Dataset declaration."
+      },
+      {
+        "language": "python",
+        "title": "XCom pull after the default changed",
+        "code": "from airflow.sdk import get_current_context, task\n\n@task\ndef consume():\n    ti = get_current_context()['task_instance']\n    value = ti.xcom_pull(task_ids='produce', key='row_count')\n    print(value)",
+        "explanation": "In Airflow 3, `xcom_pull()` without `task_ids` reads only the current task's XCom. Naming the producing task is required to read another task's value."
+      }
+    ],
+    "pitfalls": [
+      "Leaving deprecated import paths in place because they still work; they warn now and are removed in a future version, on someone else's schedule.",
+      "Running ruff `--fix` without F401 and shipping files that import both the legacy and new path for the same class.",
+      "Forgetting to install `apache-airflow-providers-standard`, so every Dag using BashOperator or ExternalTaskSensor fails to parse after upgrade.",
+      "Migrating imports but not defaults: catchup, cron timetable and `schedule=None` change behaviour with no import error to announce it.",
+      "Custom operators importing metadata-database sessions; task code no longer has direct database access in Airflow 3.",
+      "Renaming Dataset to Asset in code but not in runbooks, dashboards and asset URIs that other teams reference."
+    ],
+    "faqs": [
+      {
+        "question": "Where does DAG import from in Airflow 3?",
+        "answer": "`from airflow.sdk import DAG`. The same module provides `dag`, `task`, `task_group`, `TaskGroup`, `Asset`, `Variable`, `Param`, `TriggerRule`, `BaseOperator` and `get_current_context`."
+      },
+      {
+        "question": "Where did BashOperator go?",
+        "answer": "To the standard provider: `from airflow.providers.standard.operators.bash import BashOperator`, from the `apache-airflow-providers-standard` package. The old `airflow.operators.bash` path imports with a deprecation warning on current 3.x."
+      },
+      {
+        "question": "Do old import paths still work on Airflow 3.4?",
+        "answer": "Many do, with deprecation warnings, and the upgrade guide states they will be removed in a future version. Ruff AIR311 and AIR312 flag those paths so they can be migrated before removal."
+      },
+      {
+        "question": "What replaced Dataset?",
+        "answer": "Asset, renamed in Airflow 3.0: `Dataset` → `Asset`, `DatasetAlias` → `AssetAlias`, `DatasetAny`/`DatasetAll` → `AssetAny`/`AssetAll`, all imported from `airflow.sdk`."
+      },
+      {
+        "question": "Which ruff rules cover the Airflow 3 migration?",
+        "answer": "AIR301 and AIR302 for breaking changes, AIR311 and AIR312 for deprecated usage, with ruff at least 0.13.1. Adding F401 removes legacy imports left behind by automatic fixes."
+      },
+      {
+        "question": "What breaks besides imports?",
+        "answer": "Removed `schedule_interval`/`timetable` arguments, SubDAGs, SLAs, SequentialExecutor, `/api/v1`, removed context keys such as `execution_date`, changed catchup and cron-timetable defaults, and restricted direct database access from task code."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-dbt-snowflake-orchestration-guide",
+      "cosmos-dbt-airflow-production-pattern"
+    ],
+    "relatedGlossary": [
+      "airflow-task-sdk",
+      "apache-airflow"
+    ],
+    "relatedComparisons": [
+      "airflow-vs-dagster"
+    ],
+    "relatedHowto": [
+      "how-to-upgrade-airflow-2-to-3-breaking-changes",
+      "how-to-migrate-imports-to-task-sdk-airflow-sdk",
+      "how-to-use-datasets-and-data-aware-scheduling-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-broken-dag-import-error",
+      "airflow-schedule-interval-typeerror-upgrade-3-error",
+      "airflow-sla-miss-alerts-stopped-after-upgrade-3-error"
+    ],
+    "relatedReference": [
+      "airflow-template-variables-macros-reference",
+      "airflow-scheduling-cron-timetable-asset-reference"
+    ],
+    "keywords": [
+      "airflow sdk imports",
+      "airflow 3 import migration",
+      "Dataset to Asset airflow",
+      "ruff AIR301",
+      "apache-airflow-providers-standard"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-scheduling-cron-timetable-asset-reference",
+    "title": "Airflow Scheduling Reference: Cron Presets, Timetables and Asset Schedules",
+    "task": "airflow scheduling cron timetable asset reference",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "Airflow 3.4 Dags take one `schedule` argument: `None` for manual-only, a cron string or preset, a `timedelta`, a timetable object, an asset expression, or a combined asset-and-time schedule. A bare cron string uses CronTriggerTimetable by default — the run fires at the cron time with an empty data interval — while CronDataIntervalTimetable gives the run the preceding interval and starts it at the interval end.",
+    "intro": "Scheduling confusion in Airflow is almost never about the cron expression; it is about which timetable interprets it and what logical date and data interval the run receives. Airflow 3 made that choice explicit and changed the default: `schedule_interval` and the separate `timetable` argument were removed, `schedule` defaults to `None`, `catchup` defaults to `False`, and cron strings trigger at the tick instead of describing a data window. A Dag migrated without pinning those choices can keep its cron string and still shift every load by one period.\n\nThe governing question for each form is the same: what logical date and data interval does a run get, and when does it become eligible to start.",
+    "steps": [
+      {
+        "title": "Schedule forms accepted by the schedule argument",
+        "body": "| Form | Example | Run timing |\n| --- | --- | --- |\n| `None` | `schedule=None` | manual or API triggering only |\n| cron string | `schedule='0 2 * * *'` | CronTriggerTimetable at each tick (default) |\n| preset | `schedule='@daily'` | cron equivalent, same timetable rule |\n| `timedelta` | `schedule=timedelta(hours=6)` | DeltaTriggerTimetable by default |\n| timetable object | `schedule=CronDataIntervalTimetable('0 0 * * *')` | as the timetable defines |\n| asset or expression | `schedule=[orders]` / `schedule=a & b` | when asset events satisfy the expression |\n| combined | `schedule=AssetOrTimeSchedule(...)` | asset event or timetable tick, whichever first |"
+      },
+      {
+        "title": "Cron presets and their expressions",
+        "body": "| Preset | Cron | Meaning |\n| --- | --- | --- |\n| `@once` | — | schedule one run only |\n| `@continuous` | — | new run as soon as the previous finishes |\n| `@hourly` | `0 * * * *` | top of every hour |\n| `@daily` | `0 0 * * *` | midnight |\n| `@weekly` | `0 0 * * 0` | Sunday midnight |\n| `@monthly` | `0 0 1 * *` | first of the month at midnight |\n| `@quarterly` | `0 0 1 */3 *` | first of each quarter at midnight |\n| `@yearly` | `0 0 1 1 *` | 1 January at midnight |\n\nCron fields are minute, hour, day of month, month, day of week. Presets hide the timetable choice exactly as cron strings do, so `@daily` under the Airflow 3 default fires at midnight for that instant, not after a day-long interval."
+      },
+      {
+        "title": "Trigger timetables versus data-interval timetables",
+        "body": "CronTriggerTimetable fires at the cron time; logical date, `data_interval_start` and `data_interval_end` are that instant, so interval-filtered loads see an empty window. CronDataIntervalTimetable treats consecutive ticks as interval bounds: the logical date is the interval start and the run starts after the interval end, which is the Airflow 2 behaviour and the right model for partition loads. DeltaTriggerTimetable and DeltaDataIntervalTimetable are the `timedelta` equivalents. The deployment default is `[scheduler] create_cron_data_intervals = False`; `create_delta_data_intervals` also defaults to `False` but is not currently consulted — timedelta schedules follow `create_cron_data_intervals` too, per the stable timetables docs, so verify the effective behaviour in config rather than trusting the delta flag. Trigger timetables also accept an `interval=` argument so the data interval ends at the trigger time and spans that duration. Passing the timetable object explicitly in the Dag removes dependence on deployment config."
+      },
+      {
+        "title": "Other built-in timetables",
+        "body": "MultipleCronTriggerTimetable fires when any of several cron expressions matches, for schedules one expression cannot state. EventsTimetable schedules runs at an explicit list of datetimes, for irregular calendars such as market holidays inverted into trading days. ContinuousTimetable backs `@continuous` and requires `max_active_runs` of 1, for poll loops that should restart immediately. CronPartitionTimetable is the producer-side partitioned timetable: it runs on a cron cadence and emits asset events carrying a partition key per run. PartitionedAssetTimetable is the consumer side, matching partitioned asset events to downstream partition keys through partition mappers. PartitionedAtRuntime never schedules on its own; the producing task assigns partition keys at runtime. Custom timetables subclass the timetable interface and are passed to the same `schedule` argument."
+      },
+      {
+        "title": "Asset schedules and combined schedules",
+        "body": "`schedule=[asset]` runs the Dag when that asset is updated; a list of assets requires every listed asset to update at least once since the last run. Conditional expressions refine that: `a & b` requires both, `a | b` requires either, and parentheses compose them. AssetOrTimeSchedule combines an asset condition with a timetable, creating scheduled runs and asset-triggered runs independently — the pattern for loads that must not wait forever for an upstream event. AssetAndTimeSchedule is the gated form: the Dag keeps its timetable but a scheduled run is created only after all referenced assets are ready, consuming their events so the next run waits for fresh updates. Since 3.4, `[scheduler] batch_asset_events` defaults to `False`, so each asset event creates its own run unless batching is enabled on the timetable or in config; AND expressions and RollupMapper consumers always batch."
+      },
+      {
+        "title": "Catchup, start_date and end_date",
+        "body": "`catchup` defaults to `False` in Airflow 3 (config `[scheduler] catchup_by_default = False`): when a Dag is unpaused or a new start date appears, only the latest interval is scheduled rather than every missed one. `catchup=True` creates runs for all intervals between `start_date` and now, bounded by `max_active_runs`. `start_date` anchors the first interval and should be a fixed datetime, never `datetime.now()`, which moves the anchor on every parse. `end_date` stops scheduling beyond a bound. Backfills are the controlled way to fill history; catchup is the uncontrolled one."
+      },
+      {
+        "title": "Timezone handling for schedules",
+        "body": "Stored scheduling times are UTC; timetables accept a timezone so cron ticks land at local wall-clock times instead of hand-converted UTC offsets. Daylight-saving transitions make local days 23 or 25 hours: data-interval timetables absorb that into interval bounds, trigger timetables fire at the local tick, and DayWindow rollups always expect 24 hourly members, so UTC partition keys avoid a permanently pending run across spring-forward."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Pin the data-interval timetable explicitly",
+        "code": "import pendulum\nfrom airflow.sdk import DAG, CronDataIntervalTimetable, task\n\nwith DAG(dag_id='orders_daily',\n         schedule=CronDataIntervalTimetable('0 0 * * *', timezone='Asia/Kolkata'),\n         start_date=pendulum.datetime(2026, 1, 1, tz='Asia/Kolkata'),\n         catchup=False, max_active_runs=1):\n    @task\n    def load(data_interval_start=None, data_interval_end=None):\n        print(data_interval_start, data_interval_end)\n    load()",
+        "explanation": "The run for a local calendar day starts after that day ends, with the interval bounds naming the day. Pinning the timetable in code makes the Dag immune to deployment-level `create_cron_data_intervals` changes."
+      },
+      {
+        "language": "python",
+        "title": "Asset schedule with a time fallback",
+        "code": "from airflow.sdk import Asset, AssetOrTimeSchedule, CronTriggerTimetable, DAG, task\n\norders = Asset('s3://warehouse/orders/')\n\nwith DAG(dag_id='orders_consumer',\n         schedule=AssetOrTimeSchedule(\n             timetable=CronTriggerTimetable('0 6 * * *'),\n             assets=orders),\n         catchup=False):\n    @task\n    def consume(): ...\n    consume()",
+        "explanation": "The consumer runs when the orders asset updates, or at 06:00 if no event arrived — data-driven freshness with a deadline, instead of a sensor holding a worker slot."
+      },
+      {
+        "language": "python",
+        "title": "Presets, timedelta and manual-only forms",
+        "code": "from datetime import timedelta\nfrom airflow.sdk import DAG\n\nwith DAG(dag_id='hourly_check', schedule='@hourly', catchup=False):\n    ...\n\nwith DAG(dag_id='poll_source', schedule=timedelta(minutes=30), catchup=False):\n    ...\n\nwith DAG(dag_id='manual_only', schedule=None):\n    ...",
+        "explanation": "`@hourly` and the timedelta form both use trigger timetables under Airflow 3 defaults. `schedule=None` is also the default when the argument is omitted, so manual-only Dags should still say so explicitly."
+      }
+    ],
+    "pitfalls": [
+      "Migrating a cron Dag from Airflow 2 without pinning the timetable; the same string now fires at the tick with an empty interval and loads shift a period.",
+      "Setting `start_date` to `datetime.now()` or a relative expression, moving the schedule anchor on every Dag parse.",
+      "Enabling `catchup=True` on a Dag with an old start date and no `max_active_runs` bound, flooding the scheduler with historical runs.",
+      "Using `@continuous` without `max_active_runs=1`, or for work that should be asset-triggered instead of polling.",
+      "Expecting a list schedule to mean OR; `schedule=[a, b]` requires both assets, while `a | b` is the either form.",
+      "Hand-converting local times to UTC cron offsets, which breaks across daylight-saving changes instead of using the timetable timezone."
+    ],
+    "faqs": [
+      {
+        "question": "What timetable does a bare cron string use in Airflow 3?",
+        "answer": "CronTriggerTimetable, because `[scheduler] create_cron_data_intervals` defaults to `False`. The run fires at the cron time and its data interval is that instant. Pass CronDataIntervalTimetable explicitly for Airflow 2 style interval semantics."
+      },
+      {
+        "question": "What does @daily mean under Airflow 3 defaults?",
+        "answer": "The cron expression `0 0 * * *` interpreted by the trigger timetable: a run fires at midnight with logical date equal to that midnight. It does not wait for a day-long interval to end unless a data-interval timetable is used."
+      },
+      {
+        "question": "Does catchup default to True or False?",
+        "answer": "False in Airflow 3, controlled by `[scheduler] catchup_by_default` and overridable per Dag with `catchup=True`. Missed intervals are filled deliberately with backfills instead."
+      },
+      {
+        "question": "How do asset and time schedules combine?",
+        "answer": "AssetOrTimeSchedule runs the Dag when the asset condition is satisfied or when the timetable tick arrives, whichever comes first. Plain asset expressions use `&` for all-required and `|` for any-required."
+      },
+      {
+        "question": "What changed about asset event batching in 3.4?",
+        "answer": "`[scheduler] batch_asset_events` defaults to `False` from 3.4.0, so each asset event creates a separate Dag run. Batching can be restored per timetable or in config; AND expressions and RollupMapper consumers always batch."
+      },
+      {
+        "question": "Which timezone do cron schedules use?",
+        "answer": "Timetables accept a timezone argument and evaluate cron ticks in that zone, while stored times remain UTC. Setting the timezone on the timetable is the correct way to fire at local wall-clock times across daylight-saving changes."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-3-event-driven-scheduling-vs-sensors",
+      "airflow-asset-data-aware-scheduling-data-quality-gates"
+    ],
+    "relatedGlossary": [
+      "airflow-asset",
+      "apache-airflow"
+    ],
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable"
+    ],
+    "relatedHowto": [
+      "how-to-schedule-warehouse-loads-by-timezone-dst-in-airflow",
+      "how-to-use-custom-timetables-in-airflow",
+      "how-to-control-catchup-and-backfill-behaviour-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-asset-consumer-dag-never-triggers-error",
+      "airflow-externaltasksensor-poking-forever-logical-date-error",
+      "airflow-schedule-interval-typeerror-upgrade-3-error"
+    ],
+    "relatedReference": [
+      "airflow-asset-expressions-partition-mappers-reference",
+      "airflow-template-variables-macros-reference"
+    ],
+    "keywords": [
+      "airflow schedule cron presets",
+      "CronTriggerTimetable vs CronDataIntervalTimetable",
+      "airflow catchup default false",
+      "AssetOrTimeSchedule",
+      "airflow timetable reference"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-pools-concurrency-knobs-reference",
+    "title": "Airflow Pools and Concurrency Knobs Reference: pool_slots, Priority Weight, Queues, Limits",
+    "task": "airflow pools concurrency knobs reference",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "Airflow concurrency is a stack of independent limits and the most restrictive one wins: `[core] parallelism` (default 32 per scheduler), Dag `max_active_tasks` (default 16) and `max_active_runs` (default 16), pool slots (`default_pool` has 128), task `max_active_tis_per_dag`, and executor or worker capacity behind the queue. `priority_weight` only orders tasks competing for the same scarce slot; it never creates capacity.",
+    "intro": "Most 'Airflow is slow' reports are one knob in this stack set lower than the operator believes, and most 'Airflow overwhelmed the warehouse' reports are a missing pool. The knobs answer different questions. `parallelism` bounds the installation per scheduler. Dag limits bound one pipeline. Pools bound a named set of tasks across Dags — the right shape for protecting a warehouse, an API rate limit or a licence seat count. Task limits bound one task across runs, which is how a mapped task or a `depends_on_past` chain is throttled. Queues route work to workers; they limit nothing by themselves.\n\nThis reference lists each knob with its Airflow 3.4 default, its scope, and the task state that reveals it is the binding constraint. A task held by scheduler-side limits sits in `scheduled`; a task handed to the executor but waiting on workers sits in `queued`. That single distinction separates pool tuning from worker scaling.\n\nPool design deserves the same review as Dag design, because pools are shared mutable state outside version control unless deployment automation owns them. A pool created by hand in one environment and referenced by Dag code promoted to another environment is a latent outage: the Dags parse, the schedule fires, and tasks wait in `scheduled` for a pool that does not exist there. Declaring pools alongside the deployment — name, slots and description in the same change that introduces the first task using them — closes that gap. Slot counts should be revisited when the external system changes capacity, since a warehouse resize or an API limit increase has no effect until the pool that mirrors it is updated.",
+    "steps": [
+      {
+        "title": "The limit stack, widest to narrowest",
+        "body": "| Knob | Scope | Default |\n| --- | --- | --- |\n| `[core] parallelism` | running tasks per scheduler | 32 |\n| Dag `max_active_runs` | concurrent runs of one Dag | 16, from `max_active_runs_per_dag` |\n| Dag `max_active_tasks` | running tasks in each Dag run | 16, from `max_active_tasks_per_dag` |\n| pool slots | queued-or-running tasks in a named pool | `default_pool` 128 |\n| task `max_active_tis_per_dag` | instances of one task across all runs | none |\n| task `max_active_tis_per_dagrun` | instances of one task in each run | none |\n| worker / executor capacity | tasks actually executing | executor-specific |\n\nEvery limit must pass before a task runs; raising one while another binds changes nothing visible."
+      },
+      {
+        "title": "Pools: named slot budgets across Dags",
+        "body": "A pool is a named budget of slots. Every task belongs to exactly one pool — `default_pool` unless `pool='name'` is set — and consumes `pool_slots` slots (default 1) while queued or running. Pools are created and resized through the UI, API or CLI (`airflow pools set warehouse 5 'Warehouse concurrency'`); a task naming a pool that does not exist never schedules, which is a silent failure worth alerting on. `default_pool` ships with 128 slots and cannot be removed, so it acts as a second global ceiling that large installations hit without knowing it exists. `[core] default_pool_task_slot_count = 128` only seeds that pool on a fresh deployment."
+      },
+      {
+        "title": "pool_slots: weighting expensive tasks",
+        "body": "`pool_slots` lets one task instance consume several slots, so a pool can express cost rather than count: a five-slot warehouse pool running one three-slot merge and two one-slot loads is full. The failure mode is arithmetic — a task whose `pool_slots` exceeds the pool's total slots can never schedule, and it waits in `scheduled` forever with no error. Size pools from the external system's real concurrency (warehouse slots, API rate, connection budget), then set `pool_slots` from measured cost per task, and keep at least one task class able to fit in an empty pool."
+      },
+      {
+        "title": "Priority weight and weight_rule",
+        "body": "When more tasks are ready than slots allow, the scheduler queues higher effective `priority_weight` first; the task argument defaults to 1. `weight_rule` decides the effective value: `downstream` (the `[core] default_task_weight_rule` default) adds the weights of all downstream tasks, favouring tasks on long critical paths; `upstream` adds upstream weights, favouring finishing runs already in flight; `absolute` uses the task's own weight only. Priority orders contention inside a pool and across the scheduler's choices — it does not preempt running tasks, reserve slots, or help when the binding limit is worker capacity."
+      },
+      {
+        "title": "Queues route, pools limit",
+        "body": "`queue` (default from `[operators] default_queue = default`) names the executor queue a task is sent to, and workers listen on queues. A task on a queue with no worker sits in `queued` indefinitely while other queues idle — the classic Celery and Kubernetes executor fault. Queue and pool are orthogonal: pool decides whether the scheduler may release the task, queue decides which workers may take it. In Airflow 3 multiple executors can be configured and selected per task or Dag, which makes queue naming part of capacity design rather than an afterthought."
+      },
+      {
+        "title": "Mapped tasks, deferred tasks and task-level limits",
+        "body": "Dynamic task mapping multiplies instances, so `max_active_tis_per_dagrun` is the knob that bounds mapped fan-out inside one run, while `max_active_tis_per_dag` bounds the same task across overlapping runs and backfills. Unlike `max_active_tasks`, these task-level limits also count instances in the `deferred` state, so a deferrable sensor fleet can exhaust its own limit while holding no worker slots. `[core] max_map_length = 1024` caps the mapping itself: an XCom list longer than that fails the pushing task instead of flooding the scheduler."
+      },
+      {
+        "title": "Diagnosing the binding constraint by state",
+        "body": "Lookup by symptom: tasks `scheduled` with idle workers → pool full, `parallelism` reached, or Dag `max_active_tasks` reached; tasks `queued` → queue has no worker or worker concurrency is full; runs not created → `max_active_runs` reached or Dag paused; one Dag starving others → its tasks hold pool slots or priority weight dominates, so split pools by workload class; warehouse overloaded despite a pool → tasks bypassing the pool through `default_pool`, or `pool_slots` under-counting real cost. Check the pool's running and queued counts before changing any number. Graph the pool's queued and running counts before and after any change; a pool that is never full is not protecting anything, and a pool that is always full with a growing queue is a capacity decision that should be made explicitly rather than inherited."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "bash",
+        "title": "Create pools sized to external systems",
+        "code": "airflow pools set warehouse 5 'Snowflake warehouse concurrency'\nairflow pools set source_api 2 'Vendor API rate limit'\nairflow pools list",
+        "explanation": "Pool names become part of Dag code, so create them in deployment automation rather than by hand; a missing pool leaves tasks unscheduled with no task-level error."
+      },
+      {
+        "language": "python",
+        "title": "Assign pool, slots and priority in code",
+        "code": "from airflow.sdk import DAG, task\n\nwith DAG(dag_id='orders_load', schedule='0 2 * * *',\n         max_active_runs=1, max_active_tasks=8, catchup=False):\n    @task(pool='warehouse', pool_slots=3, priority_weight=10)\n    def merge_orders(): ...\n\n    @task(pool='source_api', pool_slots=1, max_active_tis_per_dag=2)\n    def poll_source(): ...\n\n    poll_source() >> merge_orders()",
+        "explanation": "The merge consumes three of five warehouse slots, the poller is capped at two instances across all runs, and the Dag itself never overlaps runs or exceeds eight running tasks."
+      },
+      {
+        "language": "ini",
+        "title": "Global ceilings behind the pools",
+        "code": "[core]\nparallelism = 64\nmax_active_tasks_per_dag = 32\nmax_active_runs_per_dag = 4\ndefault_task_weight_rule = downstream",
+        "explanation": "Raising pool slots only helps when `parallelism` and worker capacity sit above the new pool total. The weight rule default is stated explicitly so priority behaviour survives upgrades."
+      }
+    ],
+    "pitfalls": [
+      "Raising `parallelism` or pool slots without worker capacity, converting a scheduler limit into a queued backlog that looks like an executor fault.",
+      "A task with `pool_slots` larger than the pool total, waiting in `scheduled` forever with no error anywhere.",
+      "Tasks naming a pool that was never created in the target environment; they never schedule and no task log exists to explain why.",
+      "Using priority weight to fix starvation caused by a shared pool; separate pools per workload class reserve capacity, weights only reorder it.",
+      "Leaving heavy tasks in `default_pool` and discovering its 128 slots as an unexplained global ceiling at scale.",
+      "Bounding mapped tasks with Dag `max_active_tasks` alone, then watching one mapped task consume the whole Dag budget."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between a pool and a queue?",
+        "answer": "A pool is a slot budget the scheduler enforces before releasing a task; a queue routes a released task to workers listening on that queue. Pool exhaustion leaves tasks `scheduled`, queue problems leave them `queued`."
+      },
+      {
+        "question": "How many slots does default_pool have?",
+        "answer": "128 by default, seeded by `[core] default_pool_task_slot_count` on a fresh deployment. Changing that config later does not resize the existing pool; resize it through the UI, API or `airflow pools set`."
+      },
+      {
+        "question": "What does pool_slots do?",
+        "answer": "It sets how many pool slots one task instance consumes, default 1. A task needing more slots than the pool contains can never schedule, so pool size and the largest `pool_slots` must be designed together."
+      },
+      {
+        "question": "How does priority_weight interact with weight_rule?",
+        "answer": "The scheduler compares effective weight. With the default `downstream` rule, a task's effective weight includes all downstream weights; `upstream` includes upstream weights; `absolute` uses only the task's own `priority_weight`, which defaults to 1."
+      },
+      {
+        "question": "Which knob limits a mapped task?",
+        "answer": "`max_active_tis_per_dagrun` bounds instances of the mapped task inside one run and `max_active_tis_per_dag` bounds them across runs. Both also count deferred instances, unlike Dag `max_active_tasks`."
+      },
+      {
+        "question": "Why are tasks scheduled but not running?",
+        "answer": "A scheduler-side limit is binding: pool slots exhausted, `[core] parallelism` reached, or the Dag's `max_active_tasks` reached. If tasks were `queued` instead, the executor queue or worker capacity would be the constraint."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-pools-concurrency-slots-design",
+      "airflow-dynamic-task-mapping-patterns-limits"
+    ],
+    "relatedGlossary": [
+      "apache-airflow",
+      "airflow-triggerer"
+    ],
+    "relatedComparisons": [
+      "airflow-sensor-poke-vs-reschedule-vs-deferrable"
+    ],
+    "relatedHowto": [
+      "how-to-use-pools-in-airflow",
+      "how-to-set-task-priority-weights-in-airflow",
+      "how-to-choose-celery-or-kubernetes-executor-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-task-stuck-scheduled-pool-concurrency-full-error",
+      "airflow-pool-does-not-exist-task-never-schedules-error",
+      "airflow-task-queued-celery-queue-no-worker-error"
+    ],
+    "relatedReference": [
+      "airflow-config-reference-settings-that-matter",
+      "airflow-dag-run-task-instance-states-reference"
+    ],
+    "keywords": [
+      "airflow pools",
+      "airflow pool_slots",
+      "airflow priority_weight weight_rule",
+      "airflow max_active_tis_per_dag",
+      "airflow parallelism vs pool"
+    ],
+    "lastUpdated": "2026-12-27"
+  },
+  {
+    "slug": "airflow-asset-expressions-partition-mappers-reference",
+    "title": "Airflow Asset Expressions and Partition Mappers Reference: AND/OR, Rollup, Fan-Out, Wait Policies",
+    "task": "airflow asset expressions partition mappers reference",
+    "platform": "airflow",
+    "category": "reference",
+    "shortAnswer": "Asset schedules combine with `&` for all-required and `|` for any-required; a plain list of assets means all-required. Partitioned consumers use PartitionedAssetTimetable with a partition mapper: `IdentityMapper` keeps keys, `StartOfDayMapper` and siblings normalise time keys, `RollupMapper` waits for a full window of upstream keys, `FanOutMapper` turns one key into many runs, and `wait_policy` decides whether a rollup needs every key (`WaitForAll`, the default) or only `MinimumCount(n)`.",
+    "intro": "Assets replaced Datasets in Airflow 3.0, and partitioning arrived in 3.2 with rollup, fan-out and wait policies in 3.3. Two different questions are often conflated. The asset expression decides which assets must update before a consumer Dag runs. The partition mapper decides which downstream partition key an upstream event belongs to, and therefore which consumer run it can trigger. A consumer can have the right expression and still never run because transformed partition keys from its inputs do not align.\n\nThis reference covers expression syntax, aliases, the 3.4 batching change, every built-in mapper family, windows and wait policies, and how partition keys surface inside the consumer run. Partitioned events do not trigger non-partition-aware Dags, and a PartitionedAssetTimetable consumer ignores events without a partition key — both behaviours are silent, so they belong in the lookup table rather than in debugging folklore.\n\nAsset identity is string identity: the URI, including host case, defines the asset, so producers and consumers must reference the same `Asset` object imported from a shared module rather than retyping URIs in each Dag file. A trailing-slash or case difference creates a second asset that receives no events, and the consumer waits forever with no error on either side. The same discipline applies to partition keys, which are strings matched exactly after mapping; agreeing the key format — timezone, precision, separator for composite keys — between producer timetable, mapper and consumer is part of the interface contract between teams, and changing it is a breaking change for every pending window.",
+    "steps": [
+      {
+        "title": "Asset expressions: list, AND, OR",
+        "body": "| Schedule form | Meaning |\n| --- | --- |\n| `schedule=[a]` | run when asset `a` updates |\n| `schedule=[a, b]` | run after both updated since the last run |\n| `schedule=(a & b)` | same all-required condition, explicit |\n| `schedule=(a | b)` | run when either updates |\n| `schedule=(a | (b & c))` | composed condition |\n| `schedule=AssetAlias('out')` | run when the alias resolves to an emitted asset |\n\n`AssetAny` and `AssetAll` are the class forms behind the operators. If one asset updates repeatedly before the condition completes, the consumer still runs once for the completed condition. Producer tasks emit events through `outlets` only on success; a failed or skipped producer emits nothing."
+      },
+      {
+        "title": "Aliases and runtime-resolved assets",
+        "body": "`AssetAlias` declares a dependency before the concrete asset URI is known. The producer lists the alias in `outlets` and resolves it at runtime through `outlet_events[alias].add(Asset(...))` or by yielding `Metadata`. A consumer scheduled on the alias runs when the alias is associated with at least one asset in a producer run, regardless of which asset; a consumer scheduled on the concrete asset waits for the next Dag parse to learn the association, which Airflow triggers automatically when an alias resolves to new assets. No association in a run means no consumer run — the conditional-triggering pattern."
+      },
+      {
+        "title": "Batching change in Airflow 3.4",
+        "body": "`[scheduler] batch_asset_events` was added in 3.4.0 and defaults to `False`: each asset event creates a separate consumer Dag run, instead of queued events being batched into one run. Setting it to `True`, or `batch_asset_events=True` on the timetable, restores batching; an explicit timetable argument overrides the config, and the setting is read when the timetable is constructed, so Dags must be re-parsed after changing it. AND conditions and RollupMapper consumers always batch, and passing `batch_asset_events=False` for them is rejected. Consumers upgraded from 3.3 that assumed one run per burst need idempotent tasks or batching restored."
+      },
+      {
+        "title": "One-to-one partition mappers",
+        "body": "PartitionedAssetTimetable takes `assets=` plus `default_partition_mapper=` for all inputs and `partition_mapper_config=` overrides per asset; the default mapper is `IdentityMapper`. | Mapper | Key transform |\n| --- | --- |\n| `IdentityMapper` | unchanged |\n| `StartOfHourMapper` | `2026-03-10T09:37:51` → `2026-03-10T09` |\n| `StartOfDayMapper` | → `2026-03-10` |\n| `StartOfYearMapper` | → `2026` |\n| `ProductMapper(m1, m2)` | composite `us|2026-03-10T09:00:00` mapped segment by segment |\n| `AllowedKeyMapper(['us','eu'])` | passes listed keys, rejects others |\n| `FixedKeyMapper('all_regions')` | every key collapses to the fixed downstream key |\n\nIf transformed keys from required inputs do not align, or a mapper cannot transform a key, no run is triggered for that partition."
+      },
+      {
+        "title": "RollupMapper, windows and wait policies",
+        "body": "`RollupMapper(upstream_mapper=..., window=...)` holds the consumer run until the window of upstream keys for one downstream key has arrived: hourly keys into a daily run is `RollupMapper(upstream_mapper=StartOfHourMapper(), window=DayWindow())`. Windows are `HourWindow`, `DayWindow`, `WeekWindow`, `MonthWindow`, `QuarterWindow`, `YearWindow` and `SegmentWindow([...])` for categorical sets such as regions, paired with `FixedKeyMapper` for the downstream bucket. `wait_policy=WaitForAll()` is the default; `MinimumCount(n)` fires once at least `n` expected keys arrive, and `MinimumCount(-1)` means at most one missing. Window `direction` is `FORWARD` by default; `Window.Direction.BACKWARD` enumerates the trailing period ending at the key."
+      },
+      {
+        "title": "FanOutMapper and the downstream-key cap",
+        "body": "`FanOutMapper(upstream_mapper=..., window=...)` is the mirror image: one upstream event creates one consumer run per window member, such as a weekly model artifact fanning out to seven daily inference runs. Temporal windows get a default downstream mapper (WeekWindow encodes members as dates); SegmentWindow requires an explicit `downstream_mapper`. `max_downstream_keys` caps runs created from one event; exceeding it queues nothing and records a fan-out-exceeded audit entry. Omitting it falls back to `[scheduler] partition_mapper_max_downstream_keys`, default 1000 — a default, not a hard ceiling, since a per-mapper value overrides it."
+      },
+      {
+        "title": "Partition keys inside the consumer run",
+        "body": "The resolved key is available as `dag_run.partition_key` and as the `partition_key` template variable. `partition_date` is set only when the mapper resolves the key to a datetime — the `StartOf*Mapper` family, `IdentityMapper` carrying the producer date through, and composite mappers whose effective child is temporal. `ProductMapper`, `AllowedKeyMapper` and custom mappers without temporal decoding leave `partition_date` as `None`. Producers assign keys through CronPartitionTimetable on a cadence, or at runtime with `PartitionedAtRuntime` plus `outlet_events[self].add_partitions(...)`; a manual run can also carry a `partition_key` through the UI or REST API. Test one historical partition end to end before trusting window arithmetic at production cadence."
+      }
+    ],
+    "codeExamples": [
+      {
+        "language": "python",
+        "title": "Hourly partitions rolled up to a daily consumer",
+        "code": "from airflow.sdk import (DAG, Asset, DayWindow, PartitionedAssetTimetable,\n                         RollupMapper, StartOfHourMapper, task)\n\nhourly_sales = Asset(uri='file://incoming/sales/hourly.csv', name='hourly_sales')\n\nwith DAG(dag_id='daily_sales_summary', catchup=False,\n         schedule=PartitionedAssetTimetable(\n             assets=hourly_sales,\n             default_partition_mapper=RollupMapper(\n                 upstream_mapper=StartOfHourMapper(),\n                 window=DayWindow()))):\n    @task\n    def summarise(dag_run=None):\n        print(dag_run.partition_key)  # the day, e.g. 2026-03-10\n    summarise()",
+        "explanation": "The consumer fires once all 24 hourly partitions for a day have arrived. A partial window stays pending instead of producing a partial summary."
+      },
+      {
+        "language": "python",
+        "title": "Segment rollup with an early-fire wait policy",
+        "code": "from airflow.sdk import (DAG, Asset, FixedKeyMapper, MinimumCount,\n                         PartitionedAssetTimetable, RollupMapper, SegmentWindow)\n\nregional = Asset(uri='file://incoming/player-stats/multi-region.csv',\n                 name='multi_region_player_stats')\n\nwith DAG(dag_id='segment_region_stats', catchup=False,\n         schedule=PartitionedAssetTimetable(\n             assets=regional,\n             default_partition_mapper=RollupMapper(\n                 upstream_mapper=FixedKeyMapper('all_regions'),\n                 window=SegmentWindow(['us', 'eu', 'apac']),\n                 wait_policy=MinimumCount(2)))):\n    ...",
+        "explanation": "Categorical partitions roll up through a SegmentWindow and a fixed downstream key. `MinimumCount(2)` fires with two of three regions instead of waiting indefinitely for the third."
+      },
+      {
+        "language": "python",
+        "title": "Conditional asset expression",
+        "code": "from airflow.sdk import Asset, DAG, task\n\norders = Asset('s3://warehouse/orders/')\nfx = Asset('s3://warehouse/fx_rates/')\nfx_manual = Asset('s3://warehouse/fx_manual/')\n\nwith DAG(dag_id='orders_valued', schedule=(orders & (fx | fx_manual)),\n         catchup=False):\n    @task\n    def value_orders(): ...\n    value_orders()",
+        "explanation": "Orders are always required; exchange rates may come from either the scheduled feed or a manual correction asset. Parentheses make the grouping explicit instead of relying on operator precedence."
+      }
+    ],
+    "pitfalls": [
+      "Scheduling a consumer on a list of assets expecting OR behaviour; a list means every asset must update.",
+      "Upgrading to 3.4 without checking `batch_asset_events`; consumers that assumed one run per burst now run once per event.",
+      "Pairing a temporal window with an identity-decoding mapper in RollupMapper; construction raises TypeError, which is the good outcome — check parse errors after deploying.",
+      "Rolling up local-time hourly keys over a daylight-saving day with DayWindow, which always expects 24 members; use UTC-based keys.",
+      "Reading `partition_date` for categorical keys where it is always `None`; parse `partition_key` instead.",
+      "Expecting partitioned events to trigger a plain asset-scheduled Dag; partitioned events only drive partition-aware consumers."
+    ],
+    "faqs": [
+      {
+        "question": "What is the difference between schedule=[a, b] and schedule=(a | b)?",
+        "answer": "The list form requires both assets to update since the last run, exactly like `a & b`. The `|` form runs the Dag when either asset updates. Parentheses compose mixed conditions."
+      },
+      {
+        "question": "What changed about asset batching in Airflow 3.4?",
+        "answer": "`[scheduler] batch_asset_events` defaults to `False` from 3.4.0, so each event creates its own consumer run. Restore batching per timetable or in config if a consumer assumed one run per burst; AND expressions and RollupMapper always batch."
+      },
+      {
+        "question": "When should RollupMapper be used?",
+        "answer": "When many upstream partition keys constitute one downstream partition — hourly into daily, regions into all-regions. It composes an upstream mapper that normalises keys with a window declaring the full expected set, and holds the run until the wait policy is satisfied."
+      },
+      {
+        "question": "What does MinimumCount(-1) mean?",
+        "answer": "At most one expected key may be missing. For a three-member window it is equivalent to `MinimumCount(2)`. The default wait policy is `WaitForAll`, which never fires on a partial window."
+      },
+      {
+        "question": "Why did a partitioned consumer never trigger?",
+        "answer": "Common causes: the event had no partition key, transformed keys from required inputs did not align, a mapper rejected the key, the window is still incomplete under WaitForAll, or the consumer is not partition-aware. Partial rollup windows stay pending and visible rather than failing."
+      },
+      {
+        "question": "How is the partition key read inside a task?",
+        "answer": "Through `dag_run.partition_key` or the `partition_key` template variable. `partition_date` is also set when the mapper resolves the key to a datetime; categorical mappers leave it `None`."
+      }
+    ],
+    "relatedArticles": [
+      "airflow-asset-data-aware-scheduling-data-quality-gates",
+      "airflow-3-event-driven-scheduling-vs-sensors"
+    ],
+    "relatedGlossary": [
+      "airflow-asset",
+      "airflow-deadline-alert"
+    ],
+    "relatedComparisons": [
+      "airflow-xcom-vs-task-state-store-vs-object-storage"
+    ],
+    "relatedHowto": [
+      "how-to-asset-partitioning-rerun-changed-partition-in-airflow",
+      "how-to-event-driven-scheduling-asset-watcher-rest-api-in-airflow",
+      "how-to-replace-externaltasksensor-with-asset-scheduling-in-airflow"
+    ],
+    "relatedErrors": [
+      "airflow-asset-consumer-dag-never-triggers-error",
+      "airflow-dag-not-found-stale-git-bundle-refresh-error",
+      "airflow-externaltasksensor-poking-forever-logical-date-error"
+    ],
+    "relatedReference": [
+      "airflow-scheduling-cron-timetable-asset-reference",
+      "airflow-template-variables-macros-reference"
+    ],
+    "keywords": [
+      "airflow asset expressions",
+      "airflow RollupMapper FanOutMapper",
+      "airflow partition mapper",
+      "airflow wait_policy MinimumCount",
+      "airflow batch_asset_events"
+    ],
+    "lastUpdated": "2026-12-27"
   }
 ]
