@@ -242,8 +242,8 @@ const seoOverrides = {
   },
 
   'snowflake-dynamic-tables-complete-guide-2025': {
-    title: 'Snowflake Dynamic Tables: Complete 2025 Guide',
-    description: 'Build automated data pipelines with Snowflake Dynamic Tables. Covers target lag, refresh modes, monitoring, and real-world ETL patterns.'
+    title: 'Snowflake Dynamic Tables: Target Lag & Refresh Modes',
+    description: 'Build automated pipelines with Snowflake Dynamic Tables: target lag as a staleness budget, AUTO refresh modes, monitoring, and when dbt or Streams win.'
   },
 
   'snowflake-hybrid-tables-unify-transactional-analytical-data': {
