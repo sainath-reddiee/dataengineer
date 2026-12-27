@@ -481,7 +481,11 @@ const MetadataOption1 = ({ safePost, formatDate, slug, isAnnouncement = false, s
       </p>
 
       <h1 className="mag-title font-serif text-[32px] font-semibold leading-[1.12] text-ink sm:text-[42px] lg:text-[46px]">
-        {slug === '101-data-engineering-concepts-production-edition' ? '101 Data Engineering Concepts, Production Edition: A Learning Path' : safePost.title}
+        {slug === '101-data-engineering-concepts-production-edition'
+          ? '101 Data Engineering Concepts, Production Edition: A Learning Path'
+          : slug === 'snowflake-cost-optimization-techniques-2026'
+            ? 'Snowflake Cost Optimization: Find Cost Drivers, Cut Spend'
+            : safePost.title}
       </h1>
 
       {/* Distinct authored deck only — resolveStandfirst drops the

@@ -797,6 +797,10 @@ const DISPLAY_TITLE_OVERRIDES = {
     'Snowflake AI Pricing: AI Credits, Cortex Token Rates and Search Costs',
   'build-snowflake-cortex-ai-agent-guide':
     'Snowflake Cortex Agents: Build Your First Agent with Analyst and Search',
+  // 27 Dec 2026: H1 must not carry the unsourced 40% savings claim,
+  // regardless of WordPress/seed title state at build time.
+  'snowflake-cost-optimization-techniques-2026':
+    'Snowflake Cost Optimization: Find Cost Drivers, Cut Spend',
 };
 
 export function getDisplayTitle(slug, originalTitle) {
