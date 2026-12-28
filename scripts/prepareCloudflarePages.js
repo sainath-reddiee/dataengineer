@@ -33,6 +33,11 @@ if (!fs.existsSync(path.join(src, 'index.html'))) {
 fs.rmSync(dest, { recursive: true, force: true });
 fs.cpSync(src, dest, { recursive: true });
 
+// Rename cleanup (28 Dec 2026): /plain-english/ is 301-only; never ship
+// stale pre-rename pages/assets from a cached dist (duplicate descriptions
+// failed build:verify and aborted the rename deploy).
+fs.rmSync(path.join(dest, 'plain-english'), { recursive: true, force: true });
+
 // Vite copies these into dist, but an SSG-only rebuild leaves stale copies.
 // Pages must always ship the current public/_headers and public/_redirects.
 for (const name of ['_headers', '_redirects']) {
