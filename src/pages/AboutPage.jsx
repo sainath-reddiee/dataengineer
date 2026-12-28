@@ -40,7 +40,7 @@ const FAQS = [
 
 const BREADCRUMBS = [
   { name: 'Home', url: `${SITE_CONFIG.url}/` },
-  { name: 'About', url: `${SITE_CONFIG.url}/about` },
+  { name: 'About', url: `${SITE_CONFIG.url}/about/` },
 ];
 
 const Section = ({ id, title, children }) => (

@@ -4913,7 +4913,7 @@ function getSiteNavHTML() {
   return `
       <nav class="site-nav" aria-label="Site navigation">
         <div class="site-nav-inner">
-          <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
+          <a href="https://dataengineerhub.blog/" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
           <li><a href="https://dataengineerhub.blog/tag/">Article Tags</a></li>
@@ -4932,7 +4932,7 @@ function getSiteNavHTML() {
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
             <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
-            <li><a href="https://dataengineerhub.blog/about">About</a></li>
+            <li><a href="https://dataengineerhub.blog/about/">About</a></li>
           </ul>
           ${MOBILE_NAV_HTML}
           ${THEME_TOGGLE_HTML}
@@ -4972,7 +4972,7 @@ function getSiteFooterHTML() {
           <li><a href="https://dataengineerhub.blog/contribute/">Write for Us</a></li>
           <li><a href="https://dataengineerhub.blog/announcements/">Announcements</a></li>
           <li><a href="https://dataengineerhub.blog/reading-list/">Reading List</a></li>
-          <li><a href="https://dataengineerhub.blog/about">About</a></li>
+          <li><a href="https://dataengineerhub.blog/about/">About</a></li>
           <li><a href="https://dataengineerhub.blog/contact">Contact</a></li>
           <li><a href="https://dataengineerhub.blog/sitemap.xml">Sitemap</a></li>
           <li><a href="https://dataengineerhub.blog/rss.xml">RSS</a></li>
@@ -7094,7 +7094,7 @@ ${CONSENT_MODE_V2_HTML}
     <div id="root">
       <nav class="site-nav" aria-label="Site navigation">
         <div class="site-nav-inner">
-          <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
+          <a href="https://dataengineerhub.blog/" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
@@ -7111,7 +7111,7 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
             <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
-            <li><a href="https://dataengineerhub.blog/about">About</a></li>
+            <li><a href="https://dataengineerhub.blog/about/">About</a></li>
           </ul>
           ${MOBILE_NAV_HTML}
           ${THEME_TOGGLE_HTML}
@@ -7123,7 +7123,7 @@ ${CONSENT_MODE_V2_HTML}
       <nav aria-label="Breadcrumb" class="breadcrumb-nav">
         <ol class="breadcrumb-list">
           <li class="breadcrumb-item">
-            <a href="https://dataengineerhub.blog" class="breadcrumb-link">
+            <a href="https://dataengineerhub.blog/" class="breadcrumb-link">
               <svg class="breadcrumb-icon" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
               </svg>
@@ -7232,7 +7232,7 @@ ${wasUpdated ? `              <span>·</span>
           <li><a href="https://dataengineerhub.blog/contribute/">Write for Us</a></li>
           <li><a href="https://dataengineerhub.blog/announcements/">Announcements</a></li>
           <li><a href="https://dataengineerhub.blog/reading-list/">Reading List</a></li>
-          <li><a href="https://dataengineerhub.blog/about">About</a></li>
+          <li><a href="https://dataengineerhub.blog/about/">About</a></li>
           <li><a href="https://dataengineerhub.blog/contact">Contact</a></li>
           <li><a href="https://dataengineerhub.blog/sitemap.xml">Sitemap</a></li>
           <li><a href="https://dataengineerhub.blog/rss.xml">RSS</a></li>
@@ -7706,7 +7706,7 @@ ${CONSENT_MODE_V2_HTML}
       ${getSiteNavHTML()}
       <nav aria-label="Breadcrumb" class="breadcrumb-nav">
         <ol class="breadcrumb-list">
-          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>
+          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>
           <li class="breadcrumb-separator">\u203A</li>
           <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>Articles</span></li>
         </ol>
@@ -7737,7 +7737,7 @@ ${CONSENT_MODE_V2_HTML}
           </p>
         </div>
 
-        <p style="margin-top: 2rem;"><a href="https://dataengineerhub.blog" style="color:#9C3A1A;">← Back to Home</a></p>
+        <p style="margin-top: 2rem;"><a href="https://dataengineerhub.blog/" style="color:#9C3A1A;">← Back to Home</a></p>
       </div>
       ${hybridNewsletterHTML()}
       ${getSiteFooterHTML()}
@@ -7878,7 +7878,7 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   html += getSiteNavHTML() + '\n';
   html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
   html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + safeName + '</span></li>\n';
   html += '        </ol>\n';
@@ -7899,7 +7899,7 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   }
   html += '        <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
   html += '          <a href="https://dataengineerhub.blog/articles/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Articles</a>\n';
-  html += '          <a href="https://dataengineerhub.blog" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">&#8592; Back to Home</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">&#8592; Back to Home</a>\n';
   html += '        </div>\n';
   html += '      </div>\n';
   html += getSiteFooterHTML() + '\n';
@@ -8202,7 +8202,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += getSiteNavHTML() + '\n';
   html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
   html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">\u203A</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>Glossary</span></li>\n';
   html += '        </ol>\n';
@@ -8230,7 +8230,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '          </p>\n';
   html += '        </div>\n';
   html += '\n';
-  html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
+  html += '        <a href="https://dataengineerhub.blog/" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
   html += '      </div>\n';
   html += hybridNewsletterHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
@@ -8642,7 +8642,7 @@ function generateTechnicalDictionaryHubPageHTML(pe, bundleFiles) {
   }).join('');
   var planned = pe.terms.filter(function(t) { return !t.live; });
   var body = '<main class="pe-wrap">'
-    + '<nav aria-label="Breadcrumb" style="padding:16px 0 0;font-size:14px;font-weight:600"><a href="https://dataengineerhub.blog" style="color:#3b2314">Home</a> › <span style="color:#c4532a">Technical Dictionary</span></nav>'
+    + '<nav aria-label="Breadcrumb" style="padding:16px 0 0;font-size:14px;font-weight:600"><a href="https://dataengineerhub.blog/" style="color:#3b2314">Home</a> › <span style="color:#c4532a">Technical Dictionary</span></nav>'
     + '<header style="text-align:center;padding:40px 0 32px"><span class="pe-sticker">✿ The friendly dictionary ✿</span>'
     + '<h1 data-story="hero" style="font-size:clamp(42px,7vw,64px);font-weight:800;line-height:1.02;letter-spacing:-.02em;margin:24px 0 16px">Big tech words,<br><span style="color:#c4532a">explained simply.</span></h1>'
     + '<p style="max-width:640px;margin:0 auto;font-size:18px;line-height:1.6;color:#6b4a33">No jargon first, no 40-tab rabbit holes. Every scary-sounding data &amp; AI word, explained like a friend would — with a picture, an analogy, and where you will actually meet it at work.</p>'
@@ -8677,7 +8677,7 @@ function generateTechnicalDictionaryTermPageHTML(term, pe, bundleFiles) {
   var wordCount = countPlainWords(technicalDictionaryText(term.tldr), technicalDictionaryText(term.analogy),
     technicalDictionaryText(term.howItWorks), technicalDictionaryText(term.deExample), technicalDictionaryText(term.confusion));
   var body = '<main class="pe-wrap"><div class="pe-narrow">'
-    + '<nav aria-label="Breadcrumb" style="padding:16px 0 0;font-size:14px;font-weight:600"><a href="https://dataengineerhub.blog" style="color:#3b2314">Home</a> › <a href="https://dataengineerhub.blog/technical-dictionary/" style="color:#3b2314">Technical Dictionary</a> › <span style="color:#c4532a">' + escapeHtml(term.title) + '</span></nav>'
+    + '<nav aria-label="Breadcrumb" style="padding:16px 0 0;font-size:14px;font-weight:600"><a href="https://dataengineerhub.blog/" style="color:#3b2314">Home</a> › <a href="https://dataengineerhub.blog/technical-dictionary/" style="color:#3b2314">Technical Dictionary</a> › <span style="color:#c4532a">' + escapeHtml(term.title) + '</span></nav>'
     + '<article class="pe-body" style="padding:32px 0 8px">'
     + '<span class="pe-sticker">' + escapeHtml(technicalDictionaryShelfName(pe.shelves, term.shelf)) + ' · Technical Dictionary</span>'
     + '<h1 data-story="hero" style="font-size:clamp(44px,8vw,64px);font-weight:800;line-height:1.02;letter-spacing:-.02em;margin:24px 0 12px">' + escapeHtml(term.title) + '</h1>'
@@ -8876,7 +8876,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += getSiteNavHTML() + '\n';
   html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
   html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">\u203A</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>Comparisons</span></li>\n';
   html += '        </ol>\n';
@@ -8912,7 +8912,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '          </p>\n';
   html += '        </div>\n';
   html += '\n';
-  html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
+  html += '        <a href="https://dataengineerhub.blog/" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
   html += '      </div>\n';
   html += hybridNewsletterHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
@@ -9668,7 +9668,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += getSiteNavHTML() + '\n';
   html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
   html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">\u203A</li>\n';
   html += '          <li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>Cheat Sheets</span></li>\n';
   html += '        </ol>\n';
@@ -9698,7 +9698,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   }
   html += '          <p style="margin-bottom: 0;">For hands-on tutorials and guides, browse the <a href="https://dataengineerhub.blog/articles/">full article library</a>.</p>\n';
   html += '        </div>\n\n';
-  html += '        <a href="https://dataengineerhub.blog" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
+  html += '        <a href="https://dataengineerhub.blog/" style="display: inline-block; margin-top: 2rem; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">\u2190 Back to Home</a>\n';
   html += '      </div>\n';
   html += hybridNewsletterHTML() + '\n';
   html += getSiteFooterHTML() + '\n';
@@ -10116,7 +10116,7 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   html += getSiteNavHTML() + '\n';
   html += '      <nav aria-label="Breadcrumb" class="breadcrumb-nav">\n';
   html += '        <ol class="breadcrumb-list">\n';
-  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>\n';
+  html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
   html += '          <li class="breadcrumb-item"><a href="https://dataengineerhub.blog/articles/" class="breadcrumb-link">Articles</a></li>\n';
   html += '          <li class="breadcrumb-separator">&#8250;</li>\n';
@@ -10140,7 +10140,7 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   }
   html += '        <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">\n';
   html += '          <a href="https://dataengineerhub.blog/articles/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #E2A487, #E2A487); color: white; text-decoration: none; border-radius: 8px; font-weight: 500;">Browse All Articles</a>\n';
-  html += '          <a href="https://dataengineerhub.blog" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">&#8592; Back to Home</a>\n';
+  html += '          <a href="https://dataengineerhub.blog/" style="display: inline-block; padding: 12px 24px; background: rgba(27, 26, 23,0.1); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; border: 1px solid rgba(27, 26, 23,0.2);">&#8592; Back to Home</a>\n';
   html += '        </div>\n';
   html += '      </div>\n';
   html += getSiteFooterHTML() + '\n';
@@ -10207,7 +10207,7 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
   // the tools hub and other essential pages keep Home > title.
   const breadcrumbHTML = isInterviewPage
     ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><ol class="breadcrumb-list">'
-      + '<li class="breadcrumb-item"><a href="https://dataengineerhub.blog" class="breadcrumb-link">Home</a></li>'
+      + '<li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>'
       + '<li class="breadcrumb-separator">›</li>'
       + (pagePath === '/interview-prep'
         ? '<li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>Interview Prep</span></li>'
@@ -10481,7 +10481,7 @@ ${CONSENT_MODE_V2_HTML}
     <div id="root">
       <nav class="site-nav" aria-label="Site navigation">
         <div class="site-nav-inner">
-          <a href="https://dataengineerhub.blog" class="site-nav-brand">DataEngineer Hub</a>
+          <a href="https://dataengineerhub.blog/" class="site-nav-brand">DataEngineer Hub</a>
           <ul class="site-nav-links">
             <li><a href="https://dataengineerhub.blog/articles/">Articles</a></li>
             <li><a href="https://dataengineerhub.blog/concepts/">Concepts</a></li>
@@ -10498,7 +10498,7 @@ ${CONSENT_MODE_V2_HTML}
             <li><a href="https://dataengineerhub.blog/weekly/">Weekly</a></li>
             <li><a href="https://dataengineerhub.blog/newsletter/">Newsletter</a></li>
             <li><a href="https://dataengineerhub.blog/advertise">Advertise</a></li>
-            <li><a href="https://dataengineerhub.blog/about">About</a></li>
+            <li><a href="https://dataengineerhub.blog/about/">About</a></li>
           </ul>
           ${MOBILE_NAV_HTML}
           ${THEME_TOGGLE_HTML}
@@ -10509,7 +10509,7 @@ ${CONSENT_MODE_V2_HTML}
       ${breadcrumbHTML ?? `<nav aria-label="Breadcrumb" class="breadcrumb-nav">
         <ol class="breadcrumb-list">
           <li class="breadcrumb-item">
-            <a href="https://dataengineerhub.blog" class="breadcrumb-link">
+            <a href="https://dataengineerhub.blog/" class="breadcrumb-link">
               <svg class="breadcrumb-icon" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
               </svg>
@@ -10525,7 +10525,7 @@ ${CONSENT_MODE_V2_HTML}
 
       <div class="seo-content">
         ${framedContent}${crossHTML}
-        ${isInterviewPage ? '' : '<a href="https://dataengineerhub.blog" class="back-link">← Back to Home</a>'}
+        ${isInterviewPage ? '' : '<a href="https://dataengineerhub.blog/" class="back-link">← Back to Home</a>'}
         <noscript>
           <p style="margin-top: 2rem; padding: 1rem; background: rgba(217, 119, 6, 0.2); border-radius: 8px; color: #d97706;">
             ${isInterviewPage ? 'This page is readable without JavaScript; drills, filters and progress ticks need JavaScript.' : 'The guide below is readable without JavaScript; the interactive tool needs JavaScript.'}
@@ -10562,7 +10562,7 @@ ${CONSENT_MODE_V2_HTML}
           <li><a href="https://dataengineerhub.blog/contribute/">Write for Us</a></li>
           <li><a href="https://dataengineerhub.blog/announcements/">Announcements</a></li>
           <li><a href="https://dataengineerhub.blog/reading-list/">Reading List</a></li>
-          <li><a href="https://dataengineerhub.blog/about">About</a></li>
+          <li><a href="https://dataengineerhub.blog/about/">About</a></li>
           <li><a href="https://dataengineerhub.blog/contact">Contact</a></li>
           <li><a href="https://dataengineerhub.blog/sitemap.xml">Sitemap</a></li>
           <li><a href="https://dataengineerhub.blog/rss.xml">RSS</a></li>

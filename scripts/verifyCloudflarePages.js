@@ -108,10 +108,15 @@ assert(sitemapGen.includes('/announcements/${post.slug}'), 'generateSitemap.js m
 assert(ssgGen.includes("'@type': 'CollectionPage'") && ssgGen.includes("'@type': 'DefinedTerm'"), 'Concepts hub/detail pages must emit JSON-LD (CollectionPage/DefinedTerm)');
 
 for (const [from, to] of Object.entries(redirectsJson)) {
-  assert(
-    redirects.includes(`${from} ${to} 301`),
-    `_redirects is missing the ${from} → ${to} merge`
-  );
+  // Exact rule, or a prefix-splat rule covering it (28 Dec 2026 budget
+  // consolidation: /articles/snowflake-performance* covers both the
+  // performance and performance-tuning merges to the same destination).
+  const covered = redirects.includes(`${from} ${to} 301`) ||
+    redirectRules.some((line) => {
+      const [src, dst] = line.trim().split(/\s+/);
+      return dst === to && src.endsWith('*') && from.startsWith(src.slice(0, -1));
+    });
+  assert(covered, `_redirects is missing the ${from} → ${to} merge`);
 }
 
 if (ADSENSE_REVIEW_MODE) {

@@ -6,7 +6,7 @@
 // All of these are held out during AdSense review (isAdSenseNoindexPath);
 // mock exams carry noindex permanently because they are app state, not prose.
 // Owner-approved exception (24 Dec 2026) to index-everything-except-admin:
-// the 13 mock-exam shells stay noindex,follow and out of the sitemap;
+// the 15 mock-exam shells stay noindex,follow and out of the sitemap;
 // guard: scripts/verifyMockExam.js (test:community, in build:verify).
 import fs from 'node:fs';
 import path from 'node:path';

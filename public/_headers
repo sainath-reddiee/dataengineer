@@ -133,7 +133,7 @@ https://:project.pages.dev/*
 /practice/system-design-decisions/mock-exam/
   X-Robots-Tag: noindex, follow
 
-/reading-list
+/reading-list/
   X-Robots-Tag: noindex, follow
   Cache-Control: no-store, max-age=0, must-revalidate
 

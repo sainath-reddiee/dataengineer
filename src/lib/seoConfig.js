@@ -21,7 +21,7 @@ export const SITE_CONFIG = {
     name: 'Sainath Reddy',
     role: 'Data engineer · Founder, DataEngineer Hub',
     experience: `${YOE}+ years`,
-    url: 'https://dataengineerhub.blog/about',
+    url: 'https://dataengineerhub.blog/about/',
     sameAs: [
       'https://www.linkedin.com/in/sainathreddypogaku/'
     ]
@@ -134,7 +134,7 @@ export function getWebSiteSchema() {
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${SITE_CONFIG.url}/articles?search={search_term_string}`,
+        urlTemplate: `${SITE_CONFIG.url}/articles/?search={search_term_string}`,
       },
       'query-input': 'required name=search_term_string',
     },
@@ -462,7 +462,7 @@ export function generateBreadcrumbs(pathname, title = null) {
 
     breadcrumbs.push({
       name: name.replace(/-/g, ' '),
-      url: getCanonicalUrl(path),
+      url: getCanonicalUrl(path + '/'),
     });
   });
 

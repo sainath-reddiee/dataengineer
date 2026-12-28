@@ -13,7 +13,7 @@ export const SITE_URL = 'https://dataengineerhub.blog';
 export const SITE_NAME = 'DataEngineer Hub';
 export const AUTHOR = {
   name: 'Sainath Reddy',
-  url: `${SITE_URL}/about`,
+  url: `${SITE_URL}/about/`,
 };
 export const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
