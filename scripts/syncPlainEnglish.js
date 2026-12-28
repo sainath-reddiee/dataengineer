@@ -41,6 +41,15 @@ for (const t of incoming.terms) {
     // (false-friend terms like compaction must not regain a stale link).
     goDeeper: t.goDeeper,
     aliases: t.aliases.length ? t.aliases : (prior?.aliases || []),
+    // Keep versioned art (batch-0 A-real heroes / diagram-v2) when the
+    // content source does not carry it — normaliser defaults would
+    // otherwise revert illustration/diagram to the shelf-motif SVGs.
+    illustration: t.illustrationSrcSet ? t.illustration : (prior?.illustration || t.illustration),
+    illustrationSrcSet: t.illustrationSrcSet || prior?.illustrationSrcSet || null,
+    illustrationAlt: t.illustrationAlt || prior?.illustrationAlt || null,
+    illustrativeScenario: t.illustrativeScenario || prior?.illustrativeScenario || false,
+    diagram: (t.diagram && !t.diagram.endsWith('-diagram.svg')) ? t.diagram : (prior?.diagram || t.diagram),
+    diagramCaption: t.diagramCaption || prior?.diagramCaption || null,
     status: t.live ? 'published' : 'planned',
   });
 }

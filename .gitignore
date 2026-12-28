@@ -42,3 +42,6 @@ build.err
 build.out
 lint_output.txt
 citation-optimization-report.json
+
+# Technical Dictionary A-real heroes: decoded from assets-src/*.b64 at build time
+public/technical-dictionary/*-hero-real-v1-*.webp

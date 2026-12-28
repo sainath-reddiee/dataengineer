@@ -168,7 +168,10 @@ export function TechnicalDictionaryHubPage() {
                   style={{ background: pastel(i), border: INK_BORDER, boxShadow: HARD_SHADOW }}>
                   {t.illustration ? (
                     <div className="overflow-hidden rounded-[20px] p-3" style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}>
-                      <img src={t.illustration} alt="" loading="lazy" className="h-auto w-full" />
+                      <img src={t.illustration} srcSet={t.illustrationSrcSet || undefined}
+                        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 400px"
+                        width={t.illustrationSrcSet ? 1200 : 640} height={t.illustrationSrcSet ? 800 : 440}
+                        alt="" loading="lazy" decoding="async" className="h-auto w-full" />
                     </div>
                   ) : (
                     <div aria-hidden="true" className="grid h-24 w-24 place-items-center rounded-[24px]  text-4xl font-extrabold text-[#c4532a]"
@@ -317,7 +320,11 @@ export function TechnicalDictionaryTermPage() {
             <figure className="mt-8 overflow-hidden rounded-[28px] p-4 sm:p-6"
               style={{ background: pastel(index), border: INK_BORDER, boxShadow: HARD_SHADOW }}>
               <div className="overflow-hidden rounded-[20px] p-3" style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}>
-                <img src={term.illustration} alt={`Illustration for ${term.title}`} className="h-auto w-full" />
+                <img src={term.illustration} srcSet={term.illustrationSrcSet || undefined}
+                  sizes="(max-width: 768px) 92vw, 720px"
+                  width={term.illustrationSrcSet ? 1200 : 640} height={term.illustrationSrcSet ? 800 : 440}
+                  alt={term.illustrationAlt || `Illustration for ${term.title}`}
+                  loading="eager" fetchPriority="high" decoding="async" className="h-auto w-full" />
               </div>
             </figure>
 
@@ -328,13 +335,14 @@ export function TechnicalDictionaryTermPage() {
             </div>
 
             <Section title="Picture it like this"><Body value={term.analogy} /></Section>
-            <Section title="How it actually works"><Body value={term.howItWorks} /></Section>
-            <Section title="Where you'll meet it in data engineering"><Body value={term.deExample} /></Section>
+            {term.howItWorks && <Section title="How it actually works"><Body value={term.howItWorks} /></Section>}
+            <Section title={`Where you'll meet it in data engineering${term.illustrativeScenario ? ' (illustrative)' : ''}`}><Body value={term.deExample} /></Section>
 
             {/* Editorial diagram slot (v2), lower on the page */}
             <figure className="mt-12 overflow-hidden rounded-[24px]"
               style={{ border: '1px solid #e3d5bd', background: '#fff8ec' }}>
-              <img src={term.diagram} alt={term.diagramCaption || `Diagram of how ${term.title} works`} loading="lazy" className="h-auto w-full" />
+              <img src={term.diagram} alt={term.diagramCaption || `Diagram of how ${term.title} works`}
+                width="780" height="560" loading="lazy" decoding="async" className="h-auto w-full" />
               {term.diagramCaption && (
                 <figcaption className="px-5 pb-4 text-sm" style={{ color: '#8a6a52' }}>{term.diagramCaption}</figcaption>
               )}
@@ -343,11 +351,11 @@ export function TechnicalDictionaryTermPage() {
             {term.confusion && (
               <section className="mt-12 rounded-[24px] p-6"
                 style={{ background: '#ffe9ec', border: INK_BORDER, boxShadow: HARD_SHADOW }}>
-                <h2 className="text-2xl font-extrabold tracking-tight">Don’t mix it up</h2>
+                <h2 className="text-2xl font-extrabold tracking-tight">Watch out</h2>
                 <div className="mt-2"><Body value={term.confusion} /></div>
               </section>
             )}
-            <Section title="Try it in your head"><Body value={term.tryIt} /></Section>
+            {term.tryIt && <Section title="Try it in your head"><Body value={term.tryIt} /></Section>}
 
             {term.goDeeper.length > 0 && (
               <section className="mt-12">

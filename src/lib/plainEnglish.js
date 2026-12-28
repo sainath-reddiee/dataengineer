@@ -102,6 +102,9 @@ export function normaliseTechnicalDictionaryTerm(raw = {}) {
     goDeeper: normaliseGoDeeper(raw),
     related: Array.isArray(raw.related) ? raw.related.filter(Boolean) : [],
     illustration: text(raw.illustration ?? raw.heroImage) || art.illustration || null,
+    illustrationSrcSet: text(raw.illustrationSrcSet),
+    illustrationAlt: text(raw.illustrationAlt),
+    illustrativeScenario: raw.illustrativeScenario === true,
     diagram: text(raw.diagram ?? raw.diagramImage) || art.diagram || null,
     diagramCaption: text(raw.diagramCaption),
   };
