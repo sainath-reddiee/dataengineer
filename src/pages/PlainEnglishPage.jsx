@@ -199,7 +199,7 @@ export function TechnicalDictionaryHubPage() {
                   style={{ background: pastel(i), border: INK_BORDER, boxShadow: HARD_SHADOW }}>
                   {t.illustration ? (
                     <div className="overflow-hidden rounded-[20px] p-3" style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}>
-                      <img src={t.illustration.replace(/-1200\.webp$/, '-640.webp')}
+                      <img src={t.illustration.replace(/-hero-real-v1-1200\.webp$/, '-hero-real-v2-640.webp')}
                         srcSet={t.illustrationSrcSet || undefined}
                         sizes={HUB_IMG_SIZES}
                         width={t.illustrationSrcSet ? 1200 : 640} height={t.illustrationSrcSet ? 800 : 440}
@@ -356,7 +356,7 @@ export function TechnicalDictionaryTermPage() {
             <figure className="mt-8 overflow-hidden rounded-[28px] p-4 sm:p-6"
               style={{ background: pastel(index), border: INK_BORDER, boxShadow: HARD_SHADOW }}>
               <div className="overflow-hidden rounded-[20px] p-3" style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}>
-                <img src={term.illustration.replace(/-1200\.webp$/, '-640.webp')}
+                <img src={term.illustration.replace(/-hero-real-v1-1200\.webp$/, '-hero-real-v2-640.webp')}
                   srcSet={term.illustrationSrcSet || undefined}
                   sizes={HERO_IMG_SIZES}
                   width={term.illustrationSrcSet ? 1200 : 640} height={term.illustrationSrcSet ? 800 : 440}

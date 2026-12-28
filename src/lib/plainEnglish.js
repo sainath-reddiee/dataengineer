@@ -75,6 +75,16 @@ function normaliseGoDeeper(raw) {
   return out;
 }
 
+
+// Phase 2 perf (28 Dec 2026): v2 ladder — 400w hub thumb + proportionally
+// re-encoded 640/960w; 1200w stays v1 (og:image + retina hero). Derived here
+// (single source React+SSG) so stored JSON srcset cannot drift.
+function illustrationSrcSetFor(illustration, stored) {
+  const m = illustration && illustration.match(/^(\/technical-dictionary\/[a-z0-9-]+-hero-real-)v1-1200(\.webp)$/);
+  if (!m) return stored;
+  return `${m[1]}v2-400${m[2]} 400w, ${m[1]}v2-640${m[2]} 640w, ${m[1]}v2-960${m[2]} 960w, ${m[1]}v1-1200${m[2]} 1200w`;
+}
+
 export function normaliseTechnicalDictionaryTerm(raw = {}) {
   const slug = text(raw.slug) || '';
   const tldr = body(raw.tldr ?? raw.oneLiner);
@@ -100,7 +110,7 @@ export function normaliseTechnicalDictionaryTerm(raw = {}) {
     goDeeper: normaliseGoDeeper(raw),
     related: Array.isArray(raw.related) ? raw.related.filter(Boolean) : [],
     illustration: text(raw.illustration ?? raw.heroImage) || art.illustration || null,
-    illustrationSrcSet: text(raw.illustrationSrcSet),
+    illustrationSrcSet: illustrationSrcSetFor(text(raw.illustration ?? raw.heroImage) || art.illustration || null, text(raw.illustrationSrcSet)),
     illustrationAlt: text(raw.illustrationAlt),
     illustrativeScenario: raw.illustrativeScenario === true,
     diagram: ('diagram' in raw || 'diagramImage' in raw)
