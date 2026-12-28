@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="data-skew-hero-title data-skew-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="data-skew-hero-title">Data skew — technical-dictionary illustration</title>
+<desc id="data-skew-hero-desc">A friendly streaming, spark &amp; dbt character for the term Data skew. When a few keys hold a wildly disproportionate share of rows.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="568" cy="44" r="4" fill="#c4532a" opacity=".5"/><circle cx="304" cy="262" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="172" cy="334" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="106" cy="208" r="4" fill="#c4532a" opacity=".5"/><circle cx="353" cy="282" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="476" cy="201" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="538" cy="326" r="4" fill="#c4532a" opacity=".5"/><circle cx="569" cy="220" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="304" cy="149" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="172" cy="365" r="4" fill="#c4532a" opacity=".5"/><circle cx="386" cy="302" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="213" cy="339" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="406" cy="118" r="4" fill="#c4532a" opacity=".5"/><circle cx="223" cy="361" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="210" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="141" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">STREAMING, SPARK &amp; DBT</text>
+<g transform="rotate(1 320 235)">
+<path d="M196 206q42-34 84 0t84 0 84 0" fill="none" stroke="#3b2314" stroke-width="6" stroke-linecap="round"/><path d="M196 258q42-34 84 0t84 0 84 0" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round"/><path d="M196 310q42-34 84 0t84 0 84 0" fill="none" stroke="#3b2314" stroke-width="6" stroke-linecap="round" opacity=".45"/><path d="M338 138l-34 58h26l-14 44 52-66h-28l16-36z" fill="#ffe3c2" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="258" cy="232" r="2.6" fill="#3b2314"/><circle cx="278" cy="232" r="2.6" fill="#3b2314"/><path d="M261 240q7 4 14 0" fill="none" stroke="#3b2314" stroke-width="2.6" stroke-linecap="round"/><circle cx="250" cy="239" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="286" cy="239" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="413" y="34" width="191" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="508" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">one giant slice</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Data skew</text>
+</svg>

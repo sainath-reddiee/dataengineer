@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="env-file-hero-title env-file-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="env-file-hero-title">.env file — technical-dictionary illustration</title>
+<desc id="env-file-hero-desc">A friendly data &amp; files character for the term .env file. Settings kept out of the code itself.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="151" cy="147" r="4" fill="#c4532a" opacity=".5"/><circle cx="95" cy="229" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="347" cy="285" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="193" cy="112" r="4" fill="#c4532a" opacity=".5"/><circle cx="396" cy="90" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="218" cy="132" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="409" cy="48" r="4" fill="#c4532a" opacity=".5"/><circle cx="504" cy="91" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="272" cy="312" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="156" cy="340" r="4" fill="#c4532a" opacity=".5"/><circle cx="98" cy="254" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="69" cy="63" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="334" cy="84" r="4" fill="#c4532a" opacity=".5"/><circle cx="187" cy="222" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="142" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="107" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">DATA &amp; FILES</text>
+<g transform="rotate(-1 320 235)">
+<path d="M226 196q0-18 18-18h58l24 26h96q18 0 18 18v92q0 18-18 18H244q-18 0-18-18z" fill="#ffe3c2" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M226 238h214" stroke="#3b2314" stroke-width="4"/><rect x="262" y="262" width="116" height="14" rx="7" fill="#fffdf6"/><rect x="262" y="288" width="78" height="14" rx="7" fill="#c4532a" opacity=".55"/>
+<circle cx="310" cy="214" r="2.8" fill="#3b2314"/><circle cx="330" cy="214" r="2.8" fill="#3b2314"/><path d="M313 222q7 5 14 0" fill="none" stroke="#3b2314" stroke-width="2.8" stroke-linecap="round"/><circle cx="301" cy="221" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="339" cy="221" r="5" fill="#ffb4a2" opacity=".8"/>
+<path d="M448 158l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2z" fill="#c4532a" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<rect x="484" y="34" width="120" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="544" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">shh…</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >.env file</text>
+</svg>

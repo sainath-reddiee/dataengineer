@@ -1,9 +1,9 @@
 {
   "section": {
-    "slug": "plain-english",
-    "name": "Plain English",
+    "slug": "technical-dictionary",
+    "name": "Technical Dictionary",
     "tagline": "Tech words, explained like a friend would.",
-    "canonicalRule": "Glossary = definition. Concepts = production decision. Plain English = analogy first, jargon last."
+    "canonicalRule": "Glossary = definition. Concepts = production decision. Technical Dictionary = analogy first, jargon last."
   },
   "shelves": [
     {
@@ -100,8 +100,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/agent-hero.svg",
-      "diagram": "/plain-english/agent-diagram.svg",
+      "illustration": "/technical-dictionary/agent-hero.svg",
+      "diagram": "/technical-dictionary/agent-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -120,8 +120,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/agents-sdk-hero.svg",
-      "diagram": "/plain-english/agents-sdk-diagram.svg",
+      "illustration": "/technical-dictionary/agents-sdk-hero.svg",
+      "diagram": "/technical-dictionary/agents-sdk-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -140,8 +140,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/claude-md-hero.svg",
-      "diagram": "/plain-english/claude-md-diagram.svg",
+      "illustration": "/technical-dictionary/claude-md-hero.svg",
+      "diagram": "/technical-dictionary/claude-md-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -160,8 +160,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/compaction-hero.svg",
-      "diagram": "/plain-english/compaction-diagram.svg",
+      "illustration": "/technical-dictionary/compaction-hero.svg",
+      "diagram": "/technical-dictionary/compaction-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -180,8 +180,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/computer-use-hero.svg",
-      "diagram": "/plain-english/computer-use-diagram.svg",
+      "illustration": "/technical-dictionary/computer-use-hero.svg",
+      "diagram": "/technical-dictionary/computer-use-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -200,8 +200,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/context-window-hero.svg",
-      "diagram": "/plain-english/context-window-diagram.svg",
+      "illustration": "/technical-dictionary/context-window-hero.svg",
+      "diagram": "/technical-dictionary/context-window-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -236,8 +236,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/embedding-hero.svg",
-      "diagram": "/plain-english/embedding-diagram.svg",
+      "illustration": "/technical-dictionary/embedding-hero.svg",
+      "diagram": "/technical-dictionary/embedding-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -262,8 +262,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/eval-benchmark-hero.svg",
-      "diagram": "/plain-english/eval-benchmark-diagram.svg",
+      "illustration": "/technical-dictionary/eval-benchmark-hero.svg",
+      "diagram": "/technical-dictionary/eval-benchmark-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -282,8 +282,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/fine-tuning-hero.svg",
-      "diagram": "/plain-english/fine-tuning-diagram.svg",
+      "illustration": "/technical-dictionary/fine-tuning-hero.svg",
+      "diagram": "/technical-dictionary/fine-tuning-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -313,8 +313,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/guardrails-hero.svg",
-      "diagram": "/plain-english/guardrails-diagram.svg",
+      "illustration": "/technical-dictionary/guardrails-hero.svg",
+      "diagram": "/technical-dictionary/guardrails-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -333,8 +333,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/hallucination-hero.svg",
-      "diagram": "/plain-english/hallucination-diagram.svg",
+      "illustration": "/technical-dictionary/hallucination-hero.svg",
+      "diagram": "/technical-dictionary/hallucination-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -353,8 +353,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/harness-hero.svg",
-      "diagram": "/plain-english/harness-diagram.svg",
+      "illustration": "/technical-dictionary/harness-hero.svg",
+      "diagram": "/technical-dictionary/harness-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -384,8 +384,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/inference-hero.svg",
-      "diagram": "/plain-english/inference-diagram.svg",
+      "illustration": "/technical-dictionary/inference-hero.svg",
+      "diagram": "/technical-dictionary/inference-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -427,8 +427,8 @@
         "skill",
         "api"
       ],
-      "illustration": "/plain-english/mcp-hero.svg",
-      "diagram": "/plain-english/mcp-diagram.svg",
+      "illustration": "/technical-dictionary/mcp-hero.svg",
+      "diagram": "/technical-dictionary/mcp-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -447,8 +447,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/multimodal-hero.svg",
-      "diagram": "/plain-english/multimodal-diagram.svg",
+      "illustration": "/technical-dictionary/multimodal-hero.svg",
+      "diagram": "/technical-dictionary/multimodal-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -467,8 +467,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/progressive-disclosure-hero.svg",
-      "diagram": "/plain-english/progressive-disclosure-diagram.svg",
+      "illustration": "/technical-dictionary/progressive-disclosure-hero.svg",
+      "diagram": "/technical-dictionary/progressive-disclosure-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -493,8 +493,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/prompt-caching-hero.svg",
-      "diagram": "/plain-english/prompt-caching-diagram.svg",
+      "illustration": "/technical-dictionary/prompt-caching-hero.svg",
+      "diagram": "/technical-dictionary/prompt-caching-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -513,8 +513,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/prompt-injection-hero.svg",
-      "diagram": "/plain-english/prompt-injection-diagram.svg",
+      "illustration": "/technical-dictionary/prompt-injection-hero.svg",
+      "diagram": "/technical-dictionary/prompt-injection-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -549,8 +549,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/rag-hero.svg",
-      "diagram": "/plain-english/rag-diagram.svg",
+      "illustration": "/technical-dictionary/rag-hero.svg",
+      "diagram": "/technical-dictionary/rag-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -569,8 +569,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/reasoning-hero.svg",
-      "diagram": "/plain-english/reasoning-diagram.svg",
+      "illustration": "/technical-dictionary/reasoning-hero.svg",
+      "diagram": "/technical-dictionary/reasoning-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -595,8 +595,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/session-hero.svg",
-      "diagram": "/plain-english/session-diagram.svg",
+      "illustration": "/technical-dictionary/session-hero.svg",
+      "diagram": "/technical-dictionary/session-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -629,8 +629,8 @@
         "system-prompt",
         "progressive-disclosure"
       ],
-      "illustration": "/plain-english/skill-hero.svg",
-      "diagram": "/plain-english/skill-diagram.svg",
+      "illustration": "/technical-dictionary/skill-hero.svg",
+      "diagram": "/technical-dictionary/skill-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -649,8 +649,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/slash-command-hero.svg",
-      "diagram": "/plain-english/slash-command-diagram.svg",
+      "illustration": "/technical-dictionary/slash-command-hero.svg",
+      "diagram": "/technical-dictionary/slash-command-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -669,8 +669,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/system-prompt-hero.svg",
-      "diagram": "/plain-english/system-prompt-diagram.svg",
+      "illustration": "/technical-dictionary/system-prompt-hero.svg",
+      "diagram": "/technical-dictionary/system-prompt-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -689,8 +689,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/temperature-hero.svg",
-      "diagram": "/plain-english/temperature-diagram.svg",
+      "illustration": "/technical-dictionary/temperature-hero.svg",
+      "diagram": "/technical-dictionary/temperature-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -715,8 +715,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/token-hero.svg",
-      "diagram": "/plain-english/token-diagram.svg",
+      "illustration": "/technical-dictionary/token-hero.svg",
+      "diagram": "/technical-dictionary/token-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -741,8 +741,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/tool-function-calling-hero.svg",
-      "diagram": "/plain-english/tool-function-calling-diagram.svg",
+      "illustration": "/technical-dictionary/tool-function-calling-hero.svg",
+      "diagram": "/technical-dictionary/tool-function-calling-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -777,8 +777,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/vector-database-hero.svg",
-      "diagram": "/plain-english/vector-database-diagram.svg",
+      "illustration": "/technical-dictionary/vector-database-hero.svg",
+      "diagram": "/technical-dictionary/vector-database-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -797,8 +797,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/voice-agents-hero.svg",
-      "diagram": "/plain-english/voice-agents-diagram.svg",
+      "illustration": "/technical-dictionary/voice-agents-hero.svg",
+      "diagram": "/technical-dictionary/voice-agents-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -845,8 +845,8 @@
         "webhook",
         "sdk"
       ],
-      "illustration": "/plain-english/api-hero.svg",
-      "diagram": "/plain-english/api-diagram.svg",
+      "illustration": "/technical-dictionary/api-hero.svg",
+      "diagram": "/technical-dictionary/api-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -865,8 +865,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/cookie-hero.svg",
-      "diagram": "/plain-english/cookie-diagram.svg",
+      "illustration": "/technical-dictionary/cookie-hero.svg",
+      "diagram": "/technical-dictionary/cookie-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -885,8 +885,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/cors-hero.svg",
-      "diagram": "/plain-english/cors-diagram.svg",
+      "illustration": "/technical-dictionary/cors-hero.svg",
+      "diagram": "/technical-dictionary/cors-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -916,8 +916,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/endpoint-hero.svg",
-      "diagram": "/plain-english/endpoint-diagram.svg",
+      "illustration": "/technical-dictionary/endpoint-hero.svg",
+      "diagram": "/technical-dictionary/endpoint-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -936,8 +936,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/frontend-backend-hero.svg",
-      "diagram": "/plain-english/frontend-backend-diagram.svg",
+      "illustration": "/technical-dictionary/frontend-backend-hero.svg",
+      "diagram": "/technical-dictionary/frontend-backend-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -962,8 +962,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/http-methods-hero.svg",
-      "diagram": "/plain-english/http-methods-diagram.svg",
+      "illustration": "/technical-dictionary/http-methods-hero.svg",
+      "diagram": "/technical-dictionary/http-methods-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -982,8 +982,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/latency-hero.svg",
-      "diagram": "/plain-english/latency-diagram.svg",
+      "illustration": "/technical-dictionary/latency-hero.svg",
+      "diagram": "/technical-dictionary/latency-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1008,8 +1008,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/oauth-agent-identity-hero.svg",
-      "diagram": "/plain-english/oauth-agent-identity-diagram.svg",
+      "illustration": "/technical-dictionary/oauth-agent-identity-hero.svg",
+      "diagram": "/technical-dictionary/oauth-agent-identity-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1028,8 +1028,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/rate-limit-hero.svg",
-      "diagram": "/plain-english/rate-limit-diagram.svg",
+      "illustration": "/technical-dictionary/rate-limit-hero.svg",
+      "diagram": "/technical-dictionary/rate-limit-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1069,8 +1069,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/rest-api-hero.svg",
-      "diagram": "/plain-english/rest-api-diagram.svg",
+      "illustration": "/technical-dictionary/rest-api-hero.svg",
+      "diagram": "/technical-dictionary/rest-api-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1089,8 +1089,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/sdk-hero.svg",
-      "diagram": "/plain-english/sdk-diagram.svg",
+      "illustration": "/technical-dictionary/sdk-hero.svg",
+      "diagram": "/technical-dictionary/sdk-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1115,8 +1115,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/webhook-hero.svg",
-      "diagram": "/plain-english/webhook-diagram.svg",
+      "illustration": "/technical-dictionary/webhook-hero.svg",
+      "diagram": "/technical-dictionary/webhook-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1141,8 +1141,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/async-hero.svg",
-      "diagram": "/plain-english/async-diagram.svg",
+      "illustration": "/technical-dictionary/async-hero.svg",
+      "diagram": "/technical-dictionary/async-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1161,8 +1161,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/bug-hero.svg",
-      "diagram": "/plain-english/bug-diagram.svg",
+      "illustration": "/technical-dictionary/bug-hero.svg",
+      "diagram": "/technical-dictionary/bug-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1181,8 +1181,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/build-compile-hero.svg",
-      "diagram": "/plain-english/build-compile-diagram.svg",
+      "illustration": "/technical-dictionary/build-compile-hero.svg",
+      "diagram": "/technical-dictionary/build-compile-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1201,8 +1201,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/cli-hero.svg",
-      "diagram": "/plain-english/cli-diagram.svg",
+      "illustration": "/technical-dictionary/cli-hero.svg",
+      "diagram": "/technical-dictionary/cli-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1227,8 +1227,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dependency-package-hero.svg",
-      "diagram": "/plain-english/dependency-package-diagram.svg",
+      "illustration": "/technical-dictionary/dependency-package-hero.svg",
+      "diagram": "/technical-dictionary/dependency-package-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1247,8 +1247,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/dry-hero.svg",
-      "diagram": "/plain-english/dry-diagram.svg",
+      "illustration": "/technical-dictionary/dry-hero.svg",
+      "diagram": "/technical-dictionary/dry-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1267,8 +1267,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/kiss-hero.svg",
-      "diagram": "/plain-english/kiss-diagram.svg",
+      "illustration": "/technical-dictionary/kiss-hero.svg",
+      "diagram": "/technical-dictionary/kiss-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1293,8 +1293,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/markdown-hero.svg",
-      "diagram": "/plain-english/markdown-diagram.svg",
+      "illustration": "/technical-dictionary/markdown-hero.svg",
+      "diagram": "/technical-dictionary/markdown-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1313,8 +1313,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/patch-hero.svg",
-      "diagram": "/plain-english/patch-diagram.svg",
+      "illustration": "/technical-dictionary/patch-hero.svg",
+      "diagram": "/technical-dictionary/patch-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1333,8 +1333,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/refactoring-hero.svg",
-      "diagram": "/plain-english/refactoring-diagram.svg",
+      "illustration": "/technical-dictionary/refactoring-hero.svg",
+      "diagram": "/technical-dictionary/refactoring-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1353,8 +1353,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/stack-trace-hero.svg",
-      "diagram": "/plain-english/stack-trace-diagram.svg",
+      "illustration": "/technical-dictionary/stack-trace-hero.svg",
+      "diagram": "/technical-dictionary/stack-trace-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1373,8 +1373,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/technical-debt-hero.svg",
-      "diagram": "/plain-english/technical-debt-diagram.svg",
+      "illustration": "/technical-dictionary/technical-debt-hero.svg",
+      "diagram": "/technical-dictionary/technical-debt-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1409,8 +1409,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/test-unit-test-hero.svg",
-      "diagram": "/plain-english/test-unit-test-diagram.svg",
+      "illustration": "/technical-dictionary/test-unit-test-hero.svg",
+      "diagram": "/technical-dictionary/test-unit-test-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1429,8 +1429,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/type-type-error-hero.svg",
-      "diagram": "/plain-english/type-type-error-diagram.svg",
+      "illustration": "/technical-dictionary/type-type-error-hero.svg",
+      "diagram": "/technical-dictionary/type-type-error-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1449,8 +1449,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/vibe-coding-hero.svg",
-      "diagram": "/plain-english/vibe-coding-diagram.svg",
+      "illustration": "/technical-dictionary/vibe-coding-hero.svg",
+      "diagram": "/technical-dictionary/vibe-coding-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1469,8 +1469,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/yagni-hero.svg",
-      "diagram": "/plain-english/yagni-diagram.svg",
+      "illustration": "/technical-dictionary/yagni-hero.svg",
+      "diagram": "/technical-dictionary/yagni-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1495,8 +1495,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/branch-hero.svg",
-      "diagram": "/plain-english/branch-diagram.svg",
+      "illustration": "/technical-dictionary/branch-hero.svg",
+      "diagram": "/technical-dictionary/branch-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1536,8 +1536,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/ci-cd-hero.svg",
-      "diagram": "/plain-english/ci-cd-diagram.svg",
+      "illustration": "/technical-dictionary/ci-cd-hero.svg",
+      "diagram": "/technical-dictionary/ci-cd-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1562,8 +1562,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/commit-hero.svg",
-      "diagram": "/plain-english/commit-diagram.svg",
+      "illustration": "/technical-dictionary/commit-hero.svg",
+      "diagram": "/technical-dictionary/commit-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1588,8 +1588,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/deploy-hero.svg",
-      "diagram": "/plain-english/deploy-diagram.svg",
+      "illustration": "/technical-dictionary/deploy-hero.svg",
+      "diagram": "/technical-dictionary/deploy-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1608,8 +1608,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/feature-flag-hero.svg",
-      "diagram": "/plain-english/feature-flag-diagram.svg",
+      "illustration": "/technical-dictionary/feature-flag-hero.svg",
+      "diagram": "/technical-dictionary/feature-flag-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1628,8 +1628,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/fork-hero.svg",
-      "diagram": "/plain-english/fork-diagram.svg",
+      "illustration": "/technical-dictionary/fork-hero.svg",
+      "diagram": "/technical-dictionary/fork-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1659,8 +1659,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/git-version-control-hero.svg",
-      "diagram": "/plain-english/git-version-control-diagram.svg",
+      "illustration": "/technical-dictionary/git-version-control-hero.svg",
+      "diagram": "/technical-dictionary/git-version-control-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1685,8 +1685,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/github-hero.svg",
-      "diagram": "/plain-english/github-diagram.svg",
+      "illustration": "/technical-dictionary/github-hero.svg",
+      "diagram": "/technical-dictionary/github-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1711,8 +1711,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/merge-merge-conflict-hero.svg",
-      "diagram": "/plain-english/merge-merge-conflict-diagram.svg",
+      "illustration": "/technical-dictionary/merge-merge-conflict-hero.svg",
+      "diagram": "/technical-dictionary/merge-merge-conflict-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1731,8 +1731,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/open-source-hero.svg",
-      "diagram": "/plain-english/open-source-diagram.svg",
+      "illustration": "/technical-dictionary/open-source-hero.svg",
+      "diagram": "/technical-dictionary/open-source-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1751,8 +1751,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/pull-request-hero.svg",
-      "diagram": "/plain-english/pull-request-diagram.svg",
+      "illustration": "/technical-dictionary/pull-request-hero.svg",
+      "diagram": "/technical-dictionary/pull-request-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1792,8 +1792,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/rollback-hero.svg",
-      "diagram": "/plain-english/rollback-diagram.svg",
+      "illustration": "/technical-dictionary/rollback-hero.svg",
+      "diagram": "/technical-dictionary/rollback-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1818,8 +1818,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/staging-vs-production-hero.svg",
-      "diagram": "/plain-english/staging-vs-production-diagram.svg",
+      "illustration": "/technical-dictionary/staging-vs-production-hero.svg",
+      "diagram": "/technical-dictionary/staging-vs-production-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1849,8 +1849,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/cache-hero.svg",
-      "diagram": "/plain-english/cache-diagram.svg",
+      "illustration": "/technical-dictionary/cache-hero.svg",
+      "diagram": "/technical-dictionary/cache-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1869,8 +1869,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/cdn-hero.svg",
-      "diagram": "/plain-english/cdn-diagram.svg",
+      "illustration": "/technical-dictionary/cdn-hero.svg",
+      "diagram": "/technical-dictionary/cdn-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1900,8 +1900,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/container-docker-hero.svg",
-      "diagram": "/plain-english/container-docker-diagram.svg",
+      "illustration": "/technical-dictionary/container-docker-hero.svg",
+      "diagram": "/technical-dictionary/container-docker-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1946,8 +1946,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/cron-job-hero.svg",
-      "diagram": "/plain-english/cron-job-diagram.svg",
+      "illustration": "/technical-dictionary/cron-job-hero.svg",
+      "diagram": "/technical-dictionary/cron-job-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1966,8 +1966,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/daemon-hero.svg",
-      "diagram": "/plain-english/daemon-diagram.svg",
+      "illustration": "/technical-dictionary/daemon-hero.svg",
+      "diagram": "/technical-dictionary/daemon-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -1992,8 +1992,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/database-hero.svg",
-      "diagram": "/plain-english/database-diagram.svg",
+      "illustration": "/technical-dictionary/database-hero.svg",
+      "diagram": "/technical-dictionary/database-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2018,8 +2018,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dns-hero.svg",
-      "diagram": "/plain-english/dns-diagram.svg",
+      "illustration": "/technical-dictionary/dns-hero.svg",
+      "diagram": "/technical-dictionary/dns-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2038,8 +2038,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/edge-hero.svg",
-      "diagram": "/plain-english/edge-diagram.svg",
+      "illustration": "/technical-dictionary/edge-hero.svg",
+      "diagram": "/technical-dictionary/edge-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2058,8 +2058,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/headless-hero.svg",
-      "diagram": "/plain-english/headless-diagram.svg",
+      "illustration": "/technical-dictionary/headless-hero.svg",
+      "diagram": "/technical-dictionary/headless-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2089,8 +2089,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/job-hero.svg",
-      "diagram": "/plain-english/job-diagram.svg",
+      "illustration": "/technical-dictionary/job-hero.svg",
+      "diagram": "/technical-dictionary/job-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2109,8 +2109,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/localhost-hero.svg",
-      "diagram": "/plain-english/localhost-diagram.svg",
+      "illustration": "/technical-dictionary/localhost-hero.svg",
+      "diagram": "/technical-dictionary/localhost-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2155,8 +2155,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/object-storage-hero.svg",
-      "diagram": "/plain-english/object-storage-diagram.svg",
+      "illustration": "/technical-dictionary/object-storage-hero.svg",
+      "diagram": "/technical-dictionary/object-storage-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2175,8 +2175,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/process-hero.svg",
-      "diagram": "/plain-english/process-diagram.svg",
+      "illustration": "/technical-dictionary/process-hero.svg",
+      "diagram": "/technical-dictionary/process-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2216,8 +2216,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/queue-hero.svg",
-      "diagram": "/plain-english/queue-diagram.svg",
+      "illustration": "/technical-dictionary/queue-hero.svg",
+      "diagram": "/technical-dictionary/queue-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2236,8 +2236,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/runtime-hero.svg",
-      "diagram": "/plain-english/runtime-diagram.svg",
+      "illustration": "/technical-dictionary/runtime-hero.svg",
+      "diagram": "/technical-dictionary/runtime-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2256,8 +2256,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/sandbox-hero.svg",
-      "diagram": "/plain-english/sandbox-diagram.svg",
+      "illustration": "/technical-dictionary/sandbox-hero.svg",
+      "diagram": "/technical-dictionary/sandbox-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2276,8 +2276,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/server-hero.svg",
-      "diagram": "/plain-english/server-diagram.svg",
+      "illustration": "/technical-dictionary/server-hero.svg",
+      "diagram": "/technical-dictionary/server-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2307,8 +2307,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/serverless-hero.svg",
-      "diagram": "/plain-english/serverless-diagram.svg",
+      "illustration": "/technical-dictionary/serverless-hero.svg",
+      "diagram": "/technical-dictionary/serverless-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2333,8 +2333,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/ssh-hero.svg",
-      "diagram": "/plain-english/ssh-diagram.svg",
+      "illustration": "/technical-dictionary/ssh-hero.svg",
+      "diagram": "/technical-dictionary/ssh-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2369,8 +2369,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/state-hero.svg",
-      "diagram": "/plain-english/state-diagram.svg",
+      "illustration": "/technical-dictionary/state-hero.svg",
+      "diagram": "/technical-dictionary/state-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2395,8 +2395,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/the-cloud-hero.svg",
-      "diagram": "/plain-english/the-cloud-diagram.svg",
+      "illustration": "/technical-dictionary/the-cloud-hero.svg",
+      "diagram": "/technical-dictionary/the-cloud-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2415,8 +2415,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/worker-hero.svg",
-      "diagram": "/plain-english/worker-diagram.svg",
+      "illustration": "/technical-dictionary/worker-hero.svg",
+      "diagram": "/technical-dictionary/worker-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2446,8 +2446,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/env-file-hero.svg",
-      "diagram": "/plain-english/env-file-diagram.svg",
+      "illustration": "/technical-dictionary/env-file-hero.svg",
+      "diagram": "/technical-dictionary/env-file-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2472,8 +2472,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/encryption-hero.svg",
-      "diagram": "/plain-english/encryption-diagram.svg",
+      "illustration": "/technical-dictionary/encryption-hero.svg",
+      "diagram": "/technical-dictionary/encryption-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2508,8 +2508,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/json-hero.svg",
-      "diagram": "/plain-english/json-diagram.svg",
+      "illustration": "/technical-dictionary/json-hero.svg",
+      "diagram": "/technical-dictionary/json-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2549,8 +2549,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/log-hero.svg",
-      "diagram": "/plain-english/log-diagram.svg",
+      "illustration": "/technical-dictionary/log-hero.svg",
+      "diagram": "/technical-dictionary/log-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2590,8 +2590,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/permission-scope-hero.svg",
-      "diagram": "/plain-english/permission-scope-diagram.svg",
+      "illustration": "/technical-dictionary/permission-scope-hero.svg",
+      "diagram": "/technical-dictionary/permission-scope-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2636,8 +2636,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/schema-hero.svg",
-      "diagram": "/plain-english/schema-diagram.svg",
+      "illustration": "/technical-dictionary/schema-hero.svg",
+      "diagram": "/technical-dictionary/schema-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2677,8 +2677,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/secret-hero.svg",
-      "diagram": "/plain-english/secret-diagram.svg",
+      "illustration": "/technical-dictionary/secret-hero.svg",
+      "diagram": "/technical-dictionary/secret-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2723,8 +2723,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/trace-hero.svg",
-      "diagram": "/plain-english/trace-diagram.svg",
+      "illustration": "/technical-dictionary/trace-hero.svg",
+      "diagram": "/technical-dictionary/trace-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2749,8 +2749,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/yaml-hero.svg",
-      "diagram": "/plain-english/yaml-diagram.svg",
+      "illustration": "/technical-dictionary/yaml-hero.svg",
+      "diagram": "/technical-dictionary/yaml-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2785,8 +2785,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/backfill-hero.svg",
-      "diagram": "/plain-english/backfill-diagram.svg",
+      "illustration": "/technical-dictionary/backfill-hero.svg",
+      "diagram": "/technical-dictionary/backfill-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2816,8 +2816,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/batch-processing-hero.svg",
-      "diagram": "/plain-english/batch-processing-diagram.svg",
+      "illustration": "/technical-dictionary/batch-processing-hero.svg",
+      "diagram": "/technical-dictionary/batch-processing-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2857,8 +2857,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/change-data-capture-hero.svg",
-      "diagram": "/plain-english/change-data-capture-diagram.svg",
+      "illustration": "/technical-dictionary/change-data-capture-hero.svg",
+      "diagram": "/technical-dictionary/change-data-capture-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2888,8 +2888,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/checkpoint-hero.svg",
-      "diagram": "/plain-english/checkpoint-diagram.svg",
+      "illustration": "/technical-dictionary/checkpoint-hero.svg",
+      "diagram": "/technical-dictionary/checkpoint-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2929,8 +2929,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-ingestion-hero.svg",
-      "diagram": "/plain-english/data-ingestion-diagram.svg",
+      "illustration": "/technical-dictionary/data-ingestion-hero.svg",
+      "diagram": "/technical-dictionary/data-ingestion-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2960,8 +2960,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/deduplication-hero.svg",
-      "diagram": "/plain-english/deduplication-diagram.svg",
+      "illustration": "/technical-dictionary/deduplication-hero.svg",
+      "diagram": "/technical-dictionary/deduplication-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -2996,8 +2996,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/elt-hero.svg",
-      "diagram": "/plain-english/elt-diagram.svg",
+      "illustration": "/technical-dictionary/elt-hero.svg",
+      "diagram": "/technical-dictionary/elt-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3032,8 +3032,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/etl-hero.svg",
-      "diagram": "/plain-english/etl-diagram.svg",
+      "illustration": "/technical-dictionary/etl-hero.svg",
+      "diagram": "/technical-dictionary/etl-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3068,8 +3068,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/exactly-once-hero.svg",
-      "diagram": "/plain-english/exactly-once-diagram.svg",
+      "illustration": "/technical-dictionary/exactly-once-hero.svg",
+      "diagram": "/technical-dictionary/exactly-once-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3099,8 +3099,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/full-load-hero.svg",
-      "diagram": "/plain-english/full-load-diagram.svg",
+      "illustration": "/technical-dictionary/full-load-hero.svg",
+      "diagram": "/technical-dictionary/full-load-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3130,8 +3130,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/idempotency-hero.svg",
-      "diagram": "/plain-english/idempotency-diagram.svg",
+      "illustration": "/technical-dictionary/idempotency-hero.svg",
+      "diagram": "/technical-dictionary/idempotency-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3166,8 +3166,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/incremental-load-hero.svg",
-      "diagram": "/plain-english/incremental-load-diagram.svg",
+      "illustration": "/technical-dictionary/incremental-load-hero.svg",
+      "diagram": "/technical-dictionary/incremental-load-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3197,8 +3197,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/landing-zone-hero.svg",
-      "diagram": "/plain-english/landing-zone-diagram.svg",
+      "illustration": "/technical-dictionary/landing-zone-hero.svg",
+      "diagram": "/technical-dictionary/landing-zone-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3233,8 +3233,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/late-arriving-data-hero.svg",
-      "diagram": "/plain-english/late-arriving-data-diagram.svg",
+      "illustration": "/technical-dictionary/late-arriving-data-hero.svg",
+      "diagram": "/technical-dictionary/late-arriving-data-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3279,8 +3279,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/pipeline-hero.svg",
-      "diagram": "/plain-english/pipeline-diagram.svg",
+      "illustration": "/technical-dictionary/pipeline-hero.svg",
+      "diagram": "/technical-dictionary/pipeline-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3310,8 +3310,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/raw-layer-hero.svg",
-      "diagram": "/plain-english/raw-layer-diagram.svg",
+      "illustration": "/technical-dictionary/raw-layer-hero.svg",
+      "diagram": "/technical-dictionary/raw-layer-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3341,8 +3341,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/source-system-hero.svg",
-      "diagram": "/plain-english/source-system-diagram.svg",
+      "illustration": "/technical-dictionary/source-system-hero.svg",
+      "diagram": "/technical-dictionary/source-system-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3372,8 +3372,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/staging-area-hero.svg",
-      "diagram": "/plain-english/staging-area-diagram.svg",
+      "illustration": "/technical-dictionary/staging-area-hero.svg",
+      "diagram": "/technical-dictionary/staging-area-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3403,8 +3403,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/stream-processing-hero.svg",
-      "diagram": "/plain-english/stream-processing-diagram.svg",
+      "illustration": "/technical-dictionary/stream-processing-hero.svg",
+      "diagram": "/technical-dictionary/stream-processing-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3444,8 +3444,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/watermark-hero.svg",
-      "diagram": "/plain-english/watermark-diagram.svg",
+      "illustration": "/technical-dictionary/watermark-hero.svg",
+      "diagram": "/technical-dictionary/watermark-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3475,8 +3475,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/bronze-layer-hero.svg",
-      "diagram": "/plain-english/bronze-layer-diagram.svg",
+      "illustration": "/technical-dictionary/bronze-layer-hero.svg",
+      "diagram": "/technical-dictionary/bronze-layer-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3506,8 +3506,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-lake-hero.svg",
-      "diagram": "/plain-english/data-lake-diagram.svg",
+      "illustration": "/technical-dictionary/data-lake-hero.svg",
+      "diagram": "/technical-dictionary/data-lake-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3532,8 +3532,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-mart-hero.svg",
-      "diagram": "/plain-english/data-mart-diagram.svg",
+      "illustration": "/technical-dictionary/data-mart-hero.svg",
+      "diagram": "/technical-dictionary/data-mart-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3563,8 +3563,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-warehouse-hero.svg",
-      "diagram": "/plain-english/data-warehouse-diagram.svg",
+      "illustration": "/technical-dictionary/data-warehouse-hero.svg",
+      "diagram": "/technical-dictionary/data-warehouse-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3594,8 +3594,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dimension-table-hero.svg",
-      "diagram": "/plain-english/dimension-table-diagram.svg",
+      "illustration": "/technical-dictionary/dimension-table-hero.svg",
+      "diagram": "/technical-dictionary/dimension-table-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3625,8 +3625,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/effective-dating-hero.svg",
-      "diagram": "/plain-english/effective-dating-diagram.svg",
+      "illustration": "/technical-dictionary/effective-dating-hero.svg",
+      "diagram": "/technical-dictionary/effective-dating-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3656,8 +3656,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/fact-table-hero.svg",
-      "diagram": "/plain-english/fact-table-diagram.svg",
+      "illustration": "/technical-dictionary/fact-table-hero.svg",
+      "diagram": "/technical-dictionary/fact-table-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3687,8 +3687,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/gold-layer-hero.svg",
-      "diagram": "/plain-english/gold-layer-diagram.svg",
+      "illustration": "/technical-dictionary/gold-layer-hero.svg",
+      "diagram": "/technical-dictionary/gold-layer-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3718,8 +3718,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/grain-hero.svg",
-      "diagram": "/plain-english/grain-diagram.svg",
+      "illustration": "/technical-dictionary/grain-hero.svg",
+      "diagram": "/technical-dictionary/grain-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3749,8 +3749,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/lakehouse-hero.svg",
-      "diagram": "/plain-english/lakehouse-diagram.svg",
+      "illustration": "/technical-dictionary/lakehouse-hero.svg",
+      "diagram": "/technical-dictionary/lakehouse-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3780,8 +3780,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/medallion-architecture-hero.svg",
-      "diagram": "/plain-english/medallion-architecture-diagram.svg",
+      "illustration": "/technical-dictionary/medallion-architecture-hero.svg",
+      "diagram": "/technical-dictionary/medallion-architecture-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3816,8 +3816,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/metric-hero.svg",
-      "diagram": "/plain-english/metric-diagram.svg",
+      "illustration": "/technical-dictionary/metric-hero.svg",
+      "diagram": "/technical-dictionary/metric-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3842,8 +3842,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/natural-key-hero.svg",
-      "diagram": "/plain-english/natural-key-diagram.svg",
+      "illustration": "/technical-dictionary/natural-key-hero.svg",
+      "diagram": "/technical-dictionary/natural-key-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3873,8 +3873,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/scd-type-1-hero.svg",
-      "diagram": "/plain-english/scd-type-1-diagram.svg",
+      "illustration": "/technical-dictionary/scd-type-1-hero.svg",
+      "diagram": "/technical-dictionary/scd-type-1-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3914,8 +3914,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/scd-type-2-hero.svg",
-      "diagram": "/plain-english/scd-type-2-diagram.svg",
+      "illustration": "/technical-dictionary/scd-type-2-hero.svg",
+      "diagram": "/technical-dictionary/scd-type-2-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3950,8 +3950,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/semantic-layer-hero.svg",
-      "diagram": "/plain-english/semantic-layer-diagram.svg",
+      "illustration": "/technical-dictionary/semantic-layer-hero.svg",
+      "diagram": "/technical-dictionary/semantic-layer-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -3981,8 +3981,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/silver-layer-hero.svg",
-      "diagram": "/plain-english/silver-layer-diagram.svg",
+      "illustration": "/technical-dictionary/silver-layer-hero.svg",
+      "diagram": "/technical-dictionary/silver-layer-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4012,8 +4012,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/snowflake-schema-hero.svg",
-      "diagram": "/plain-english/snowflake-schema-diagram.svg",
+      "illustration": "/technical-dictionary/snowflake-schema-hero.svg",
+      "diagram": "/technical-dictionary/snowflake-schema-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4048,8 +4048,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/star-schema-hero.svg",
-      "diagram": "/plain-english/star-schema-diagram.svg",
+      "illustration": "/technical-dictionary/star-schema-hero.svg",
+      "diagram": "/technical-dictionary/star-schema-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4074,8 +4074,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/surrogate-key-hero.svg",
-      "diagram": "/plain-english/surrogate-key-diagram.svg",
+      "illustration": "/technical-dictionary/surrogate-key-hero.svg",
+      "diagram": "/technical-dictionary/surrogate-key-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4100,8 +4100,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/aggregation-hero.svg",
-      "diagram": "/plain-english/aggregation-diagram.svg",
+      "illustration": "/technical-dictionary/aggregation-hero.svg",
+      "diagram": "/technical-dictionary/aggregation-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4131,8 +4131,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/anti-join-hero.svg",
-      "diagram": "/plain-english/anti-join-diagram.svg",
+      "illustration": "/technical-dictionary/anti-join-hero.svg",
+      "diagram": "/technical-dictionary/anti-join-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4151,8 +4151,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/case-expression-hero.svg",
-      "diagram": "/plain-english/case-expression-diagram.svg",
+      "illustration": "/technical-dictionary/case-expression-hero.svg",
+      "diagram": "/technical-dictionary/case-expression-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4182,8 +4182,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/clustering-hero.svg",
-      "diagram": "/plain-english/clustering-diagram.svg",
+      "illustration": "/technical-dictionary/clustering-hero.svg",
+      "diagram": "/technical-dictionary/clustering-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4202,8 +4202,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/coalesce-hero.svg",
-      "diagram": "/plain-english/coalesce-diagram.svg",
+      "illustration": "/technical-dictionary/coalesce-hero.svg",
+      "diagram": "/technical-dictionary/coalesce-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4233,8 +4233,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/common-table-expression-hero.svg",
-      "diagram": "/plain-english/common-table-expression-diagram.svg",
+      "illustration": "/technical-dictionary/common-table-expression-hero.svg",
+      "diagram": "/technical-dictionary/common-table-expression-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4264,8 +4264,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/database-index-hero.svg",
-      "diagram": "/plain-english/database-index-diagram.svg",
+      "illustration": "/technical-dictionary/database-index-hero.svg",
+      "diagram": "/technical-dictionary/database-index-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4290,8 +4290,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/database-view-hero.svg",
-      "diagram": "/plain-english/database-view-diagram.svg",
+      "illustration": "/technical-dictionary/database-view-hero.svg",
+      "diagram": "/technical-dictionary/database-view-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4310,8 +4310,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/date-trunc-hero.svg",
-      "diagram": "/plain-english/date-trunc-diagram.svg",
+      "illustration": "/technical-dictionary/date-trunc-hero.svg",
+      "diagram": "/technical-dictionary/date-trunc-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4341,8 +4341,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/execution-plan-hero.svg",
-      "diagram": "/plain-english/execution-plan-diagram.svg",
+      "illustration": "/technical-dictionary/execution-plan-hero.svg",
+      "diagram": "/technical-dictionary/execution-plan-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4367,8 +4367,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/foreign-key-hero.svg",
-      "diagram": "/plain-english/foreign-key-diagram.svg",
+      "illustration": "/technical-dictionary/foreign-key-hero.svg",
+      "diagram": "/technical-dictionary/foreign-key-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4393,8 +4393,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/group-by-hero.svg",
-      "diagram": "/plain-english/group-by-diagram.svg",
+      "illustration": "/technical-dictionary/group-by-hero.svg",
+      "diagram": "/technical-dictionary/group-by-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4424,8 +4424,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/join-types-hero.svg",
-      "diagram": "/plain-english/join-types-diagram.svg",
+      "illustration": "/technical-dictionary/join-types-hero.svg",
+      "diagram": "/technical-dictionary/join-types-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4450,8 +4450,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/lateral-join-hero.svg",
-      "diagram": "/plain-english/lateral-join-diagram.svg",
+      "illustration": "/technical-dictionary/lateral-join-hero.svg",
+      "diagram": "/technical-dictionary/lateral-join-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4476,8 +4476,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/lead-lag-functions-hero.svg",
-      "diagram": "/plain-english/lead-lag-functions-diagram.svg",
+      "illustration": "/technical-dictionary/lead-lag-functions-hero.svg",
+      "diagram": "/technical-dictionary/lead-lag-functions-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4512,8 +4512,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/materialized-view-hero.svg",
-      "diagram": "/plain-english/materialized-view-diagram.svg",
+      "illustration": "/technical-dictionary/materialized-view-hero.svg",
+      "diagram": "/technical-dictionary/materialized-view-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4548,8 +4548,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/merge-statement-hero.svg",
-      "diagram": "/plain-english/merge-statement-diagram.svg",
+      "illustration": "/technical-dictionary/merge-statement-hero.svg",
+      "diagram": "/technical-dictionary/merge-statement-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4574,8 +4574,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/null-value-hero.svg",
-      "diagram": "/plain-english/null-value-diagram.svg",
+      "illustration": "/technical-dictionary/null-value-hero.svg",
+      "diagram": "/technical-dictionary/null-value-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4600,8 +4600,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/partition-pruning-hero.svg",
-      "diagram": "/plain-english/partition-pruning-diagram.svg",
+      "illustration": "/technical-dictionary/partition-pruning-hero.svg",
+      "diagram": "/technical-dictionary/partition-pruning-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4636,8 +4636,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/pivot-hero.svg",
-      "diagram": "/plain-english/pivot-diagram.svg",
+      "illustration": "/technical-dictionary/pivot-hero.svg",
+      "diagram": "/technical-dictionary/pivot-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4662,8 +4662,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/primary-key-hero.svg",
-      "diagram": "/plain-english/primary-key-diagram.svg",
+      "illustration": "/technical-dictionary/primary-key-hero.svg",
+      "diagram": "/technical-dictionary/primary-key-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4688,8 +4688,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/qualify-clause-hero.svg",
-      "diagram": "/plain-english/qualify-clause-diagram.svg",
+      "illustration": "/technical-dictionary/qualify-clause-hero.svg",
+      "diagram": "/technical-dictionary/qualify-clause-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4724,8 +4724,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/query-cost-hero.svg",
-      "diagram": "/plain-english/query-cost-diagram.svg",
+      "illustration": "/technical-dictionary/query-cost-hero.svg",
+      "diagram": "/technical-dictionary/query-cost-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4755,8 +4755,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/query-profile-hero.svg",
-      "diagram": "/plain-english/query-profile-diagram.svg",
+      "illustration": "/technical-dictionary/query-profile-hero.svg",
+      "diagram": "/technical-dictionary/query-profile-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4781,8 +4781,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/rank-and-dense-rank-hero.svg",
-      "diagram": "/plain-english/rank-and-dense-rank-diagram.svg",
+      "illustration": "/technical-dictionary/rank-and-dense-rank-hero.svg",
+      "diagram": "/technical-dictionary/rank-and-dense-rank-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4807,8 +4807,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/recursive-cte-hero.svg",
-      "diagram": "/plain-english/recursive-cte-diagram.svg",
+      "illustration": "/technical-dictionary/recursive-cte-hero.svg",
+      "diagram": "/technical-dictionary/recursive-cte-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4833,8 +4833,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/row-number-hero.svg",
-      "diagram": "/plain-english/row-number-diagram.svg",
+      "illustration": "/technical-dictionary/row-number-hero.svg",
+      "diagram": "/technical-dictionary/row-number-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4859,8 +4859,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/semi-join-hero.svg",
-      "diagram": "/plain-english/semi-join-diagram.svg",
+      "illustration": "/technical-dictionary/semi-join-hero.svg",
+      "diagram": "/technical-dictionary/semi-join-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4890,8 +4890,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/spilling-hero.svg",
-      "diagram": "/plain-english/spilling-diagram.svg",
+      "illustration": "/technical-dictionary/spilling-hero.svg",
+      "diagram": "/technical-dictionary/spilling-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4910,8 +4910,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/string-aggregation-hero.svg",
-      "diagram": "/plain-english/string-aggregation-diagram.svg",
+      "illustration": "/technical-dictionary/string-aggregation-hero.svg",
+      "diagram": "/technical-dictionary/string-aggregation-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4930,8 +4930,8 @@
       "tryIt": null,
       "goDeeper": [],
       "related": [],
-      "illustration": "/plain-english/subquery-hero.svg",
-      "diagram": "/plain-english/subquery-diagram.svg",
+      "illustration": "/technical-dictionary/subquery-hero.svg",
+      "diagram": "/technical-dictionary/subquery-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4961,8 +4961,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/table-partition-hero.svg",
-      "diagram": "/plain-english/table-partition-diagram.svg",
+      "illustration": "/technical-dictionary/table-partition-hero.svg",
+      "diagram": "/technical-dictionary/table-partition-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -4987,8 +4987,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/type-casting-hero.svg",
-      "diagram": "/plain-english/type-casting-diagram.svg",
+      "illustration": "/technical-dictionary/type-casting-hero.svg",
+      "diagram": "/technical-dictionary/type-casting-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5023,8 +5023,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/unpivot-hero.svg",
-      "diagram": "/plain-english/unpivot-diagram.svg",
+      "illustration": "/technical-dictionary/unpivot-hero.svg",
+      "diagram": "/technical-dictionary/unpivot-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5059,8 +5059,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/warehouse-credits-hero.svg",
-      "diagram": "/plain-english/warehouse-credits-diagram.svg",
+      "illustration": "/technical-dictionary/warehouse-credits-hero.svg",
+      "diagram": "/technical-dictionary/warehouse-credits-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5085,8 +5085,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/window-frame-hero.svg",
-      "diagram": "/plain-english/window-frame-diagram.svg",
+      "illustration": "/technical-dictionary/window-frame-hero.svg",
+      "diagram": "/technical-dictionary/window-frame-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5116,8 +5116,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/window-function-hero.svg",
-      "diagram": "/plain-english/window-function-diagram.svg",
+      "illustration": "/technical-dictionary/window-function-hero.svg",
+      "diagram": "/technical-dictionary/window-function-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5152,8 +5152,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/apache-iceberg-hero.svg",
-      "diagram": "/plain-english/apache-iceberg-diagram.svg",
+      "illustration": "/technical-dictionary/apache-iceberg-hero.svg",
+      "diagram": "/technical-dictionary/apache-iceberg-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5193,8 +5193,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/consumer-group-hero.svg",
-      "diagram": "/plain-english/consumer-group-diagram.svg",
+      "illustration": "/technical-dictionary/consumer-group-hero.svg",
+      "diagram": "/technical-dictionary/consumer-group-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5219,8 +5219,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-sharing-hero.svg",
-      "diagram": "/plain-english/data-sharing-diagram.svg",
+      "illustration": "/technical-dictionary/data-sharing-hero.svg",
+      "diagram": "/technical-dictionary/data-sharing-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5250,8 +5250,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-skew-hero.svg",
-      "diagram": "/plain-english/data-skew-diagram.svg",
+      "illustration": "/technical-dictionary/data-skew-hero.svg",
+      "diagram": "/technical-dictionary/data-skew-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5281,8 +5281,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-model-hero.svg",
-      "diagram": "/plain-english/dbt-model-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-model-hero.svg",
+      "diagram": "/technical-dictionary/dbt-model-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5312,8 +5312,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-seed-hero.svg",
-      "diagram": "/plain-english/dbt-seed-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-seed-hero.svg",
+      "diagram": "/technical-dictionary/dbt-seed-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5348,8 +5348,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/delta-lake-hero.svg",
-      "diagram": "/plain-english/delta-lake-diagram.svg",
+      "illustration": "/technical-dictionary/delta-lake-hero.svg",
+      "diagram": "/technical-dictionary/delta-lake-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5379,8 +5379,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/file-compaction-hero.svg",
-      "diagram": "/plain-english/file-compaction-diagram.svg",
+      "illustration": "/technical-dictionary/file-compaction-hero.svg",
+      "diagram": "/technical-dictionary/file-compaction-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5420,8 +5420,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/kafka-consumer-hero.svg",
-      "diagram": "/plain-english/kafka-consumer-diagram.svg",
+      "illustration": "/technical-dictionary/kafka-consumer-hero.svg",
+      "diagram": "/technical-dictionary/kafka-consumer-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5451,8 +5451,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/kafka-offset-hero.svg",
-      "diagram": "/plain-english/kafka-offset-diagram.svg",
+      "illustration": "/technical-dictionary/kafka-offset-hero.svg",
+      "diagram": "/technical-dictionary/kafka-offset-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5487,8 +5487,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/kafka-partition-hero.svg",
-      "diagram": "/plain-english/kafka-partition-diagram.svg",
+      "illustration": "/technical-dictionary/kafka-partition-hero.svg",
+      "diagram": "/technical-dictionary/kafka-partition-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5523,8 +5523,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/kafka-producer-hero.svg",
-      "diagram": "/plain-english/kafka-producer-diagram.svg",
+      "illustration": "/technical-dictionary/kafka-producer-hero.svg",
+      "diagram": "/technical-dictionary/kafka-producer-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5559,8 +5559,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/kafka-topic-hero.svg",
-      "diagram": "/plain-english/kafka-topic-diagram.svg",
+      "illustration": "/technical-dictionary/kafka-topic-hero.svg",
+      "diagram": "/technical-dictionary/kafka-topic-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5595,8 +5595,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/parquet-hero.svg",
-      "diagram": "/plain-english/parquet-diagram.svg",
+      "illustration": "/technical-dictionary/parquet-hero.svg",
+      "diagram": "/technical-dictionary/parquet-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5621,8 +5621,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/spark-driver-hero.svg",
-      "diagram": "/plain-english/spark-driver-diagram.svg",
+      "illustration": "/technical-dictionary/spark-driver-hero.svg",
+      "diagram": "/technical-dictionary/spark-driver-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5647,8 +5647,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/spark-executor-hero.svg",
-      "diagram": "/plain-english/spark-executor-diagram.svg",
+      "illustration": "/technical-dictionary/spark-executor-hero.svg",
+      "diagram": "/technical-dictionary/spark-executor-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5678,8 +5678,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/spark-shuffle-hero.svg",
-      "diagram": "/plain-english/spark-shuffle-diagram.svg",
+      "illustration": "/technical-dictionary/spark-shuffle-hero.svg",
+      "diagram": "/technical-dictionary/spark-shuffle-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5719,8 +5719,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/time-travel-hero.svg",
-      "diagram": "/plain-english/time-travel-diagram.svg",
+      "illustration": "/technical-dictionary/time-travel-hero.svg",
+      "diagram": "/technical-dictionary/time-travel-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5750,8 +5750,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/vacuum-table-hero.svg",
-      "diagram": "/plain-english/vacuum-table-diagram.svg",
+      "illustration": "/technical-dictionary/vacuum-table-hero.svg",
+      "diagram": "/technical-dictionary/vacuum-table-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5781,8 +5781,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/zero-copy-clone-hero.svg",
-      "diagram": "/plain-english/zero-copy-clone-diagram.svg",
+      "illustration": "/technical-dictionary/zero-copy-clone-hero.svg",
+      "diagram": "/technical-dictionary/zero-copy-clone-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5817,8 +5817,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/airflow-operator-hero.svg",
-      "diagram": "/plain-english/airflow-operator-diagram.svg",
+      "illustration": "/technical-dictionary/airflow-operator-hero.svg",
+      "diagram": "/technical-dictionary/airflow-operator-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5858,8 +5858,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/airflow-sensor-hero.svg",
-      "diagram": "/plain-english/airflow-sensor-diagram.svg",
+      "illustration": "/technical-dictionary/airflow-sensor-hero.svg",
+      "diagram": "/technical-dictionary/airflow-sensor-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5899,8 +5899,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dag-hero.svg",
-      "diagram": "/plain-english/dag-diagram.svg",
+      "illustration": "/technical-dictionary/dag-hero.svg",
+      "diagram": "/technical-dictionary/dag-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5930,8 +5930,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-catalog-hero.svg",
-      "diagram": "/plain-english/data-catalog-diagram.svg",
+      "illustration": "/technical-dictionary/data-catalog-hero.svg",
+      "diagram": "/technical-dictionary/data-catalog-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5966,8 +5966,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-contract-hero.svg",
-      "diagram": "/plain-english/data-contract-diagram.svg",
+      "illustration": "/technical-dictionary/data-contract-hero.svg",
+      "diagram": "/technical-dictionary/data-contract-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -5997,8 +5997,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-governance-hero.svg",
-      "diagram": "/plain-english/data-governance-diagram.svg",
+      "illustration": "/technical-dictionary/data-governance-hero.svg",
+      "diagram": "/technical-dictionary/data-governance-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6043,8 +6043,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-lineage-hero.svg",
-      "diagram": "/plain-english/data-lineage-diagram.svg",
+      "illustration": "/technical-dictionary/data-lineage-hero.svg",
+      "diagram": "/technical-dictionary/data-lineage-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6079,8 +6079,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-masking-hero.svg",
-      "diagram": "/plain-english/data-masking-diagram.svg",
+      "illustration": "/technical-dictionary/data-masking-hero.svg",
+      "diagram": "/technical-dictionary/data-masking-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6120,8 +6120,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-quality-check-hero.svg",
-      "diagram": "/plain-english/data-quality-check-diagram.svg",
+      "illustration": "/technical-dictionary/data-quality-check-hero.svg",
+      "diagram": "/technical-dictionary/data-quality-check-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6161,8 +6161,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-snapshot-hero.svg",
-      "diagram": "/plain-english/dbt-snapshot-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-snapshot-hero.svg",
+      "diagram": "/technical-dictionary/dbt-snapshot-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6197,8 +6197,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-source-hero.svg",
-      "diagram": "/plain-english/dbt-source-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-source-hero.svg",
+      "diagram": "/technical-dictionary/dbt-source-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6233,8 +6233,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-test-hero.svg",
-      "diagram": "/plain-english/dbt-test-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-test-hero.svg",
+      "diagram": "/technical-dictionary/dbt-test-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6269,8 +6269,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/freshness-sla-hero.svg",
-      "diagram": "/plain-english/freshness-sla-diagram.svg",
+      "illustration": "/technical-dictionary/freshness-sla-hero.svg",
+      "diagram": "/technical-dictionary/freshness-sla-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6310,8 +6310,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/orchestration-hero.svg",
-      "diagram": "/plain-english/orchestration-diagram.svg",
+      "illustration": "/technical-dictionary/orchestration-hero.svg",
+      "diagram": "/technical-dictionary/orchestration-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6346,8 +6346,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/pii-hero.svg",
-      "diagram": "/plain-english/pii-diagram.svg",
+      "illustration": "/technical-dictionary/pii-hero.svg",
+      "diagram": "/technical-dictionary/pii-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6377,8 +6377,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/reconciliation-hero.svg",
-      "diagram": "/plain-english/reconciliation-diagram.svg",
+      "illustration": "/technical-dictionary/reconciliation-hero.svg",
+      "diagram": "/technical-dictionary/reconciliation-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6403,8 +6403,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/retry-policy-hero.svg",
-      "diagram": "/plain-english/retry-policy-diagram.svg",
+      "illustration": "/technical-dictionary/retry-policy-hero.svg",
+      "diagram": "/technical-dictionary/retry-policy-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6439,8 +6439,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/row-level-security-hero.svg",
-      "diagram": "/plain-english/row-level-security-diagram.svg",
+      "illustration": "/technical-dictionary/row-level-security-hero.svg",
+      "diagram": "/technical-dictionary/row-level-security-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6485,8 +6485,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/schema-drift-hero.svg",
-      "diagram": "/plain-english/schema-drift-diagram.svg",
+      "illustration": "/technical-dictionary/schema-drift-hero.svg",
+      "diagram": "/technical-dictionary/schema-drift-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6531,8 +6531,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/schema-evolution-hero.svg",
-      "diagram": "/plain-english/schema-evolution-diagram.svg",
+      "illustration": "/technical-dictionary/schema-evolution-hero.svg",
+      "diagram": "/technical-dictionary/schema-evolution-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6557,8 +6557,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/sla-miss-hero.svg",
-      "diagram": "/plain-english/sla-miss-diagram.svg",
+      "illustration": "/technical-dictionary/sla-miss-hero.svg",
+      "diagram": "/technical-dictionary/sla-miss-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6598,8 +6598,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/airflow-connection-hero.svg",
-      "diagram": "/plain-english/airflow-connection-diagram.svg",
+      "illustration": "/technical-dictionary/airflow-connection-hero.svg",
+      "diagram": "/technical-dictionary/airflow-connection-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6634,8 +6634,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/airflow-variable-hero.svg",
-      "diagram": "/plain-english/airflow-variable-diagram.svg",
+      "illustration": "/technical-dictionary/airflow-variable-hero.svg",
+      "diagram": "/technical-dictionary/airflow-variable-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6670,8 +6670,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/airflow-xcom-hero.svg",
-      "diagram": "/plain-english/airflow-xcom-diagram.svg",
+      "illustration": "/technical-dictionary/airflow-xcom-hero.svg",
+      "diagram": "/technical-dictionary/airflow-xcom-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6696,8 +6696,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/auto-suspend-hero.svg",
-      "diagram": "/plain-english/auto-suspend-diagram.svg",
+      "illustration": "/technical-dictionary/auto-suspend-hero.svg",
+      "diagram": "/technical-dictionary/auto-suspend-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6737,8 +6737,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/copy-into-hero.svg",
-      "diagram": "/plain-english/copy-into-diagram.svg",
+      "illustration": "/technical-dictionary/copy-into-hero.svg",
+      "diagram": "/technical-dictionary/copy-into-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6778,8 +6778,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-contract-hero.svg",
-      "diagram": "/plain-english/dbt-contract-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-contract-hero.svg",
+      "diagram": "/technical-dictionary/dbt-contract-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6814,8 +6814,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-exposure-hero.svg",
-      "diagram": "/plain-english/dbt-exposure-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-exposure-hero.svg",
+      "diagram": "/technical-dictionary/dbt-exposure-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6855,8 +6855,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-incremental-model-hero.svg",
-      "diagram": "/plain-english/dbt-incremental-model-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-incremental-model-hero.svg",
+      "diagram": "/technical-dictionary/dbt-incremental-model-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6891,8 +6891,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dbt-macro-hero.svg",
-      "diagram": "/plain-english/dbt-macro-diagram.svg",
+      "illustration": "/technical-dictionary/dbt-macro-hero.svg",
+      "diagram": "/technical-dictionary/dbt-macro-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6922,8 +6922,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dynamic-table-hero.svg",
-      "diagram": "/plain-english/dynamic-table-diagram.svg",
+      "illustration": "/technical-dictionary/dynamic-table-hero.svg",
+      "diagram": "/technical-dictionary/dynamic-table-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6953,8 +6953,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/external-table-hero.svg",
-      "diagram": "/plain-english/external-table-diagram.svg",
+      "illustration": "/technical-dictionary/external-table-hero.svg",
+      "diagram": "/technical-dictionary/external-table-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -6984,8 +6984,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/internal-stage-hero.svg",
-      "diagram": "/plain-english/internal-stage-diagram.svg",
+      "illustration": "/technical-dictionary/internal-stage-hero.svg",
+      "diagram": "/technical-dictionary/internal-stage-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7015,8 +7015,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/snowflake-stream-hero.svg",
-      "diagram": "/plain-english/snowflake-stream-diagram.svg",
+      "illustration": "/technical-dictionary/snowflake-stream-hero.svg",
+      "diagram": "/technical-dictionary/snowflake-stream-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7046,8 +7046,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/snowflake-task-hero.svg",
-      "diagram": "/plain-english/snowflake-task-diagram.svg",
+      "illustration": "/technical-dictionary/snowflake-task-hero.svg",
+      "diagram": "/technical-dictionary/snowflake-task-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7087,8 +7087,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/snowpipe-hero.svg",
-      "diagram": "/plain-english/snowpipe-diagram.svg",
+      "illustration": "/technical-dictionary/snowpipe-hero.svg",
+      "diagram": "/technical-dictionary/snowpipe-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7128,8 +7128,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/virtual-warehouse-hero.svg",
-      "diagram": "/plain-english/virtual-warehouse-diagram.svg",
+      "illustration": "/technical-dictionary/virtual-warehouse-hero.svg",
+      "diagram": "/technical-dictionary/virtual-warehouse-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7154,8 +7154,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/ab-testing-hero.svg",
-      "diagram": "/plain-english/ab-testing-diagram.svg",
+      "illustration": "/technical-dictionary/ab-testing-hero.svg",
+      "diagram": "/technical-dictionary/ab-testing-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7190,8 +7190,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/amazon-athena-hero.svg",
-      "diagram": "/plain-english/amazon-athena-diagram.svg",
+      "illustration": "/technical-dictionary/amazon-athena-hero.svg",
+      "diagram": "/technical-dictionary/amazon-athena-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7221,8 +7221,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/amazon-emr-hero.svg",
-      "diagram": "/plain-english/amazon-emr-diagram.svg",
+      "illustration": "/technical-dictionary/amazon-emr-hero.svg",
+      "diagram": "/technical-dictionary/amazon-emr-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7252,8 +7252,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/amazon-kinesis-hero.svg",
-      "diagram": "/plain-english/amazon-kinesis-diagram.svg",
+      "illustration": "/technical-dictionary/amazon-kinesis-hero.svg",
+      "diagram": "/technical-dictionary/amazon-kinesis-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7288,8 +7288,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/aws-glue-hero.svg",
-      "diagram": "/plain-english/aws-glue-diagram.svg",
+      "illustration": "/technical-dictionary/aws-glue-hero.svg",
+      "diagram": "/technical-dictionary/aws-glue-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7319,8 +7319,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/aws-lambda-hero.svg",
-      "diagram": "/plain-english/aws-lambda-diagram.svg",
+      "illustration": "/technical-dictionary/aws-lambda-hero.svg",
+      "diagram": "/technical-dictionary/aws-lambda-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7350,8 +7350,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/step-functions-hero.svg",
-      "diagram": "/plain-english/step-functions-diagram.svg",
+      "illustration": "/technical-dictionary/step-functions-hero.svg",
+      "diagram": "/technical-dictionary/step-functions-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7376,8 +7376,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/churn-hero.svg",
-      "diagram": "/plain-english/churn-diagram.svg",
+      "illustration": "/technical-dictionary/churn-hero.svg",
+      "diagram": "/technical-dictionary/churn-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7407,8 +7407,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/cohort-analysis-hero.svg",
-      "diagram": "/plain-english/cohort-analysis-diagram.svg",
+      "illustration": "/technical-dictionary/cohort-analysis-hero.svg",
+      "diagram": "/technical-dictionary/cohort-analysis-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7443,8 +7443,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/dashboard-hero.svg",
-      "diagram": "/plain-english/dashboard-diagram.svg",
+      "illustration": "/technical-dictionary/dashboard-hero.svg",
+      "diagram": "/technical-dictionary/dashboard-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7474,8 +7474,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-mesh-hero.svg",
-      "diagram": "/plain-english/data-mesh-diagram.svg",
+      "illustration": "/technical-dictionary/data-mesh-hero.svg",
+      "diagram": "/technical-dictionary/data-mesh-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7505,8 +7505,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/data-product-hero.svg",
-      "diagram": "/plain-english/data-product-diagram.svg",
+      "illustration": "/technical-dictionary/data-product-hero.svg",
+      "diagram": "/technical-dictionary/data-product-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7536,8 +7536,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/funnel-analysis-hero.svg",
-      "diagram": "/plain-english/funnel-analysis-diagram.svg",
+      "illustration": "/technical-dictionary/funnel-analysis-hero.svg",
+      "diagram": "/technical-dictionary/funnel-analysis-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7567,8 +7567,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/kpi-hero.svg",
-      "diagram": "/plain-english/kpi-diagram.svg",
+      "illustration": "/technical-dictionary/kpi-hero.svg",
+      "diagram": "/technical-dictionary/kpi-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7598,8 +7598,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/retention-hero.svg",
-      "diagram": "/plain-english/retention-diagram.svg",
+      "illustration": "/technical-dictionary/retention-hero.svg",
+      "diagram": "/technical-dictionary/retention-diagram.svg",
       "diagramCaption": null
     },
     {
@@ -7639,8 +7639,8 @@
         }
       ],
       "related": [],
-      "illustration": "/plain-english/s3-bucket-hero.svg",
-      "diagram": "/plain-english/s3-bucket-diagram.svg",
+      "illustration": "/technical-dictionary/s3-bucket-hero.svg",
+      "diagram": "/technical-dictionary/s3-bucket-diagram.svg",
       "diagramCaption": null
     }
   ]

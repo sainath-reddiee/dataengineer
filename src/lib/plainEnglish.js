@@ -1,5 +1,5 @@
-// plainEnglish.js — shared normaliser for the Plain English dictionary.
-// Canonical term schema (content source: plain-english-terms.json, synced
+// plainEnglish.js — shared normaliser for the Technical Dictionary.
+// Canonical term schema (content source: technical-dictionary-terms.json, synced
 // into src/data/plainEnglish.json by scripts/syncPlainEnglish.js):
 //   { slug, title, shelf, tldr, analogy, howItWorks, deExample,
 //     confusion, goDeeper }
@@ -8,7 +8,7 @@
 // Pure functions only: imported by React, the SSG generator and the
 // sitemap/search/llms generators alike.
 
-export const PLAIN_ENGLISH_SHELVES = [
+export const TECHNICAL_DICTIONARY_SHELVES = [
   { id: 'ai-agents', name: 'AI & agents', blurb: 'The words AI tools throw at you, translated.' },
   { id: 'web-apis', name: 'Web & APIs', blurb: 'How software talks to other software.' },
   { id: 'code-craft', name: 'Code & craft', blurb: 'How programmers think about the work itself.' },
@@ -25,17 +25,17 @@ export const PLAIN_ENGLISH_SHELVES = [
 ];
 
 // Cream-cute card pastels (design A), cycled by position on the shelf.
-export const PLAIN_ENGLISH_PASTELS = ['#ffe3c2', '#d9efe8', '#fde8d7', '#e6def7', '#dcecfb', '#ffe9ec'];
+export const TECHNICAL_DICTIONARY_PASTELS = ['#ffe3c2', '#d9efe8', '#fde8d7', '#e6def7', '#dcecfb', '#ffe9ec'];
 
 // Cute hero illustration (v1) + editorial diagram (v2) slots shipped with
 // the section. A term may override either via `illustration` / `diagram`
 // (site-absolute path or URL); unknown terms get the generic slots.
 // Every term ships its own cream-cute hero + diagram-v2 SVG in
-// public/plain-english/ (<slug>-hero.svg / <slug>-diagram.svg, 502 files
+// public/technical-dictionary/ (<slug>-hero.svg / <slug>-diagram.svg, 502 files
 // for 251 terms); a term may still override either path explicitly.
 const artFor = (slug) => (slug ? {
-  illustration: `/plain-english/${slug}-hero.svg`,
-  diagram: `/plain-english/${slug}-diagram.svg`,
+  illustration: `/technical-dictionary/${slug}-hero.svg`,
+  diagram: `/technical-dictionary/${slug}-diagram.svg`,
 } : {});
 
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -77,7 +77,7 @@ function normaliseGoDeeper(raw) {
   return out;
 }
 
-export function normalisePlainEnglishTerm(raw = {}) {
+export function normaliseTechnicalDictionaryTerm(raw = {}) {
   const slug = text(raw.slug) || '';
   const tldr = body(raw.tldr ?? raw.oneLiner);
   const analogy = body(raw.analogy);
@@ -108,17 +108,17 @@ export function normalisePlainEnglishTerm(raw = {}) {
 }
 
 /** Accepts { shelves, terms }, { terms } or a bare term array. */
-export function normalisePlainEnglishData(raw = {}) {
+export function normaliseTechnicalDictionaryData(raw = {}) {
   const rawTerms = Array.isArray(raw) ? raw : (raw.terms || []);
   const shelves = (!Array.isArray(raw) && Array.isArray(raw.shelves) && raw.shelves.length)
-    ? raw.shelves : PLAIN_ENGLISH_SHELVES;
-  const terms = rawTerms.map(normalisePlainEnglishTerm).filter((t) => t.slug);
+    ? raw.shelves : TECHNICAL_DICTIONARY_SHELVES;
+  const terms = rawTerms.map(normaliseTechnicalDictionaryTerm).filter((t) => t.slug);
   return { shelves, terms, liveTerms: terms.filter((t) => t.live) };
 }
 
-export const plainEnglishShelfName = (shelves, id) =>
+export const technicalDictionaryShelfName = (shelves, id) =>
   shelves.find((s) => s.id === id)?.name || id;
 
 /** Flatten a body field (string | string[]) to plain text for meta/search. */
-export const plainEnglishText = (v) =>
+export const technicalDictionaryText = (v) =>
   Array.isArray(v) ? v.join(' ') : (v || '');

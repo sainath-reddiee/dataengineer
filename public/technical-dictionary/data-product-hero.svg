@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="data-product-hero-title data-product-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="data-product-hero-title">Data product — technical-dictionary illustration</title>
+<desc id="data-product-hero-desc">A friendly aws &amp; bi character for the term Data product. A data product is a dataset or data service built and run like a product — with named users, an owner.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="518" cy="114" r="4" fill="#c4532a" opacity=".5"/><circle cx="279" cy="315" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="439" cy="160" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="239" cy="366" r="4" fill="#c4532a" opacity=".5"/><circle cx="139" cy="77" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="369" cy="176" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="204" cy="53" r="4" fill="#c4532a" opacity=".5"/><circle cx="402" cy="75" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="221" cy="175" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="130" cy="278" r="4" fill="#c4532a" opacity=".5"/><circle cx="365" cy="201" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="202" cy="236" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="121" cy="106" r="4" fill="#c4532a" opacity=".5"/><circle cx="360" cy="44" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="98" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="85" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">AWS &amp; BI</text>
+<g transform="rotate(1 320 235)">
+<path d="M238 196h164l-16 128q-2 16-18 16H272q-16 0-18-16z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><rect x="226" y="172" width="188" height="28" rx="14" fill="#c4532a" stroke="#3b2314" stroke-width="4"/><rect x="272" y="282" width="22" height="38" fill="#ffe3c2"/><rect x="308" y="258" width="22" height="62" fill="#c4532a"/><rect x="344" y="234" width="22" height="86" fill="#3b2314"/>
+<circle cx="311" cy="216" r="2.4" fill="#3b2314"/><circle cx="329" cy="216" r="2.4" fill="#3b2314"/><path d="M314 223q6 4 13 0" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/><circle cx="303" cy="222" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="337" cy="222" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M448 158l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2z" fill="#c4532a" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<rect x="413" y="34" width="191" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="508" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">built for users</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Data product</text>
+</svg>

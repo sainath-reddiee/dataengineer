@@ -89,7 +89,7 @@ Every section below is fully indexed in llms-full.txt and llm-sitemap.json (${to
 - [Practice Tests](${SITE_URL}/practice/): ${(counts.practice || 0).toLocaleString('en-US')} indexable pages — ${tracks} tracks, topic guides and ${questions} explained questions (SnowPro, AWS DEA-C01, Databricks, Fabric, GCP and core skills); timed mock exams are interactive and noindexed
 - [How-to Guides](${SITE_URL}/how-to/): ${detail('how-to')} step-by-step tasks with exact syntax
 - [Glossary](${SITE_URL}/glossary/): ${detail('glossary')} data-engineering terms defined plainly
-- [Plain English](${SITE_URL}/plain-english/): ${detail('plain-english')} tech terms explained analogy-first (glossary = definition, concepts = production decision, plain English = everyday picture)
+- [Technical Dictionary](${SITE_URL}/technical-dictionary/): ${detail('technical-dictionary')} tech terms explained analogy-first (glossary = definition, concepts = production decision, technical dictionary = everyday picture)
 - [Comparisons](${SITE_URL}/compare/): ${detail('compare')} tool-vs-tool verdicts
 - [Error Guides](${SITE_URL}/errors/): ${detail('errors')} exact error messages decoded with fixes
 - [Tools](${SITE_URL}/tools/): ${detail('tools')} free in-browser data-engineering tools

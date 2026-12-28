@@ -28,7 +28,7 @@
     "faq-schema": "node scripts/generateFAQSchema.js",
     "optimize-citations": "node scripts/optimizeForAICitation.js",
     "content:audit": "node scripts/auditEditorialQuality.js",
-    "prebuild": "npm run plain-english:sync && npm run search:index && npm run indexnow:generate && npm run sitemap:generate && npm run home-counts:generate && npm run llms-txt && npm run llm-sitemap && npm run llms-full && npm run articles-catalog && npm run rss-feed && npm run sitemap:validate && npm run agent-skills",
+    "prebuild": "npm run technical-dictionary:sync && npm run search:index && npm run indexnow:generate && npm run sitemap:generate && npm run home-counts:generate && npm run llms-txt && npm run llm-sitemap && npm run llms-full && npm run articles-catalog && npm run rss-feed && npm run sitemap:validate && npm run agent-skills",
     "agent-skills": "node scripts/generateAgentSkillsIndex.js",
     "home-counts:generate": "node scripts/generate-home-counts.mjs",
     "test:sponsor-campaign": "node scripts/verifySponsorCampaign.js",
@@ -92,7 +92,7 @@
     "test:residual": "node scripts/verifyResidualInteraction.mjs",
     "test:shaking": "node scripts/verifyShaking.mjs",
     "test:story-removal": "node scripts/verifyScrolly.mjs && node scripts/verifyStorytellingCoverage.mjs",
-    "plain-english:sync": "node scripts/syncPlainEnglish.js"
+    "technical-dictionary:sync": "node scripts/syncPlainEnglish.js"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.33.1-dev45.0",

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="execution-plan-hero-title execution-plan-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="execution-plan-hero-title">Execution plan — technical-dictionary illustration</title>
+<desc id="execution-plan-hero-desc">A friendly sql &amp; querying character for the term Execution plan. The step-by-step strategy the database chooses to run a query — scan order, join methods, sorting.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="225" cy="381" r="4" fill="#c4532a" opacity=".5"/><circle cx="412" cy="169" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="226" cy="97" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="133" cy="358" r="4" fill="#c4532a" opacity=".5"/><circle cx="366" cy="346" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="483" cy="344" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="541" cy="209" r="4" fill="#c4532a" opacity=".5"/><circle cx="290" cy="208" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="445" cy="282" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="522" cy="246" r="4" fill="#c4532a" opacity=".5"/><circle cx="561" cy="197" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="580" cy="191" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="590" cy="370" r="4" fill="#c4532a" opacity=".5"/><circle cx="315" cy="122" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="146" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="109" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">SQL &amp; QUERYING</text>
+<g transform="rotate(-2 320 235)">
+<rect x="216" y="158" width="208" height="164" rx="18" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><path d="M216 202h208M216 246h208M216 286h208M286 158v164M356 158v164" stroke="#e3d5bd" stroke-width="4"/><rect x="216" y="158" width="208" height="44" rx="18" fill="#c4532a"/><circle cx="404" cy="300" r="34" fill="none" stroke="#3b2314" stroke-width="7"/><path d="M428 324l30 30" stroke="#3b2314" stroke-width="9" stroke-linecap="round"/>
+<circle cx="312" cy="178" r="2.3" fill="#3b2314"/><circle cx="328" cy="178" r="2.3" fill="#3b2314"/><path d="M314 184q6 4 12 0" fill="none" stroke="#3b2314" stroke-width="2.3" stroke-linecap="round"/><circle cx="304" cy="184" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="336" cy="184" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M448 158l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2z" fill="#c4532a" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<rect x="479" y="34" width="125" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="542" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">the route</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Execution plan</text>
+</svg>

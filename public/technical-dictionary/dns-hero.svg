@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="dns-hero-title dns-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="dns-hero-title">DNS — technical-dictionary illustration</title>
+<desc id="dns-hero-desc">A friendly cloud &amp; computers character for the term DNS. The internet&#x27;s phone book: names to numbers.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="286" cy="202" r="4" fill="#c4532a" opacity=".5"/><circle cx="163" cy="326" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="381" cy="387" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="210" cy="304" r="4" fill="#c4532a" opacity=".5"/><circle cx="405" cy="294" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="502" cy="383" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="271" cy="169" r="4" fill="#c4532a" opacity=".5"/><circle cx="155" cy="119" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="97" cy="361" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="348" cy="391" r="4" fill="#c4532a" opacity=".5"/><circle cx="194" cy="350" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="397" cy="345" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="498" cy="209" r="4" fill="#c4532a" opacity=".5"/><circle cx="549" cy="282" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="187" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="130" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">CLOUD &amp; COMPUTERS</text>
+<g transform="rotate(-1 320 235)">
+<path d="M238 302a44 44 0 0 1 6-87 62 62 0 0 1 118-16 48 48 0 0 1 44 50 42 42 0 0 1-22 53z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M272 330h96" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+<circle cx="305" cy="246" r="4.0" fill="#3b2314"/><circle cx="335" cy="246" r="4.0" fill="#3b2314"/><path d="M310 258q10 7 21 0" fill="none" stroke="#3b2314" stroke-width="4.0" stroke-linecap="round"/><circle cx="292" cy="256" r="7" fill="#ffb4a2" opacity=".8"/><circle cx="348" cy="256" r="7" fill="#ffb4a2" opacity=".8"/>
+<circle cx="452" cy="186" r="27" fill="#fffdf6" stroke="#3b2314" stroke-width="4"/><path d="M438 186l10 11 19-22" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="468" y="34" width="136" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="536" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">look it up</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >DNS</text>
+</svg>

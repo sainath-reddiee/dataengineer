@@ -28,7 +28,7 @@ import zlib from 'zlib';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { loadPracticeCatalog } from './lib/siteCatalog.js';
 import { EXCLUDED_ARTICLE_SLUGS } from '../src/data/excludedSlugs.js';
-import { normalisePlainEnglishData, plainEnglishText } from '../src/lib/plainEnglish.js';
+import { normaliseTechnicalDictionaryData, technicalDictionaryText } from '../src/lib/plainEnglish.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
@@ -52,7 +52,7 @@ const SECTION_BASE = {
   weekly: '/articles',
   concept: '/concepts',
   glossary: '/glossary',
-  plainenglish: '/plain-english',
+  technicaldictionary: '/technical-dictionary',
   compare: '/compare',
   howto: '/how-to',
   errors: '/errors',
@@ -80,9 +80,9 @@ const SECTION_BASE = {
 // Wave 4 SQL (27 Dec 2026): 50 new pSEO pages took headroom to 7.7 KB;
 // caps trimmed again (excerpt 72->68, headings 88->82, bodyTokens 12->10)
 // instead of raising the budget. Keywords cap kept: error codes live there.
-// Plain English dictionary (28 Dec 2026): 102 new docs took headroom to
+// Technical Dictionary dictionary (28 Dec 2026): 102 new docs took headroom to
 // 8.4 KB; caps trimmed again (excerpt 68->64, headings 82->78).
-// Plain English +150 (28 Dec 2026): 150 more docs took headroom to
+// Technical Dictionary +150 (28 Dec 2026): 150 more docs took headroom to
 // 1.6 KB; caps trimmed again (excerpt 64->56, headings 78->70).
 const CAPS = {
   excerpt: 56,
@@ -299,17 +299,17 @@ async function collectDocs() {
     );
   }
 
-  // --- Plain English (analogy-first dictionary; live terms only, planned stay out)
-  const plainEnglish = normalisePlainEnglishData(readJson('plainEnglish.json'));
-  push('plainenglish', '/plain-english', 'Plain English Tech Dictionary',
+  // --- Technical Dictionary (analogy-first dictionary; live terms only, planned stay out)
+  const technicalDictionary = normaliseTechnicalDictionaryData(readJson('plainEnglish.json'));
+  push('technicaldictionary', '/technical-dictionary', 'Technical Dictionary Tech Dictionary',
     cap('Tech words explained like a friend would: analogy first, jargon last.', CAPS.excerpt),
-    cap(plainEnglish.shelves.map((s) => s.name).join(' \u00b7 '), CAPS.headings),
-    'plain english dictionary analogy eli5 beginner terms', plainEnglish.liveTerms.map((t) => t.title).join(' '));
-  for (const t of plainEnglish.liveTerms) {
-    push('plainenglish', `/plain-english/${t.slug}`, `${t.title} in Plain English`,
-      cap(plainEnglishText(t.tldr), CAPS.excerpt), cap('In one breath \u00b7 Picture it like this \u00b7 How it actually works', CAPS.headings),
-      cap(joinText([...t.aliases, t.shelf, 'plain english analogy']), CAPS.keywords),
-      joinText([plainEnglishText(t.analogy), plainEnglishText(t.howItWorks), plainEnglishText(t.deExample), plainEnglishText(t.confusion)]));
+    cap(technicalDictionary.shelves.map((s) => s.name).join(' \u00b7 '), CAPS.headings),
+    'technical dictionary analogy eli5 beginner terms', technicalDictionary.liveTerms.map((t) => t.title).join(' '));
+  for (const t of technicalDictionary.liveTerms) {
+    push('technicaldictionary', `/technical-dictionary/${t.slug}`, `${t.title} in Technical Dictionary`,
+      cap(technicalDictionaryText(t.tldr), CAPS.excerpt), cap('In one breath \u00b7 Picture it like this \u00b7 How it actually works', CAPS.headings),
+      cap(joinText([...t.aliases, t.shelf, 'technical dictionary analogy']), CAPS.keywords),
+      joinText([technicalDictionaryText(t.analogy), technicalDictionaryText(t.howItWorks), technicalDictionaryText(t.deExample), technicalDictionaryText(t.confusion)]));
   }
 
   // --- Compare (no `title` field in source data: construct it)

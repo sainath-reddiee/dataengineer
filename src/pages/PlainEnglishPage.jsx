@@ -1,30 +1,30 @@
-// src/pages/PlainEnglishPage.jsx — Plain English dictionary (28 Dec 2026).
+// src/pages/PlainEnglishPage.jsx — Technical Dictionary dictionary (28 Dec 2026).
 // Design A "Cream cute cards" (Sainath's pick) + diagram-v2 mix: dotted
 // cream ground, chunky ink-bordered pastel cards with hard shadows and a
 // sticker kicker on the hub; term pages open with the cute hero
 // illustration and carry the calmer editorial diagram lower down.
 // Original DataEngineer Hub layout/branding/shelves throughout.
 // Canonical split: Glossary = definition, Concepts = production decision,
-// Plain English = analogy first, jargon last. Only live terms (tldr +
+// Technical Dictionary = analogy first, jargon last. Only live terms (tldr +
 // analogy written) get pages/links; planned terms render as shelf chips.
-// Data: src/data/plainEnglish.json, synced from plain-english-terms.json
+// Data: src/data/plainEnglish.json, synced from technical-dictionary-terms.json
 // (slug,title,shelf,tldr,analogy,howItWorks,deExample,confusion,goDeeper)
-// by scripts/syncPlainEnglish.js; normalised via @/lib/plainEnglish.
+// by scripts/syncPlainEnglish.js; normalised via @/lib/technicalDictionary.
 import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, ArrowRight, ChevronRight, Search, Sparkles, X } from 'lucide-react';
 import data from '@/data/plainEnglish.json';
 import {
-  normalisePlainEnglishData, plainEnglishShelfName, plainEnglishText,
-  PLAIN_ENGLISH_PASTELS,
-} from '@/lib/plainEnglish';
+  normaliseTechnicalDictionaryData, technicalDictionaryShelfName, technicalDictionaryText,
+  TECHNICAL_DICTIONARY_PASTELS,
+} from '@/lib/technicalDictionary';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 
-const { shelves, terms, liveTerms } = normalisePlainEnglishData(data);
-const shelfName = (id) => plainEnglishShelfName(shelves, id);
-const pastel = (i) => PLAIN_ENGLISH_PASTELS[i % PLAIN_ENGLISH_PASTELS.length];
+const { shelves, terms, liveTerms } = normaliseTechnicalDictionaryData(data);
+const shelfName = (id) => technicalDictionaryShelfName(shelves, id);
+const pastel = (i) => TECHNICAL_DICTIONARY_PASTELS[i % TECHNICAL_DICTIONARY_PASTELS.length];
 
 // Cream-cute identity (design A): dotted cream, brown ink, rust accent.
 const CREAM_BG = {
@@ -79,16 +79,16 @@ function Breadcrumb({ current }) {
       <ChevronRight className="h-4 w-4" style={{ color: '#8a6a52' }} />
       {current ? (
         <>
-          <Link to="/plain-english" className="inline-flex min-h-11 items-center hover:text-[#c4532a]">Plain English</Link>
+          <Link to="/technical-dictionary" className="inline-flex min-h-11 items-center hover:text-[#c4532a]">Technical Dictionary</Link>
           <ChevronRight className="h-4 w-4" style={{ color: '#8a6a52' }} />
           <span className="text-[#c4532a]" aria-current="page">{current}</span>
         </>
-      ) : <span className="text-[#c4532a]" aria-current="page">Plain English</span>}
+      ) : <span className="text-[#c4532a]" aria-current="page">Technical Dictionary</span>}
     </nav>
   );
 }
 
-export function PlainEnglishHubPage() {
+export function TechnicalDictionaryHubPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') || '';
   const shelf = params.get('shelf') || '';
@@ -99,7 +99,7 @@ export function PlainEnglishHubPage() {
   };
   const filtered = useMemo(() => terms.filter((t) =>
     (!shelf || t.shelf === shelf) &&
-    (!query.trim() || `${t.title} ${t.aliases.join(' ')} ${plainEnglishText(t.tldr)} ${shelfName(t.shelf)}`
+    (!query.trim() || `${t.title} ${t.aliases.join(' ')} ${technicalDictionaryText(t.tldr)} ${shelfName(t.shelf)}`
       .toLowerCase().includes(query.trim().toLowerCase()))), [query, shelf]);
   const liveAll = terms.filter((t) => t.live);
   const live = filtered.filter((t) => t.live);
@@ -107,16 +107,16 @@ export function PlainEnglishHubPage() {
 
   return (
     <>
-      <Meta title="Plain English Tech Dictionary — DataEngineer Hub"
+      <Meta title="Technical Dictionary Tech Dictionary — DataEngineer Hub"
         description="Tech words explained like a friend would: an everyday analogy first, one real-life example, and where to go deeper. API, MCP, agents, cloud and more."
-        path="/plain-english/" />
+        path="/technical-dictionary/" />
       <div className="min-h-screen" style={CREAM_BG}>
         <div className="mx-auto deh-frame px-4 pt-4 sm:px-6"><Breadcrumb /></div>
 
         <header className="mx-auto deh-frame px-4 pb-8 pt-8 text-center sm:px-6 sm:pt-12">
           <Sticker>✿ The friendly dictionary ✿</Sticker>
           <h1 className="mx-auto mt-6 max-w-3xl text-[42px] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
-            Big tech words,<br /><span className="text-[#c4532a]">plain English.</span>
+            Big tech words,<br /><span className="text-[#c4532a]">explained simply.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed" style={{ color: '#6b4a33' }}>
             No jargon first, no 40-tab rabbit holes. Every scary-sounding data
@@ -125,8 +125,8 @@ export function PlainEnglishHubPage() {
           </p>
           <div className="relative mx-auto mt-8 max-w-2xl text-left">
             <Search className="pointer-events-none absolute left-6 top-1/2 h-5 w-5 -translate-y-1/2" style={{ color: '#8a6a52' }} />
-            <label htmlFor="plain-english-search" className="sr-only">Search plain-English terms</label>
-            <input id="plain-english-search" type="search" value={query}
+            <label htmlFor="technical-dictionary-search" className="sr-only">Search plain-English terms</label>
+            <input id="technical-dictionary-search" type="search" value={query}
               onChange={(e) => setParam('q', e.target.value)}
               placeholder="Try “API”, “pipeline”, “token”…"
               className="min-h-[60px] w-full rounded-full py-4 pr-14 text-base outline-none placeholder:text-[#8a6a52] focus:ring-2 focus:ring-[#c4532a]"
@@ -163,7 +163,7 @@ export function PlainEnglishHubPage() {
           {live.length > 0 && (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {live.map((t, i) => (
-                <Link key={t.slug} to={`/plain-english/${t.slug}`}
+                <Link key={t.slug} to={`/technical-dictionary/${t.slug}`}
                   className="group flex flex-col gap-3 rounded-[28px] p-5 transition-transform hover:-translate-y-1"
                   style={{ background: pastel(i), border: INK_BORDER, boxShadow: HARD_SHADOW }}>
                   {t.illustration ? (
@@ -183,13 +183,13 @@ export function PlainEnglishHubPage() {
                     )}
                   </div>
                   <p className="flex-1 text-[15.5px] leading-relaxed" style={{ color: '#54382a' }}>
-                    {plainEnglishText(t.tldr)}
+                    {technicalDictionaryText(t.tldr)}
                   </p>
                   <div className="flex items-center justify-between gap-3">
                     <span className="inline-flex min-h-8 items-center rounded-full  px-3 py-1 text-xs font-bold"
                       style={{ backgroundColor: 'rgba(255,255,255,0.8)', border: '1.5px solid #3b2314' }}>{shelfName(t.shelf)}</span>
                     <span className="inline-flex items-center gap-1.5 font-extrabold text-[#c4532a]">
-                      Plain English
+                      Technical Dictionary
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
@@ -231,7 +231,7 @@ export function PlainEnglishHubPage() {
             <Sticker rotate="1.5deg">How this shelf works</Sticker>
             <h2 className="mt-5 text-3xl font-extrabold tracking-tight">Analogy here, precision next door</h2>
             <p className="mt-3 leading-relaxed" style={{ color: '#4a3222' }}>
-              Plain English gives you the picture. When you want the exact
+              Technical Dictionary gives you the picture. When you want the exact
               definition, the <Link to="/glossary" className="font-bold text-[#c4532a] underline underline-offset-2">Glossary</Link>{' '}
               has it; when you want the decision a term forces in production,
               that lives in <Link to="/concepts" className="font-bold text-[#c4532a] underline underline-offset-2">Concepts</Link>.
@@ -241,7 +241,7 @@ export function PlainEnglishHubPage() {
         </section>
 
         <div className="mx-auto deh-frame px-4 pb-16 sm:px-6">
-          <DarkNewsletterBlock source="plain_english_hub" />
+          <DarkNewsletterBlock source="technical_dictionary_hub" />
         </div>
       </div>
     </>
@@ -258,7 +258,7 @@ function Section({ title, children }) {
   );
 }
 
-export function PlainEnglishTermPage() {
+export function TechnicalDictionaryTermPage() {
   const { slug } = useParams();
   const index = liveTerms.findIndex((t) => t.slug === slug);
   const term = index >= 0 ? liveTerms[index] : null;
@@ -273,8 +273,8 @@ export function PlainEnglishTermPage() {
             definition may already live in the Glossary.
           </p>
           <p className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link to="/plain-english" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 font-extrabold"
-              style={{ backgroundColor: '#c4532a', color: '#fff', border: INK_BORDER, boxShadow: '3px 3px 0 #3b2314' }}>Back to Plain English</Link>
+            <Link to="/technical-dictionary" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 font-extrabold"
+              style={{ backgroundColor: '#c4532a', color: '#fff', border: INK_BORDER, boxShadow: '3px 3px 0 #3b2314' }}>Back to Technical Dictionary</Link>
             <Link to="/glossary" className="inline-flex min-h-11 items-center rounded-full px-5 py-2 font-extrabold"
               style={{ backgroundColor: '#fffdf6', color: '#3b2314', border: INK_BORDER, boxShadow: '3px 3px 0 #3b2314' }}>Browse the Glossary</Link>
           </p>
@@ -289,21 +289,21 @@ export function PlainEnglishTermPage() {
     : liveTerms.filter((t) => t.shelf === term.shelf && t.slug !== term.slug).slice(0, 4));
   const schema = {
     '@context': 'https://schema.org', '@type': 'DefinedTerm',
-    name: term.title, description: plainEnglishText(term.tldr),
-    url: `${SITE_CONFIG.url}/plain-english/${term.slug}/`,
-    inDefinedTermSet: `${SITE_CONFIG.url}/plain-english/`,
+    name: term.title, description: technicalDictionaryText(term.tldr),
+    url: `${SITE_CONFIG.url}/technical-dictionary/${term.slug}/`,
+    inDefinedTermSet: `${SITE_CONFIG.url}/technical-dictionary/`,
   };
   return (
     <>
-      <Meta title={`${term.title} in Plain English — DataEngineer Hub`}
-        description={plainEnglishText(term.tldr).slice(0, 155)} path={`/plain-english/${term.slug}/`} />
+      <Meta title={`${term.title} — Technical Dictionary`}
+        description={technicalDictionaryText(term.tldr).slice(0, 155)} path={`/technical-dictionary/${term.slug}/`} />
       <Helmet><script type="application/ld+json">{JSON.stringify(schema)}</script></Helmet>
       <div className="min-h-screen" style={CREAM_BG}>
         <div className="mx-auto deh-frame px-4 pt-4 sm:px-6"><Breadcrumb current={term.title} /></div>
 
         <article className="mx-auto deh-frame px-4 pb-14 pt-8 sm:px-6">
           <div className="mx-auto max-w-3xl">
-            <Sticker>{shelfName(term.shelf)} · Plain English</Sticker>
+            <Sticker>{shelfName(term.shelf)} · Technical Dictionary</Sticker>
             <h1 className="mt-6 text-[44px] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">{term.title}</h1>
             {(term.fullForm || term.pronunciation) && (
               <p className="mt-3 text-[15px]" style={{ color: '#6b4a33' }}>
@@ -373,7 +373,7 @@ export function PlainEnglishTermPage() {
                 <h2 className="text-3xl font-extrabold tracking-tight">Keep wandering <span className="text-[#c4532a]">✿</span></h2>
                 <div className="mt-4 flex flex-wrap gap-2.5">
                   {related.map((r, i) => r.live ? (
-                    <Link key={r.slug} to={`/plain-english/${r.slug}`}
+                    <Link key={r.slug} to={`/technical-dictionary/${r.slug}`}
                       className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-extrabold transition-transform hover:-translate-y-0.5"
                       style={{ background: pastel(i + 1), border: '2px solid #3b2314', boxShadow: '3px 3px 0 #3b2314' }}>
                       {r.title} →
@@ -391,7 +391,7 @@ export function PlainEnglishTermPage() {
             {/* Prev / next across live terms, in shelf order */}
             <nav className="mt-14 grid gap-4 sm:grid-cols-2" aria-label="More plain-English terms">
               {prev ? (
-                <Link to={`/plain-english/${prev.slug}`}
+                <Link to={`/technical-dictionary/${prev.slug}`}
                   className="rounded-[24px] p-5 transition-transform hover:-translate-y-0.5"
                   style={{ backgroundColor: '#fffdf6', color: '#3b2314', border: INK_BORDER, boxShadow: HARD_SHADOW }}>
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em]" style={{ color: '#8a6a52' }}>
@@ -401,7 +401,7 @@ export function PlainEnglishTermPage() {
                 </Link>
               ) : <span aria-hidden="true" className="hidden sm:block" />}
               {next && (
-                <Link to={`/plain-english/${next.slug}`}
+                <Link to={`/technical-dictionary/${next.slug}`}
                   className="rounded-[24px] p-5 text-right transition-transform hover:-translate-y-0.5"
                   style={{ backgroundColor: '#fffdf6', color: '#3b2314', border: INK_BORDER, boxShadow: HARD_SHADOW }}>
                   <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em]" style={{ color: '#8a6a52' }}>
@@ -415,11 +415,11 @@ export function PlainEnglishTermPage() {
         </article>
 
         <div className="mx-auto deh-frame px-4 pb-16 sm:px-6">
-          <DarkNewsletterBlock source="plain_english_term" />
+          <DarkNewsletterBlock source="technical_dictionary_term" />
         </div>
       </div>
     </>
   );
 }
 
-export default PlainEnglishHubPage;
+export default TechnicalDictionaryHubPage;

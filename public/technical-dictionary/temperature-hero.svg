@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="temperature-hero-title temperature-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="temperature-hero-title">Temperature — technical-dictionary illustration</title>
+<desc id="temperature-hero-desc">A friendly ai &amp; agents character for the term Temperature. A dial between predictable and surprising.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="344" cy="220" r="4" fill="#c4532a" opacity=".5"/><circle cx="472" cy="104" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="256" cy="269" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="148" cy="155" r="4" fill="#c4532a" opacity=".5"/><circle cx="94" cy="230" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="347" cy="285" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="193" cy="337" r="4" fill="#c4532a" opacity=".5"/><circle cx="116" cy="308" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="358" cy="250" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="479" cy="152" r="4" fill="#c4532a" opacity=".5"/><circle cx="259" cy="95" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="429" cy="313" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="514" cy="160" r="4" fill="#c4532a" opacity=".5"/><circle cx="557" cy="366" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="133" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="102" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">AI &amp; AGENTS</text>
+<g transform="rotate(2 320 235)">
+<circle cx="320" cy="240" r="78" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><path d="M320 162v-34" stroke="#3b2314" stroke-width="5" stroke-linecap="round"/><circle cx="320" cy="118" r="13" fill="#c4532a" stroke="#3b2314" stroke-width="4"/><path d="M262 292q58 26 116 0" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="304" cy="232" r="4.4" fill="#3b2314"/><circle cx="336" cy="232" r="4.4" fill="#3b2314"/><path d="M309 244q11 8 22 0" fill="none" stroke="#3b2314" stroke-width="4.4" stroke-linecap="round"/><circle cx="290" cy="243" r="8" fill="#ffb4a2" opacity=".8"/><circle cx="350" cy="243" r="8" fill="#ffb4a2" opacity=".8"/>
+<circle cx="452" cy="186" r="27" fill="#fffdf6" stroke="#3b2314" stroke-width="4"/><path d="M438 186l10 11 19-22" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="484" y="34" width="120" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="544" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">spicy?</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >Temperature</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="exactly-once-hero-title exactly-once-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="exactly-once-hero-title">Exactly-once — technical-dictionary illustration</title>
+<desc id="exactly-once-hero-desc">A friendly pipelines &amp; ingestion character for the term Exactly-once. A delivery/processing guarantee that each record affects the final result one time only — never lost.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="537" cy="293" r="4" fill="#c4532a" opacity=".5"/><circle cx="288" cy="338" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="164" cy="73" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="102" cy="355" r="4" fill="#c4532a" opacity=".5"/><circle cx="351" cy="75" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="195" cy="355" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="117" cy="120" r="4" fill="#c4532a" opacity=".5"/><circle cx="358" cy="164" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="199" cy="187" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="119" cy="234" r="4" fill="#c4532a" opacity=".5"/><circle cx="359" cy="195" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="199" cy="235" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="119" cy="375" r="4" fill="#c4532a" opacity=".5"/><circle cx="359" cy="258" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="202" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="137" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">PIPELINES &amp; INGESTION</text>
+<g transform="rotate(0 320 235)">
+<rect x="190" y="286" width="260" height="26" rx="13" fill="#3b2314"/><circle cx="222" cy="299" r="8" fill="#fde8d7"/><circle cx="270" cy="299" r="8" fill="#fde8d7"/><circle cx="318" cy="299" r="8" fill="#fde8d7"/><circle cx="366" cy="299" r="8" fill="#fde8d7"/><circle cx="414" cy="299" r="8" fill="#fde8d7"/><rect x="232" y="206" width="76" height="76" rx="12" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><rect x="332" y="186" width="76" height="96" rx="12" fill="#c4532a" stroke="#3b2314" stroke-width="5"/><path d="M206 160h150M284 142l20 18-20 18" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="358" cy="228" r="3.1" fill="#3b2314"/><circle cx="382" cy="228" r="3.1" fill="#3b2314"/><path d="M362 237q8 5 16 0" fill="none" stroke="#3b2314" stroke-width="3.1" stroke-linecap="round"/><circle cx="348" cy="236" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="392" cy="236" r="5" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="479" y="34" width="125" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="542" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">once only</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Exactly-once</text>
+</svg>

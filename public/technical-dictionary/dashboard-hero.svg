@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="dashboard-hero-title dashboard-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="dashboard-hero-title">Dashboard — technical-dictionary illustration</title>
+<desc id="dashboard-hero-desc">A friendly aws &amp; bi character for the term Dashboard. A dashboard is a single screen of charts and numbers, refreshed from underlying data.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="448" cy="284" r="4" fill="#c4532a" opacity=".5"/><circle cx="524" cy="157" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="282" cy="366" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="441" cy="167" r="4" fill="#c4532a" opacity=".5"/><circle cx="240" cy="277" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="140" cy="111" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="370" cy="135" r="4" fill="#c4532a" opacity=".5"/><circle cx="485" cy="160" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="542" cy="276" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="291" cy="201" r="4" fill="#c4532a" opacity=".5"/><circle cx="445" cy="281" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="522" cy="336" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="561" cy="73" r="4" fill="#c4532a" opacity=".5"/><circle cx="580" cy="85" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="98" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="85" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">AWS &amp; BI</text>
+<g transform="rotate(1 320 235)">
+<path d="M238 196h164l-16 128q-2 16-18 16H272q-16 0-18-16z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><rect x="226" y="172" width="188" height="28" rx="14" fill="#c4532a" stroke="#3b2314" stroke-width="4"/><rect x="272" y="282" width="22" height="38" fill="#ffe3c2"/><rect x="308" y="258" width="22" height="62" fill="#c4532a"/><rect x="344" y="234" width="22" height="86" fill="#3b2314"/>
+<circle cx="311" cy="216" r="2.4" fill="#3b2314"/><circle cx="329" cy="216" r="2.4" fill="#3b2314"/><path d="M314 223q6 4 13 0" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/><circle cx="303" cy="222" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="337" cy="222" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="468" y="34" width="136" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="536" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">see it all</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Dashboard</text>
+</svg>

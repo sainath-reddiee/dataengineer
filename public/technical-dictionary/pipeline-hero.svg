@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="pipeline-hero-title pipeline-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="pipeline-hero-title">Pipeline — technical-dictionary illustration</title>
+<desc id="pipeline-hero-desc">A friendly pipelines &amp; ingestion character for the term Pipeline. A repeatable, automated path that moves data from a source through a series of steps to a…</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="300" cy="56" r="4" fill="#c4532a" opacity=".5"/><circle cx="170" cy="128" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="385" cy="272" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="492" cy="290" r="4" fill="#c4532a" opacity=".5"/><circle cx="266" cy="292" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="433" cy="338" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="236" cy="163" r="4" fill="#c4532a" opacity=".5"/><circle cx="418" cy="46" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="229" cy="262" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="414" cy="334" r="4" fill="#c4532a" opacity=".5"/><circle cx="507" cy="343" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="553" cy="164" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="296" cy="187" r="4" fill="#c4532a" opacity=".5"/><circle cx="448" cy="99" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="202" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="137" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">PIPELINES &amp; INGESTION</text>
+<g transform="rotate(-2 320 235)">
+<rect x="190" y="286" width="260" height="26" rx="13" fill="#3b2314"/><circle cx="222" cy="299" r="8" fill="#fde8d7"/><circle cx="270" cy="299" r="8" fill="#fde8d7"/><circle cx="318" cy="299" r="8" fill="#fde8d7"/><circle cx="366" cy="299" r="8" fill="#fde8d7"/><circle cx="414" cy="299" r="8" fill="#fde8d7"/><rect x="232" y="206" width="76" height="76" rx="12" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><rect x="332" y="186" width="76" height="96" rx="12" fill="#c4532a" stroke="#3b2314" stroke-width="5"/><path d="M206 160h150M284 142l20 18-20 18" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="358" cy="228" r="3.1" fill="#3b2314"/><circle cx="382" cy="228" r="3.1" fill="#3b2314"/><path d="M362 237q8 5 16 0" fill="none" stroke="#3b2314" stroke-width="3.1" stroke-linecap="round"/><circle cx="348" cy="236" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="392" cy="236" r="5" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="446" y="34" width="158" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="525" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">step by step</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Pipeline</text>
+</svg>

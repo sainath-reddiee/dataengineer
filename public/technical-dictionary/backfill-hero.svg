@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="backfill-hero-title backfill-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="backfill-hero-title">Backfill — technical-dictionary illustration</title>
+<desc id="backfill-hero-desc">A friendly pipelines &amp; ingestion character for the term Backfill. Reprocessing historical data for a past period — to fill a gap, fix a bug.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="55" cy="331" r="4" fill="#c4532a" opacity=".5"/><circle cx="327" cy="387" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="183" cy="169" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="391" cy="97" r="4" fill="#c4532a" opacity=".5"/><circle cx="495" cy="178" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="547" cy="233" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="293" cy="105" r="4" fill="#c4532a" opacity=".5"/><circle cx="446" cy="363" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="243" cy="211" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="141" cy="282" r="4" fill="#c4532a" opacity=".5"/><circle cx="370" cy="246" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="485" cy="107" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="262" cy="314" r="4" fill="#c4532a" opacity=".5"/><circle cx="431" cy="250" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="202" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="137" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">PIPELINES &amp; INGESTION</text>
+<g transform="rotate(-2 320 235)">
+<rect x="190" y="286" width="260" height="26" rx="13" fill="#3b2314"/><circle cx="222" cy="299" r="8" fill="#fde8d7"/><circle cx="270" cy="299" r="8" fill="#fde8d7"/><circle cx="318" cy="299" r="8" fill="#fde8d7"/><circle cx="366" cy="299" r="8" fill="#fde8d7"/><circle cx="414" cy="299" r="8" fill="#fde8d7"/><rect x="232" y="206" width="76" height="76" rx="12" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><rect x="332" y="186" width="76" height="96" rx="12" fill="#c4532a" stroke="#3b2314" stroke-width="5"/><path d="M206 160h150M284 142l20 18-20 18" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="358" cy="228" r="3.1" fill="#3b2314"/><circle cx="382" cy="228" r="3.1" fill="#3b2314"/><path d="M362 237q8 5 16 0" fill="none" stroke="#3b2314" stroke-width="3.1" stroke-linecap="round"/><circle cx="348" cy="236" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="392" cy="236" r="5" fill="#ffb4a2" opacity=".8"/>
+<circle cx="452" cy="186" r="27" fill="#fffdf6" stroke="#3b2314" stroke-width="4"/><path d="M438 186l10 11 19-22" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="468" y="34" width="136" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="536" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">redo March</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Backfill</text>
+</svg>

@@ -18,7 +18,7 @@ export const SECTIONS = [
   { id: 'howto', label: 'How-to' },
   { id: 'concept', label: 'Concepts' },
   { id: 'glossary', label: 'Glossary' },
-  { id: 'plainenglish', label: 'Plain English' },
+  { id: 'technicaldictionary', label: 'Technical Dictionary' },
   { id: 'compare', label: 'Compare' },
   { id: 'cheatsheet', label: 'Cheatsheets' },
   { id: 'reference', label: 'Reference' },
@@ -31,14 +31,14 @@ export const SECTIONS = [
 export const SECTION_LABEL = Object.fromEntries(SECTIONS.map((s) => [s.id, s.label]));
 
 // Group display order when no filter chip is selected. Articles first.
-export const GROUP_ORDER = ['article', 'interview', 'concept', 'tool', 'howto', 'glossary', 'plainenglish', 'compare', 'cheatsheet', 'reference', 'errors', 'practice', 'weekly'];
+export const GROUP_ORDER = ['article', 'interview', 'concept', 'tool', 'howto', 'glossary', 'technicaldictionary', 'compare', 'cheatsheet', 'reference', 'errors', 'practice', 'weekly'];
 
 export const SECTION_BASE = {
   article: '/articles',
   weekly: '/articles',
   concept: '/concepts',
   glossary: '/glossary',
-  plainenglish: '/plain-english',
+  technicaldictionary: '/technical-dictionary',
   compare: '/compare',
   howto: '/how-to',
   errors: '/errors',
@@ -60,7 +60,7 @@ const SECTION_BOOST = {
   errors: 0.9,
   concept: 0.9,
   glossary: 0.85,
-  plainenglish: 0.85,
+  technicaldictionary: 0.85,
   // 498 question pages would otherwise flood generic queries; exact
   // question-title matches still win via the post-boost phrase bonus.
   practice: 0.8,

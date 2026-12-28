@@ -30,7 +30,7 @@ check(/menuScrollRef/.test(header) && /window\.scrollTo\(0, saved\.y\)/.test(hea
 // MENU_GROUPS + Weekly strip; no duplicate Interview Prep/Weekly.
 const menuPaths = [...header.matchAll(/\{ name: '[^']+', path: '([^']+)', Icon:/g)].map((m) => m[1]);
 check(menuPaths.length === 19 && new Set(menuPaths).size === 19,
-  `compact menu 19 grouped destinations unique (18 + Plain English, 28 Dec 2026) (got ${menuPaths.length}/${new Set(menuPaths).size})`);
+  `compact menu 19 grouped destinations unique (18 + Technical Dictionary, 28 Dec 2026) (got ${menuPaths.length}/${new Set(menuPaths).size})`);
 check((header.match(/path: '\/interview-prep'/g) || []).length === 2,
   'Interview Prep once in menu groups (+ desktop SECTIONS)');
 check(/MENU_GROUPS/.test(header) && /CompactMenuTile/.test(header) && !/SectionTile|MenuRow/.test(header),

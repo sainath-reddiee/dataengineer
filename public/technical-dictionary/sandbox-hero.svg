@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="sandbox-hero-title sandbox-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="sandbox-hero-title">Sandbox — technical-dictionary illustration</title>
+<desc id="sandbox-hero-desc">A friendly cloud &amp; computers character for the term Sandbox. A playpen where code can&#x27;t hurt anything.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="588" cy="144" r="4" fill="#c4532a" opacity=".5"/><circle cx="594" cy="274" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="597" cy="245" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="598" cy="287" r="4" fill="#c4532a" opacity=".5"/><circle cx="319" cy="337" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="459" cy="118" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="529" cy="271" r="4" fill="#c4532a" opacity=".5"/><circle cx="564" cy="270" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="302" cy="155" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="451" cy="320" r="4" fill="#c4532a" opacity=".5"/><circle cx="525" cy="161" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="562" cy="366" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="301" cy="257" r="4" fill="#c4532a" opacity=".5"/><circle cx="450" cy="153" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="187" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="130" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">CLOUD &amp; COMPUTERS</text>
+<g transform="rotate(1 320 235)">
+<path d="M238 302a44 44 0 0 1 6-87 62 62 0 0 1 118-16 48 48 0 0 1 44 50 42 42 0 0 1-22 53z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M272 330h96" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+<circle cx="305" cy="246" r="4.0" fill="#3b2314"/><circle cx="335" cy="246" r="4.0" fill="#3b2314"/><path d="M310 258q10 7 21 0" fill="none" stroke="#3b2314" stroke-width="4.0" stroke-linecap="round"/><circle cx="292" cy="256" r="7" fill="#ffb4a2" opacity=".8"/><circle cx="348" cy="256" r="7" fill="#ffb4a2" opacity=".8"/>
+<path d="M448 158l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2z" fill="#c4532a" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<rect x="446" y="34" width="158" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="525" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">safe in here</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >Sandbox</text>
+</svg>

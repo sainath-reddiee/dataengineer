@@ -94,7 +94,7 @@ const manifest = {
     concepts: JSON.parse(fs.readFileSync(path.join(dataDir, 'concepts.json'), 'utf8')).nodes.length,
     'how-to': countJsonDir('pseo/howto'),
     glossary: countJsonDir('pseo/glossary'),
-    'plain-english': (() => { const pe = JSON.parse(fs.readFileSync(path.join(dataDir, 'plainEnglish.json'), 'utf8'));
+    'technical-dictionary': (() => { const pe = JSON.parse(fs.readFileSync(path.join(dataDir, 'plainEnglish.json'), 'utf8'));
       return (pe.terms || []).filter((t) => (t.tldr || t.oneLiner) && t.analogy && t.status !== 'planned').length; })(),
     comparisons: countJsonDir('pseo/comparisons'),
     errors: countJsonDir('pseo/errors'),

@@ -1,6 +1,6 @@
 // syncPlainEnglish.js — import the content source into the repo data file.
-// Source (first that exists): $PLAIN_ENGLISH_TERMS, ./plain-english-terms.json,
-// ../plain-english-terms.json (the dictionary working folder next to the clone).
+// Source (first that exists): $TECHNICAL_DICTIONARY_TERMS, ./technical-dictionary-terms.json,
+// ../technical-dictionary-terms.json (the dictionary working folder next to the clone).
 // Source schema per term: slug,title,shelf,tldr,analogy,howItWorks,deExample,
 // confusion,goDeeper (array, or { shelves, terms }). Merges by slug over
 // src/data/plainEnglish.json so planned shelf entries survive a partial
@@ -10,24 +10,24 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { normalisePlainEnglishData } from '../src/lib/plainEnglish.js';
+import { normaliseTechnicalDictionaryData } from '../src/lib/plainEnglish.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const target = path.join(root, 'src', 'data', 'plainEnglish.json');
 const candidates = [
-  process.env.PLAIN_ENGLISH_TERMS,
-  path.join(root, 'plain-english-terms.json'),
-  path.join(root, '..', 'plain-english-terms.json'),
+  process.env.TECHNICAL_DICTIONARY_TERMS,
+  path.join(root, 'technical-dictionary-terms.json'),
+  path.join(root, '..', 'technical-dictionary-terms.json'),
 ].filter(Boolean);
 const source = candidates.find((p) => fs.existsSync(p));
 if (!source) {
-  console.log(`plain-english sync: no source found (${candidates.join(', ')}) — keeping src/data/plainEnglish.json as-is`);
+  console.log(`technical-dictionary sync: no source found (${candidates.join(', ')}) — keeping src/data/plainEnglish.json as-is`);
   process.exit(0);
 }
 
-const incoming = normalisePlainEnglishData(JSON.parse(fs.readFileSync(source, 'utf8')));
+const incoming = normaliseTechnicalDictionaryData(JSON.parse(fs.readFileSync(source, 'utf8')));
 const existing = fs.existsSync(target)
-  ? normalisePlainEnglishData(JSON.parse(fs.readFileSync(target, 'utf8')))
+  ? normaliseTechnicalDictionaryData(JSON.parse(fs.readFileSync(target, 'utf8')))
   : { shelves: incoming.shelves, terms: [] };
 
 const bySlug = new Map(existing.terms.map((t) => [t.slug, t]));
@@ -53,13 +53,13 @@ const terms = [...bySlug.values()]
 
 fs.writeFileSync(target, `${JSON.stringify({
   section: {
-    slug: 'plain-english',
-    name: 'Plain English',
+    slug: 'technical-dictionary',
+    name: 'Technical Dictionary',
     tagline: 'Tech words, explained like a friend would.',
-    canonicalRule: 'Glossary = definition. Concepts = production decision. Plain English = analogy first, jargon last.',
+    canonicalRule: 'Glossary = definition. Concepts = production decision. Technical Dictionary = analogy first, jargon last.',
   },
   shelves: incoming.shelves,
   terms,
 }, null, 2)}\n`);
 const live = terms.filter((t) => t.status === 'published').length;
-console.log(`plain-english sync: ${source} -> src/data/plainEnglish.json (${terms.length} terms, ${live} published, ${terms.length - live} planned)`);
+console.log(`technical-dictionary sync: ${source} -> src/data/plainEnglish.json (${terms.length} terms, ${live} published, ${terms.length - live} planned)`);

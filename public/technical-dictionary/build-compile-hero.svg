@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="build-compile-hero-title build-compile-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="build-compile-hero-title">Build &amp; compile — technical-dictionary illustration</title>
+<desc id="build-compile-hero-desc">A friendly code &amp; craft character for the term Build &amp; compile. Turning written code into something machines run.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="108" cy="104" r="4" fill="#c4532a" opacity=".5"/><circle cx="354" cy="134" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="477" cy="273" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="258" cy="110" r="4" fill="#c4532a" opacity=".5"/><circle cx="429" cy="45" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="514" cy="307" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="557" cy="384" r="4" fill="#c4532a" opacity=".5"/><circle cx="578" cy="70" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="589" cy="265" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="594" cy="334" r="4" fill="#c4532a" opacity=".5"/><circle cx="317" cy="73" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="458" cy="40" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="529" cy="351" r="4" fill="#c4532a" opacity=".5"/><circle cx="564" cy="390" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="142" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="107" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">CODE &amp; CRAFT</text>
+<g transform="rotate(1 320 235)">
+<rect x="222" y="156" width="196" height="158" rx="20" fill="#3b2314"/><text x="252" y="232" font-family="monospace" font-size="52" font-weight="bold" fill="#c4532a">&lt;/&gt;</text><rect x="252" y="262" width="104" height="13" rx="6" fill="#fde8d7"/><rect x="252" y="286" width="70" height="13" rx="6" fill="#8a6a52"/><circle cx="386" cy="196" r="17" fill="#fde8d7" stroke="#3b2314" stroke-width="4"/>
+<circle cx="379" cy="192" r="1.9" fill="#3b2314"/><circle cx="393" cy="192" r="1.9" fill="#3b2314"/><path d="M381 198q5 3 10 0" fill="none" stroke="#3b2314" stroke-width="1.9" stroke-linecap="round"/><circle cx="373" cy="197" r="3" fill="#ffb4a2" opacity=".8"/><circle cx="399" cy="197" r="3" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 330q60 26 124 8t124-8" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="479" y="34" width="125" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="542" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">assemble!</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >Build &amp; compile</text>
+</svg>

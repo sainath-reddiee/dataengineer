@@ -19,6 +19,12 @@
 /tag/optimization /tag/cost-optimisation/ 301
 /tag/optimization/ /tag/cost-optimisation/ 301
 
+# Technical Dictionary rename (28 Dec 2026): section was /plain-english/
+# for one day; hub statics here, term/asset splat as the final rule so
+# static rules stay ahead of the dynamic stream. 97+3=100 rules total.
+/plain-english /technical-dictionary/ 301
+/plain-english/ /technical-dictionary/ 301
+
 # FTP cannot upload a leading-dot directory; Pages can still serve the RFC path.
 /.well-known/* /well-known/:splat 200
 
@@ -179,3 +185,4 @@
 # Target is /app-shell/ (a copy of index.html made by pages:prepare), NOT
 # /index.html: Pages canonicalises /index.html to /, so a rewrite to it answers
 # 308 to the homepage and the app route never loads.
+/plain-english/* /technical-dictionary/:splat 301

@@ -6,7 +6,7 @@
     <lastmod>2026-12-27</lastmod>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/concepts/</loc>
@@ -1267,756 +1267,756 @@
     <loc>https://dataengineerhub.blog/concepts/retrieval-augmented-generation/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/agent/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/agent/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/agents-sdk/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/agents-sdk/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/claude-md/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/claude-md/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/compaction/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/compaction/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/computer-use/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/computer-use/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/context-window/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/context-window/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/embedding/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/embedding/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/eval-benchmark/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/eval-benchmark/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/fine-tuning/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/fine-tuning/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/guardrails/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/guardrails/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/hallucination/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/hallucination/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/harness/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/harness/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/inference/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/inference/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/mcp/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/mcp/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/multimodal/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/multimodal/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/progressive-disclosure/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/progressive-disclosure/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/prompt-caching/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/prompt-caching/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/prompt-injection/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/prompt-injection/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/rag/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/rag/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/reasoning/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/reasoning/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/session/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/session/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/skill/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/skill/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/slash-command/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/slash-command/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/system-prompt/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/system-prompt/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/temperature/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/temperature/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/token/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/token/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/tool-function-calling/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/tool-function-calling/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/vector-database/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/vector-database/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/voice-agents/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/voice-agents/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/api/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/api/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/cookie/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cookie/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/cors/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cors/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/endpoint/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/endpoint/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/frontend-backend/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/frontend-backend/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/http-methods/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/http-methods/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/latency/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/latency/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/oauth-agent-identity/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/oauth-agent-identity/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/rate-limit/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/rate-limit/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/rest-api/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/rest-api/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/sdk/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/sdk/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/webhook/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/webhook/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/async/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/async/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/bug/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/bug/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/build-compile/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/build-compile/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/cli/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cli/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dependency-package/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dependency-package/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dry/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dry/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/kiss/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/kiss/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/markdown/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/markdown/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/patch/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/patch/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/refactoring/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/refactoring/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/stack-trace/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/stack-trace/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/technical-debt/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/technical-debt/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/test-unit-test/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/test-unit-test/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/type-type-error/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/type-type-error/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/vibe-coding/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/vibe-coding/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/yagni/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/yagni/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/branch/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/branch/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/ci-cd/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/ci-cd/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/commit/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/commit/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/deploy/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/deploy/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/feature-flag/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/feature-flag/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/fork/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/fork/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/git-version-control/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/git-version-control/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/github/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/github/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/merge-merge-conflict/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/merge-merge-conflict/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/open-source/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/open-source/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/pull-request/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/pull-request/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/rollback/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/rollback/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/staging-vs-production/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/staging-vs-production/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/cache/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cache/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/cdn/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cdn/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/container-docker/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/container-docker/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/cron-job/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cron-job/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/daemon/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/daemon/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/database/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/database/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dns/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dns/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/edge/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/edge/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/headless/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/headless/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/job/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/job/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/localhost/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/localhost/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/object-storage/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/object-storage/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/process/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/process/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/queue/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/queue/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/runtime/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/runtime/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/sandbox/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/sandbox/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/server/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/server/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/serverless/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/serverless/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/ssh/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/ssh/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/state/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/state/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/the-cloud/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/the-cloud/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/worker/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/worker/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/env-file/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/env-file/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/encryption/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/encryption/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/json/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/json/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/log/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/log/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/permission-scope/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/permission-scope/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/schema/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/schema/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/secret/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/secret/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/trace/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/trace/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/yaml/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/yaml/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/backfill/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/backfill/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/batch-processing/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/batch-processing/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/change-data-capture/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/change-data-capture/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/checkpoint/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/checkpoint/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-ingestion/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-ingestion/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/deduplication/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/deduplication/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/elt/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/elt/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/etl/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/etl/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/exactly-once/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/exactly-once/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/full-load/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/full-load/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/idempotency/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/idempotency/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/incremental-load/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/incremental-load/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/landing-zone/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/landing-zone/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/late-arriving-data/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/late-arriving-data/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/pipeline/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/pipeline/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/raw-layer/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/raw-layer/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/source-system/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/source-system/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/staging-area/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/staging-area/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/stream-processing/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/stream-processing/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/watermark/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/watermark/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/bronze-layer/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/bronze-layer/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-lake/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-lake/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-mart/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-mart/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-warehouse/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-warehouse/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dimension-table/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dimension-table/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/effective-dating/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/effective-dating/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/fact-table/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/fact-table/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/gold-layer/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/gold-layer/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/grain/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/grain/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/lakehouse/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/lakehouse/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/medallion-architecture/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/medallion-architecture/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/metric/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/metric/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/natural-key/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/natural-key/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/scd-type-1/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/scd-type-1/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/scd-type-2/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/scd-type-2/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/semantic-layer/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/semantic-layer/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/silver-layer/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/silver-layer/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/snowflake-schema/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/snowflake-schema/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/star-schema/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/star-schema/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/surrogate-key/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/surrogate-key/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/aggregation/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/aggregation/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/anti-join/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/anti-join/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/case-expression/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/case-expression/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/clustering/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/clustering/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/coalesce/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/coalesce/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/common-table-expression/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/common-table-expression/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/database-index/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/database-index/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/database-view/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/database-view/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/date-trunc/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/date-trunc/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/execution-plan/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/execution-plan/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/foreign-key/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/foreign-key/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/group-by/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/group-by/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/join-types/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/join-types/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/lateral-join/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/lateral-join/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/lead-lag-functions/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/lead-lag-functions/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/materialized-view/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/materialized-view/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/merge-statement/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/merge-statement/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/null-value/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/null-value/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/partition-pruning/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/partition-pruning/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/pivot/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/pivot/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/primary-key/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/primary-key/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/qualify-clause/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/qualify-clause/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/query-cost/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/query-cost/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/query-profile/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/query-profile/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/rank-and-dense-rank/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/rank-and-dense-rank/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/recursive-cte/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/recursive-cte/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/row-number/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/row-number/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/semi-join/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/semi-join/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/spilling/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/spilling/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/string-aggregation/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/string-aggregation/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/subquery/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/subquery/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/table-partition/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/table-partition/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/type-casting/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/type-casting/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/unpivot/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/unpivot/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/warehouse-credits/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/warehouse-credits/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/window-frame/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/window-frame/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/window-function/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/window-function/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/apache-iceberg/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/apache-iceberg/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/consumer-group/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/consumer-group/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-sharing/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-sharing/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-skew/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-skew/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-model/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-model/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-seed/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-seed/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/delta-lake/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/delta-lake/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/file-compaction/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/file-compaction/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/kafka-consumer/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/kafka-consumer/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/kafka-offset/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/kafka-offset/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/kafka-partition/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/kafka-partition/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/kafka-producer/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/kafka-producer/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/kafka-topic/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/kafka-topic/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/parquet/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/parquet/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/spark-driver/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/spark-driver/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/spark-executor/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/spark-executor/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/spark-shuffle/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/spark-shuffle/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/time-travel/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/time-travel/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/vacuum-table/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/vacuum-table/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/zero-copy-clone/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/zero-copy-clone/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/airflow-operator/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/airflow-operator/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/airflow-sensor/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/airflow-sensor/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dag/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dag/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-catalog/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-catalog/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-contract/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-contract/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-governance/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-governance/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-lineage/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-lineage/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-masking/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-masking/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-quality-check/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-quality-check/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-snapshot/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-snapshot/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-source/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-source/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-test/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-test/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/freshness-sla/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/freshness-sla/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/orchestration/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/orchestration/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/pii/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/pii/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/reconciliation/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/reconciliation/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/retry-policy/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/retry-policy/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/row-level-security/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/row-level-security/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/schema-drift/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/schema-drift/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/schema-evolution/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/schema-evolution/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/sla-miss/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/sla-miss/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/airflow-connection/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/airflow-connection/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/airflow-variable/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/airflow-variable/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/airflow-xcom/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/airflow-xcom/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/auto-suspend/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/auto-suspend/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/copy-into/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/copy-into/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-contract/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-contract/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-exposure/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-exposure/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-incremental-model/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-incremental-model/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dbt-macro/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dbt-macro/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dynamic-table/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dynamic-table/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/external-table/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/external-table/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/internal-stage/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/internal-stage/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/snowflake-stream/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/snowflake-stream/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/snowflake-task/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/snowflake-task/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/snowpipe/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/snowpipe/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/virtual-warehouse/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/virtual-warehouse/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/ab-testing/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/ab-testing/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/amazon-athena/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/amazon-athena/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/amazon-emr/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/amazon-emr/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/amazon-kinesis/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/amazon-kinesis/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/aws-glue/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/aws-glue/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/aws-lambda/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/aws-lambda/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/step-functions/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/step-functions/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/churn/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/churn/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/cohort-analysis/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cohort-analysis/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/dashboard/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dashboard/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-mesh/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-mesh/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/data-product/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-product/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/funnel-analysis/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/funnel-analysis/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/kpi/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/kpi/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/retention/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/retention/</loc>
   </url>
   <url>
-    <loc>https://dataengineerhub.blog/plain-english/s3-bucket/</loc>
+    <loc>https://dataengineerhub.blog/technical-dictionary/s3-bucket/</loc>
   </url>
 </urlset>

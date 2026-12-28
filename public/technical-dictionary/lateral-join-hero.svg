@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="lateral-join-hero-title lateral-join-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="lateral-join-hero-title">Lateral join — technical-dictionary illustration</title>
+<desc id="lateral-join-hero-desc">A friendly sql &amp; querying character for the term Lateral join. A join where the right-hand subquery or function can reference columns from the left-hand row.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="46" cy="362" r="4" fill="#c4532a" opacity=".5"/><circle cx="43" cy="76" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="41" cy="221" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="320" cy="104" r="4" fill="#c4532a" opacity=".5"/><circle cx="460" cy="224" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="250" cy="194" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="425" cy="370" r="4" fill="#c4532a" opacity=".5"/><circle cx="232" cy="199" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="416" cy="56" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="508" cy="308" r="4" fill="#c4532a" opacity=".5"/><circle cx="554" cy="70" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="577" cy="310" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="588" cy="295" r="4" fill="#c4532a" opacity=".5"/><circle cx="594" cy="383" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="146" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="109" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">SQL &amp; QUERYING</text>
+<g transform="rotate(-1 320 235)">
+<rect x="216" y="158" width="208" height="164" rx="18" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><path d="M216 202h208M216 246h208M216 286h208M286 158v164M356 158v164" stroke="#e3d5bd" stroke-width="4"/><rect x="216" y="158" width="208" height="44" rx="18" fill="#c4532a"/><circle cx="404" cy="300" r="34" fill="none" stroke="#3b2314" stroke-width="7"/><path d="M428 324l30 30" stroke="#3b2314" stroke-width="9" stroke-linecap="round"/>
+<circle cx="312" cy="178" r="2.3" fill="#3b2314"/><circle cx="328" cy="178" r="2.3" fill="#3b2314"/><path d="M314 184q6 4 12 0" fill="none" stroke="#3b2314" stroke-width="2.3" stroke-linecap="round"/><circle cx="304" cy="184" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="336" cy="184" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="435" y="34" width="169" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="520" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">for each row…</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Lateral join</text>
+</svg>

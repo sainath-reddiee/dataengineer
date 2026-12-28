@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="cache-hero-title cache-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="cache-hero-title">Cache — technical-dictionary illustration</title>
+<desc id="cache-hero-desc">A friendly cloud &amp; computers character for the term Cache. A nearby copy so you don&#x27;t fetch it again.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="584" cy="380" r="4" fill="#c4532a" opacity=".5"/><circle cx="312" cy="304" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="176" cy="159" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="388" cy="51" r="4" fill="#c4532a" opacity=".5"/><circle cx="214" cy="352" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="127" cy="345" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="83" cy="299" r="4" fill="#c4532a" opacity=".5"/><circle cx="341" cy="388" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="470" cy="170" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="255" cy="97" r="4" fill="#c4532a" opacity=".5"/><circle cx="427" cy="223" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="513" cy="194" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="276" cy="370" r="4" fill="#c4532a" opacity=".5"/><circle cx="158" cy="167" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="187" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="130" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">CLOUD &amp; COMPUTERS</text>
+<g transform="rotate(2 320 235)">
+<path d="M238 302a44 44 0 0 1 6-87 62 62 0 0 1 118-16 48 48 0 0 1 44 50 42 42 0 0 1-22 53z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M272 330h96" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 14"/>
+<circle cx="305" cy="246" r="4.0" fill="#3b2314"/><circle cx="335" cy="246" r="4.0" fill="#3b2314"/><path d="M310 258q10 7 21 0" fill="none" stroke="#3b2314" stroke-width="4.0" stroke-linecap="round"/><circle cx="292" cy="256" r="7" fill="#ffb4a2" opacity=".8"/><circle cx="348" cy="256" r="7" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 330q60 26 124 8t124-8" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="457" y="34" width="147" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="530" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">got it here</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >Cache</text>
+</svg>

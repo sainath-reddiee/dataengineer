@@ -21,7 +21,7 @@ import { practiceQuestionTitle } from '../../src/lib/practice/questionTitle.js';
 import { cheatsheets } from '../../src/data/cheatsheetData.js';
 import { TOOLS, toolHref } from '../../src/data/toolsCatalog.js';
 import { canonicalTagName, isMergedAwayTagSlug, tagSlugsForCanonical } from '../../src/data/tagMerges.js';
-import { normalisePlainEnglishData, plainEnglishText } from '../../src/lib/plainEnglish.js';
+import { normaliseTechnicalDictionaryData, technicalDictionaryText } from '../../src/lib/plainEnglish.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dataDir = path.join(root, 'src', 'data');
@@ -175,12 +175,12 @@ export function loadSiteCatalog() {
   }
   push('glossary', '/glossary', 'Data Engineering Glossary', 'Data-engineering terms defined plainly, with where each one actually matters.');
   for (const g of pseoDir('glossary')) push('glossary', `/glossary/${g.slug}`, g.term, g.shortDefinition);
-  // Plain English: analogy-first dictionary; live terms only.
-  const plainEnglish = normalisePlainEnglishData(readJson('src', 'data', 'plainEnglish.json'));
-  push('plain-english', '/plain-english', 'Plain English Tech Dictionary',
+  // Technical Dictionary: analogy-first dictionary; live terms only.
+  const technicalDictionary = normaliseTechnicalDictionaryData(readJson('src', 'data', 'plainEnglish.json'));
+  push('technical-dictionary', '/technical-dictionary', 'Technical Dictionary Tech Dictionary',
     'Tech words explained like a friend would: analogy first, one real-life example, then the precise definition.');
-  for (const t of plainEnglish.liveTerms) {
-    push('plain-english', `/plain-english/${t.slug}`, `${t.title} in Plain English`, plainEnglishText(t.tldr));
+  for (const t of technicalDictionary.liveTerms) {
+    push('technical-dictionary', `/technical-dictionary/${t.slug}`, `${t.title} in Technical Dictionary`, technicalDictionaryText(t.tldr));
   }
   push('compare', '/compare', 'Data Engineering Comparisons', 'Tool against tool, pattern against pattern — with a verdict, not a feature dump.');
   for (const c of pseoDir('comparisons')) {

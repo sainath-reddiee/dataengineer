@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="skill-hero-title skill-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="skill-hero-title">Skill — technical-dictionary illustration</title>
+<desc id="skill-hero-desc">A friendly ai &amp; agents character for the term Skill. Know-how written down, loaded when it matches.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="252" cy="208" r="4" fill="#c4532a" opacity=".5"/><circle cx="146" cy="282" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="373" cy="381" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="486" cy="124" r="4" fill="#c4532a" opacity=".5"/><circle cx="543" cy="272" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="571" cy="155" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="585" cy="320" r="4" fill="#c4532a" opacity=".5"/><circle cx="312" cy="302" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="456" cy="339" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="248" cy="388" r="4" fill="#c4532a" opacity=".5"/><circle cx="424" cy="260" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="512" cy="154" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="276" cy="95" r="4" fill="#c4532a" opacity=".5"/><circle cx="438" cy="358" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="133" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="102" y="56" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="2" fill="#c4532a">AI &amp; AGENTS</text>
+<g transform="rotate(0 320 235)">
+<circle cx="320" cy="240" r="78" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><path d="M320 162v-34" stroke="#3b2314" stroke-width="5" stroke-linecap="round"/><circle cx="320" cy="118" r="13" fill="#c4532a" stroke="#3b2314" stroke-width="4"/><path d="M262 292q58 26 116 0" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="304" cy="232" r="4.4" fill="#3b2314"/><circle cx="336" cy="232" r="4.4" fill="#3b2314"/><path d="M309 244q11 8 22 0" fill="none" stroke="#3b2314" stroke-width="4.4" stroke-linecap="round"/><circle cx="290" cy="243" r="8" fill="#ffb4a2" opacity=".8"/><circle cx="350" cy="243" r="8" fill="#ffb4a2" opacity=".8"/>
+<circle cx="452" cy="186" r="27" fill="#fffdf6" stroke="#3b2314" stroke-width="4"/><path d="M438 186l10 11 19-22" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="446" y="34" width="158" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="525" y="64" text-anchor="middle" font-family="monospace" font-size="17" font-weight="bold" fill="#c4532a">step 1, 2, 3</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-weight="bold" fill="#3b2314" >Skill</text>
+</svg>
