@@ -38,6 +38,17 @@ fs.cpSync(src, dest, { recursive: true });
 // failed build:verify and aborted the rename deploy).
 fs.rmSync(path.join(dest, 'plain-english'), { recursive: true, force: true });
 
+// Old-asset cleanup (28 Dec 2026): same strip as SSG — unreferenced
+// *-hero.svg, superseded -diagram.svg (v2 live), 11 dropped diagrams.
+try {
+  const tdDir = path.join(dest, 'technical-dictionary');
+  const stripExact = new Set(['api-diagram.svg', 'pipeline-diagram.svg', 'mcp-diagram.svg', 'scd-type-2-diagram.svg',
+    ...['http-methods','bug','dry','kiss','yagni','headless','the-cloud','join-types','null-value','primary-key','foreign-key'].map((s) => `${s}-diagram.svg`)]);
+  for (const name of fs.readdirSync(tdDir)) {
+    if (name.endsWith('-hero.svg') || stripExact.has(name)) fs.rmSync(path.join(tdDir, name), { force: true });
+  }
+} catch { /* no TD dir in this dist */ }
+
 // Vite copies these into dist, but an SSG-only rebuild leaves stale copies.
 // Pages must always ship the current public/_headers and public/_redirects.
 for (const name of ['_headers', '_redirects']) {

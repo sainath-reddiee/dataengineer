@@ -355,15 +355,17 @@ export function TechnicalDictionaryTermPage() {
             {term.howItWorks && <Section title="How it actually works"><Body value={term.howItWorks} /></Section>}
             <Section title={`Where you'll meet it in data engineering${term.illustrativeScenario ? ' (illustrative)' : ''}`}><Body value={term.deExample} /></Section>
 
-            {/* Editorial diagram slot (v2), lower on the page */}
-            <figure className="mt-12 overflow-hidden rounded-[24px]"
-              style={{ border: '1px solid #e3d5bd', background: '#fff8ec' }}>
-              <img src={term.diagram} alt={term.diagramCaption || `Diagram of how ${term.title} works`}
-                width="780" height="560" loading="lazy" decoding="async" className="h-auto w-full" />
-              {term.diagramCaption && (
-                <figcaption className="px-5 pb-4 text-sm" style={{ color: '#8a6a52' }}>{term.diagramCaption}</figcaption>
-              )}
-            </figure>
+            {/* Editorial diagram slot — absent for terms with diagram: null */}
+            {term.diagram && (
+              <figure className="mt-12 overflow-hidden rounded-[24px]"
+                style={{ border: '1px solid #e3d5bd', background: '#fff8ec' }}>
+                <img src={term.diagram} alt={term.diagramCaption || `Diagram of how ${term.title} works`}
+                  width="780" height="560" loading="lazy" decoding="async" className="h-auto w-full" />
+                {term.diagramCaption && (
+                  <figcaption className="px-5 pb-4 text-sm" style={{ color: '#8a6a52' }}>{term.diagramCaption}</figcaption>
+                )}
+              </figure>
+            )}
 
             {term.confusion && (
               <section className="mt-12 rounded-[24px] p-6"

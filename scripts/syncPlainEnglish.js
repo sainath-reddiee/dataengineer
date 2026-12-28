@@ -48,7 +48,7 @@ for (const t of incoming.terms) {
     illustrationSrcSet: t.illustrationSrcSet || prior?.illustrationSrcSet || null,
     illustrationAlt: t.illustrationAlt || prior?.illustrationAlt || null,
     illustrativeScenario: t.illustrativeScenario || prior?.illustrativeScenario || false,
-    diagram: (t.diagram && !t.diagram.endsWith('-diagram.svg')) ? t.diagram : (prior?.diagram || t.diagram),
+    diagram: prior?.diagram === null ? null : ((t.diagram && !t.diagram.endsWith('-diagram.svg')) ? t.diagram : (prior?.diagram || t.diagram)),
     diagramCaption: t.diagramCaption || prior?.diagramCaption || null,
     status: t.live ? 'published' : 'planned',
   });

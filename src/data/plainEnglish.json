@@ -1130,7 +1130,7 @@
       ],
       "related": [],
       "illustration": "/technical-dictionary/http-methods-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/http-methods-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/http-methods-hero-real-v1-640.webp 640w, /technical-dictionary/http-methods-hero-real-v1-960.webp 960w, /technical-dictionary/http-methods-hero-real-v1-1200.webp 1200w",
@@ -1353,7 +1353,7 @@
       "goDeeper": [],
       "related": [],
       "illustration": "/technical-dictionary/bug-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/bug-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/bug-hero-real-v1-640.webp 640w, /technical-dictionary/bug-hero-real-v1-960.webp 960w, /technical-dictionary/bug-hero-real-v1-1200.webp 1200w",
@@ -1451,7 +1451,7 @@
       "goDeeper": [],
       "related": [],
       "illustration": "/technical-dictionary/dry-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/dry-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/dry-hero-real-v1-640.webp 640w, /technical-dictionary/dry-hero-real-v1-960.webp 960w, /technical-dictionary/dry-hero-real-v1-1200.webp 1200w",
@@ -1474,7 +1474,7 @@
       "goDeeper": [],
       "related": [],
       "illustration": "/technical-dictionary/kiss-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/kiss-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/kiss-hero-real-v1-640.webp 640w, /technical-dictionary/kiss-hero-real-v1-960.webp 960w, /technical-dictionary/kiss-hero-real-v1-1200.webp 1200w",
@@ -1703,7 +1703,7 @@
       "goDeeper": [],
       "related": [],
       "illustration": "/technical-dictionary/yagni-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/yagni-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/yagni-hero-real-v1-640.webp 640w, /technical-dictionary/yagni-hero-real-v1-960.webp 960w, /technical-dictionary/yagni-hero-real-v1-1200.webp 1200w",
@@ -1730,7 +1730,12 @@
           "kind": "tool"
         }
       ],
-      "related": [],
+      "related": [
+        "commit",
+        "merge-merge-conflict",
+        "pull-request",
+        "fork"
+      ],
       "illustration": "/technical-dictionary/branch-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/branch-diagram.svg",
       "diagramCaption": null,
@@ -1774,7 +1779,12 @@
           "kind": "skill"
         }
       ],
-      "related": [],
+      "related": [
+        "pull-request",
+        "deploy",
+        "github",
+        "test-unit-test"
+      ],
       "illustration": "/technical-dictionary/ci-cd-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/ci-cd-diagram.svg",
       "diagramCaption": null,
@@ -1803,7 +1813,12 @@
           "kind": "tool"
         }
       ],
-      "related": [],
+      "related": [
+        "branch",
+        "git-version-control",
+        "rollback",
+        "pull-request"
+      ],
       "illustration": "/technical-dictionary/commit-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/commit-diagram.svg",
       "diagramCaption": null,
@@ -1832,7 +1847,12 @@
           "kind": "guide"
         }
       ],
-      "related": [],
+      "related": [
+        "ci-cd",
+        "staging-vs-production",
+        "rollback",
+        "feature-flag"
+      ],
       "illustration": "/technical-dictionary/deploy-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/deploy-diagram.svg",
       "diagramCaption": null,
@@ -1855,7 +1875,12 @@
       "confusion": "A flag decouples deploying from releasing, but it is not free: every live flag doubles the behaviour you must test, and combinations of flags multiply that again. Each flag needs an owner and a removal date, or the codebase fills with switches nobody dares touch. A flag is also not a permission system — hiding a feature behind a switch is not access control, and anything sensitive still needs real authorisation behind it.",
       "tryIt": null,
       "goDeeper": [],
-      "related": [],
+      "related": [
+        "deploy",
+        "ab-testing",
+        "staging-vs-production",
+        "rollback"
+      ],
       "illustration": "/technical-dictionary/feature-flag-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/feature-flag-diagram.svg",
       "diagramCaption": null,
@@ -1878,7 +1903,12 @@
       "confusion": "Fork, clone, and branch are three different copies. A branch is a pointer inside one repository; a clone is a local copy of a repository on your machine, history included; a fork is a server-side copy under your own account, which is what lets you propose changes to a project you cannot push to. A fork is not a backup strategy and not a place to quietly run a divergent production version forever — an undocumented, unsynced fork is how teammates end up patching the copy nobody deploys.",
       "tryIt": null,
       "goDeeper": [],
-      "related": [],
+      "related": [
+        "github",
+        "open-source",
+        "pull-request",
+        "branch"
+      ],
       "illustration": "/technical-dictionary/fork-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/fork-diagram.svg",
       "diagramCaption": null,
@@ -1912,7 +1942,12 @@
           "kind": "tool"
         }
       ],
-      "related": [],
+      "related": [
+        "commit",
+        "branch",
+        "merge-merge-conflict",
+        "github"
+      ],
       "illustration": "/technical-dictionary/git-version-control-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/git-version-control-diagram.svg",
       "diagramCaption": null,
@@ -1941,7 +1976,12 @@
           "kind": "guide"
         }
       ],
-      "related": [],
+      "related": [
+        "git-version-control",
+        "pull-request",
+        "fork",
+        "branch"
+      ],
       "illustration": "/technical-dictionary/github-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/github-diagram.svg",
       "diagramCaption": null,
@@ -1970,7 +2010,12 @@
           "kind": "tool"
         }
       ],
-      "related": [],
+      "related": [
+        "branch",
+        "pull-request",
+        "commit",
+        "git-version-control"
+      ],
       "illustration": "/technical-dictionary/merge-merge-conflict-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/merge-merge-conflict-diagram.svg",
       "diagramCaption": null,
@@ -1993,7 +2038,12 @@
       "confusion": "Public code is not automatically open source: a repository visible on GitHub with no licence grants you no rights to use, copy, or modify it. Read the licence before commercial use — permissive licences such as MIT and Apache-2.0 mainly require keeping notices, while copyleft licences such as GPL can require sharing derivative work under the same terms. Free to download is also not free to run; hosting, upgrades, and support still cost someone's time.",
       "tryIt": null,
       "goDeeper": [],
-      "related": [],
+      "related": [
+        "github",
+        "fork",
+        "pull-request",
+        "git-version-control"
+      ],
       "illustration": "/technical-dictionary/open-source-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/open-source-diagram.svg",
       "diagramCaption": null,
@@ -2016,7 +2066,12 @@
       "confusion": "Opening a pull request is not merging, and merging is not deploying; approval, merge, and release are separate steps with separate gates. A green CI tick is not a design review — it proves the checks pass, not that the change is the right change — and approving without reading the diff defeats the purpose. Size decides quality: a 50-line pull request gets a real review, while a 2,000-line one usually gets a rubber stamp and a future incident.",
       "tryIt": null,
       "goDeeper": [],
-      "related": [],
+      "related": [
+        "branch",
+        "merge-merge-conflict",
+        "github",
+        "ci-cd"
+      ],
       "illustration": "/technical-dictionary/pull-request-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/pull-request-diagram.svg",
       "diagramCaption": null,
@@ -2060,7 +2115,12 @@
           "kind": "skill"
         }
       ],
-      "related": [],
+      "related": [
+        "deploy",
+        "commit",
+        "staging-vs-production",
+        "time-travel"
+      ],
       "illustration": "/technical-dictionary/rollback-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/rollback-diagram.svg",
       "diagramCaption": null,
@@ -2089,7 +2149,12 @@
           "kind": "guide"
         }
       ],
-      "related": [],
+      "related": [
+        "deploy",
+        "ci-cd",
+        "feature-flag",
+        "rollback"
+      ],
       "illustration": "/technical-dictionary/staging-vs-production-hero-real-v1-1200.webp",
       "diagram": "/technical-dictionary/staging-vs-production-diagram.svg",
       "diagramCaption": null,
@@ -2403,7 +2468,7 @@
         "localhost"
       ],
       "illustration": "/technical-dictionary/headless-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/headless-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/headless-hero-real-v1-640.webp 640w, /technical-dictionary/headless-hero-real-v1-960.webp 960w, /technical-dictionary/headless-hero-real-v1-1200.webp 1200w",
@@ -2836,7 +2901,7 @@
         "server"
       ],
       "illustration": "/technical-dictionary/the-cloud-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/the-cloud-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/the-cloud-hero-real-v1-640.webp 640w, /technical-dictionary/the-cloud-hero-real-v1-960.webp 960w, /technical-dictionary/the-cloud-hero-real-v1-1200.webp 1200w",
@@ -5006,7 +5071,7 @@
       ],
       "related": [],
       "illustration": "/technical-dictionary/foreign-key-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/foreign-key-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/foreign-key-hero-real-v1-640.webp 640w, /technical-dictionary/foreign-key-hero-real-v1-960.webp 960w, /technical-dictionary/foreign-key-hero-real-v1-1200.webp 1200w",
@@ -5069,7 +5134,7 @@
       ],
       "related": [],
       "illustration": "/technical-dictionary/join-types-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/join-types-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/join-types-hero-real-v1-640.webp 640w, /technical-dictionary/join-types-hero-real-v1-960.webp 960w, /technical-dictionary/join-types-hero-real-v1-1200.webp 1200w",
@@ -5234,7 +5299,7 @@
       ],
       "related": [],
       "illustration": "/technical-dictionary/null-value-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/null-value-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/null-value-hero-real-v1-640.webp 640w, /technical-dictionary/null-value-hero-real-v1-960.webp 960w, /technical-dictionary/null-value-hero-real-v1-1200.webp 1200w",
@@ -5331,7 +5396,7 @@
       ],
       "related": [],
       "illustration": "/technical-dictionary/primary-key-hero-real-v1-1200.webp",
-      "diagram": "/technical-dictionary/primary-key-diagram.svg",
+      "diagram": null,
       "diagramCaption": null,
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/primary-key-hero-real-v1-640.webp 640w, /technical-dictionary/primary-key-hero-real-v1-960.webp 960w, /technical-dictionary/primary-key-hero-real-v1-1200.webp 1200w",

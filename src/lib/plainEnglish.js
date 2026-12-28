@@ -27,14 +27,12 @@ export const TECHNICAL_DICTIONARY_SHELVES = [
 // Cream-cute card pastels (design A), cycled by position on the shelf.
 export const TECHNICAL_DICTIONARY_PASTELS = ['#ffe3c2', '#d9efe8', '#fde8d7', '#e6def7', '#dcecfb', '#ffe9ec'];
 
-// Cute hero illustration (v1) + editorial diagram (v2) slots shipped with
-// the section. A term may override either via `illustration` / `diagram`
-// (site-absolute path or URL); unknown terms get the generic slots.
-// Every term ships its own cream-cute hero + diagram-v2 SVG in
-// public/technical-dictionary/ (<slug>-hero.svg / <slug>-diagram.svg, 502 files
-// for 251 terms); a term may still override either path explicitly.
+// A-real hero (WebP) + editorial diagram slots. A term may override either
+// via `illustration` / `diagram`; explicit `diagram: null` means NO diagram
+// (11 principle/property terms dropped theirs 28 Dec 2026 — hero+copy carry
+// the page) and must not resurrect the default SVG.
 const artFor = (slug) => (slug ? {
-  illustration: `/technical-dictionary/${slug}-hero.svg`,
+  illustration: `/technical-dictionary/${slug}-hero-real-v1-1200.webp`,
   diagram: `/technical-dictionary/${slug}-diagram.svg`,
 } : {});
 
@@ -105,7 +103,9 @@ export function normaliseTechnicalDictionaryTerm(raw = {}) {
     illustrationSrcSet: text(raw.illustrationSrcSet),
     illustrationAlt: text(raw.illustrationAlt),
     illustrativeScenario: raw.illustrativeScenario === true,
-    diagram: text(raw.diagram ?? raw.diagramImage) || art.diagram || null,
+    diagram: ('diagram' in raw || 'diagramImage' in raw)
+      ? text(raw.diagram ?? raw.diagramImage)
+      : (art.diagram || null),
     diagramCaption: text(raw.diagramCaption),
   };
 }
