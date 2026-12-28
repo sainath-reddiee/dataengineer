@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="data-governance-hero-title data-governance-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="data-governance-hero-title">Data governance — plain-English illustration</title>
+<desc id="data-governance-hero-desc">A friendly quality, governance &amp; orchestration character for the term Data governance. The policies, roles, and processes that decide who may access which data.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="468" cy="224" r="4" fill="#c4532a" opacity=".5"/><circle cx="254" cy="329" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="147" cy="297" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="373" cy="113" r="4" fill="#c4532a" opacity=".5"/><circle cx="206" cy="45" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="403" cy="172" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="501" cy="188" r="4" fill="#c4532a" opacity=".5"/><circle cx="270" cy="130" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="435" cy="362" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="517" cy="346" r="4" fill="#c4532a" opacity=".5"/><circle cx="558" cy="74" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="299" cy="220" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="169" cy="284" r="4" fill="#c4532a" opacity=".5"/><circle cx="104" cy="112" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="314" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="193" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">QUALITY, GOVERNANCE &amp; ORCHESTRATION</text>
+<g transform="rotate(1 320 235)">
+<path d="M320 140l92 34v74q0 72-92 104-92-32-92-104v-74z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M272 246l34 34 66-72" fill="none" stroke="#c4532a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="238" cy="168" r="10" fill="#c4532a"/><circle cx="402" cy="168" r="10" fill="#ffe3c2" stroke="#3b2314" stroke-width="3"/>
+<circle cx="310" cy="196" r="2.8" fill="#3b2314"/><circle cx="330" cy="196" r="2.8" fill="#3b2314"/><path d="M313 204q7 5 14 0" fill="none" stroke="#3b2314" stroke-width="2.8" stroke-linecap="round"/><circle cx="301" cy="203" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="339" cy="203" r="5" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="424" y="34" width="180" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="514" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">rules + owners</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Data governance</text>
+</svg>

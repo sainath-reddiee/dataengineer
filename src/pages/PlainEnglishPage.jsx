@@ -101,6 +101,7 @@ export function PlainEnglishHubPage() {
     (!shelf || t.shelf === shelf) &&
     (!query.trim() || `${t.title} ${t.aliases.join(' ')} ${plainEnglishText(t.tldr)} ${shelfName(t.shelf)}`
       .toLowerCase().includes(query.trim().toLowerCase()))), [query, shelf]);
+  const liveAll = terms.filter((t) => t.live);
   const live = filtered.filter((t) => t.live);
   const planned = filtered.filter((t) => !t.live);
 
@@ -140,6 +141,7 @@ export function PlainEnglishHubPage() {
           <div className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-2.5" role="group" aria-label="Filter by shelf">
             {[{ id: '', name: 'All shelves' }, ...shelves].map((s) => {
               const active = shelf === s.id;
+              const count = s.id ? liveAll.filter((t) => t.shelf === s.id).length : liveAll.length;
               return (
                 <button key={s.id || 'all'} type="button" aria-pressed={active}
                   onClick={() => setParam('shelf', active ? '' : s.id)}
@@ -150,7 +152,7 @@ export function PlainEnglishHubPage() {
                     color: active ? '#fff8ec' : '#3b2314',
                     boxShadow: active ? 'none' : '3px 3px 0 #3b2314',
                   }}>
-                  {s.name}
+                  {s.name} · {count}
                 </button>
               );
             })}

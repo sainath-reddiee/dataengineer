@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="step-functions-hero-title step-functions-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="step-functions-hero-title">AWS Step Functions — plain-English illustration</title>
+<desc id="step-functions-hero-desc">A friendly aws &amp; bi character for the term AWS Step Functions. Step Functions is AWS&#x27;s workflow orchestrator: it runs a defined sequence of steps — Lambdas, Glue jobs.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="97" cy="333" r="4" fill="#c4532a" opacity=".5"/><circle cx="348" cy="253" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="474" cy="108" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="537" cy="180" r="4" fill="#c4532a" opacity=".5"/><circle cx="568" cy="144" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="584" cy="229" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="312" cy="150" r="4" fill="#c4532a" opacity=".5"/><circle cx="456" cy="184" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="248" cy="324" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="424" cy="252" r="4" fill="#c4532a" opacity=".5"/><circle cx="232" cy="108" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="416" cy="90" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="228" cy="132" r="4" fill="#c4532a" opacity=".5"/><circle cx="414" cy="273" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="98" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="85" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">AWS &amp; BI</text>
+<g transform="rotate(0 320 235)">
+<path d="M238 196h164l-16 128q-2 16-18 16H272q-16 0-18-16z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><rect x="226" y="172" width="188" height="28" rx="14" fill="#c4532a" stroke="#3b2314" stroke-width="4"/><rect x="272" y="282" width="22" height="38" fill="#ffe3c2"/><rect x="308" y="258" width="22" height="62" fill="#c4532a"/><rect x="344" y="234" width="22" height="86" fill="#3b2314"/>
+<circle cx="311" cy="216" r="2.4" fill="#3b2314"/><circle cx="329" cy="216" r="2.4" fill="#3b2314"/><path d="M314 223q6 4 13 0" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/><circle cx="303" cy="222" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="337" cy="222" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M448 158l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2z" fill="#c4532a" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<rect x="446" y="34" width="158" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="525" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">step by step</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >AWS Step Functions</text>
+</svg>

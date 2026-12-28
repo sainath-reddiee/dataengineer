@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="dimension-table-hero-title dimension-table-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="dimension-table-hero-title">Dimension table — plain-English illustration</title>
+<desc id="dimension-table-hero-desc">A friendly warehouse &amp; modeling character for the term Dimension table. A table describing the who, what, and where behind measurements — customer, product, store, date.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="57" cy="53" r="4" fill="#c4532a" opacity=".5"/><circle cx="48" cy="38" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="44" cy="351" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="322" cy="120" r="4" fill="#c4532a" opacity=".5"/><circle cx="181" cy="316" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="110" cy="161" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="75" cy="141" r="4" fill="#c4532a" opacity=".5"/><circle cx="57" cy="44" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="48" cy="217" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="44" cy="373" r="4" fill="#c4532a" opacity=".5"/><circle cx="42" cy="78" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="41" cy="176" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="320" cy="98" r="4" fill="#c4532a" opacity=".5"/><circle cx="460" cy="88" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="194" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="133" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">WAREHOUSE &amp; MODELING</text>
+<g transform="rotate(0 320 235)">
+<path d="M214 318V212l106-58 106 58v106z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M214 212l106-58 106 58" fill="none" stroke="#c4532a" stroke-width="7" stroke-linecap="round"/><rect x="262" y="238" width="116" height="80" rx="10" fill="#fde8d7" stroke="#3b2314" stroke-width="4"/><path d="M262 265h116M262 292h116M301 238v80M340 238v80" stroke="#3b2314" stroke-width="3"/>
+<circle cx="311" cy="196" r="2.4" fill="#3b2314"/><circle cx="329" cy="196" r="2.4" fill="#3b2314"/><path d="M314 203q6 4 13 0" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/><circle cx="303" cy="202" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="337" cy="202" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="468" y="34" width="136" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="536" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">the labels</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Dimension table</text>
+</svg>

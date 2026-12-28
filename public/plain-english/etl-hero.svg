@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="etl-hero-title etl-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="etl-hero-title">ETL — plain-English illustration</title>
+<desc id="etl-hero-desc">A friendly pipelines &amp; ingestion character for the term ETL. Extract, Transform, Load: pull data from a source, reshape and clean it before loading.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="121" cy="37" r="4" fill="#c4532a" opacity=".5"/><circle cx="360" cy="216" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="480" cy="103" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="260" cy="224" r="4" fill="#c4532a" opacity=".5"/><circle cx="150" cy="329" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="95" cy="387" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="347" cy="259" r="4" fill="#c4532a" opacity=".5"/><circle cx="473" cy="36" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="256" cy="306" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="148" cy="69" r="4" fill="#c4532a" opacity=".5"/><circle cx="94" cy="130" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="67" cy="362" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="53" cy="211" r="4" fill="#c4532a" opacity=".5"/><circle cx="326" cy="327" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="202" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="137" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">PIPELINES &amp; INGESTION</text>
+<g transform="rotate(-1 320 235)">
+<rect x="190" y="286" width="260" height="26" rx="13" fill="#3b2314"/><circle cx="222" cy="299" r="8" fill="#fde8d7"/><circle cx="270" cy="299" r="8" fill="#fde8d7"/><circle cx="318" cy="299" r="8" fill="#fde8d7"/><circle cx="366" cy="299" r="8" fill="#fde8d7"/><circle cx="414" cy="299" r="8" fill="#fde8d7"/><rect x="232" y="206" width="76" height="76" rx="12" fill="#fffdf6" stroke="#3b2314" stroke-width="5"/><rect x="332" y="186" width="76" height="96" rx="12" fill="#c4532a" stroke="#3b2314" stroke-width="5"/><path d="M206 160h150M284 142l20 18-20 18" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="358" cy="228" r="3.1" fill="#3b2314"/><circle cx="382" cy="228" r="3.1" fill="#3b2314"/><path d="M362 237q8 5 16 0" fill="none" stroke="#3b2314" stroke-width="3.1" stroke-linecap="round"/><circle cx="348" cy="236" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="392" cy="236" r="5" fill="#ffb4a2" opacity=".8"/>
+<circle cx="452" cy="186" r="27" fill="#fffdf6" stroke="#3b2314" stroke-width="4"/><path d="M438 186l10 11 19-22" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="457" y="34" width="147" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="530" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">clean first</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >ETL</text>
+</svg>

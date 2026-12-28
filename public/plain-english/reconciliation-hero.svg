@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="reconciliation-hero-title reconciliation-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="reconciliation-hero-title">Reconciliation — plain-English illustration</title>
+<desc id="reconciliation-hero-desc">A friendly quality, governance &amp; orchestration character for the term Reconciliation. Comparing two systems&#x27; versions of the same truth — counts, sums, or row-level hashes.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="277" cy="113" r="4" fill="#c4532a" opacity=".5"/><circle cx="158" cy="45" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="379" cy="307" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="209" cy="384" r="4" fill="#c4532a" opacity=".5"/><circle cx="404" cy="349" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="502" cy="75" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="271" cy="175" r="4" fill="#c4532a" opacity=".5"/><circle cx="155" cy="74" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="97" cy="40" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="68" cy="351" r="4" fill="#c4532a" opacity=".5"/><circle cx="334" cy="210" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="187" cy="192" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="113" cy="235" r="4" fill="#c4532a" opacity=".5"/><circle cx="356" cy="105" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="314" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="193" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">QUALITY, GOVERNANCE &amp; ORCHESTRATION</text>
+<g transform="rotate(0 320 235)">
+<path d="M320 140l92 34v74q0 72-92 104-92-32-92-104v-74z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M272 246l34 34 66-72" fill="none" stroke="#c4532a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="238" cy="168" r="10" fill="#c4532a"/><circle cx="402" cy="168" r="10" fill="#ffe3c2" stroke="#3b2314" stroke-width="3"/>
+<circle cx="310" cy="196" r="2.8" fill="#3b2314"/><circle cx="330" cy="196" r="2.8" fill="#3b2314"/><path d="M313 204q7 5 14 0" fill="none" stroke="#3b2314" stroke-width="2.8" stroke-linecap="round"/><circle cx="301" cy="203" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="339" cy="203" r="5" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="424" y="34" width="180" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="514" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">do they match?</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Reconciliation</text>
+</svg>

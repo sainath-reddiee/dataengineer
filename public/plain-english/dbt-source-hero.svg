@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="dbt-source-hero-title dbt-source-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="dbt-source-hero-title">dbt source — plain-English illustration</title>
+<desc id="dbt-source-hero-desc">A friendly quality, governance &amp; orchestration character for the term dbt source. A declaration in dbt of a raw table loaded by something else.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="97" cy="253" r="4" fill="#c4532a" opacity=".5"/><circle cx="68" cy="63" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="334" cy="264" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="187" cy="334" r="4" fill="#c4532a" opacity=".5"/><circle cx="393" cy="163" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="496" cy="366" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="268" cy="77" r="4" fill="#c4532a" opacity=".5"/><circle cx="434" cy="144" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="237" cy="229" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="418" cy="150" r="4" fill="#c4532a" opacity=".5"/><circle cx="229" cy="185" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="134" cy="279" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="367" cy="201" r="4" fill="#c4532a" opacity=".5"/><circle cx="483" cy="56" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="314" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="193" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">QUALITY, GOVERNANCE &amp; ORCHESTRATION</text>
+<g transform="rotate(0 320 235)">
+<path d="M320 140l92 34v74q0 72-92 104-92-32-92-104v-74z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><path d="M272 246l34 34 66-72" fill="none" stroke="#c4532a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="238" cy="168" r="10" fill="#c4532a"/><circle cx="402" cy="168" r="10" fill="#ffe3c2" stroke="#3b2314" stroke-width="3"/>
+<circle cx="310" cy="196" r="2.8" fill="#3b2314"/><circle cx="330" cy="196" r="2.8" fill="#3b2314"/><path d="M313 204q7 5 14 0" fill="none" stroke="#3b2314" stroke-width="2.8" stroke-linecap="round"/><circle cx="301" cy="203" r="5" fill="#ffb4a2" opacity=".8"/><circle cx="339" cy="203" r="5" fill="#ffb4a2" opacity=".8"/>
+<circle cx="452" cy="186" r="27" fill="#fffdf6" stroke="#3b2314" stroke-width="4"/><path d="M438 186l10 11 19-22" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect x="413" y="34" width="191" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="508" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">declare the raw</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >dbt source</text>
+</svg>

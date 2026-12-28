@@ -15,6 +15,13 @@ export const PLAIN_ENGLISH_SHELVES = [
   { id: 'git-shipping', name: 'Git & shipping', blurb: 'Saving work, sharing it, and putting it live.' },
   { id: 'cloud-infra', name: 'Cloud & computers', blurb: 'Where programs actually live and run.' },
   { id: 'data-formats', name: 'Data & files', blurb: 'Shapes data takes, and keeping it safe.' },
+  { id: 'pipelines-ingestion', name: 'Pipelines & ingestion', blurb: 'Getting data in, reliably, again and again.' },
+  { id: 'warehouse-modeling', name: 'Warehouse & modeling', blurb: 'Where data lives and how tables are shaped.' },
+  { id: 'sql-query', name: 'SQL & querying', blurb: 'Asking tables questions, precisely.' },
+  { id: 'streaming-spark-dbt', name: 'Streaming, Spark & dbt', blurb: 'Live events, big compute, and transforms as code.' },
+  { id: 'quality-governance-orchestration', name: 'Quality, governance & orchestration', blurb: 'Trusting data, controlling it, and running it on time.' },
+  { id: 'snowflake-dbt-airflow', name: 'Snowflake, dbt & Airflow', blurb: 'The named tools, in plain words.' },
+  { id: 'aws-bi', name: 'AWS & BI', blurb: 'Cloud services and the numbers businesses watch.' },
 ];
 
 // Cream-cute card pastels (design A), cycled by position on the shelf.
@@ -24,8 +31,8 @@ export const PLAIN_ENGLISH_PASTELS = ['#ffe3c2', '#d9efe8', '#fde8d7', '#e6def7'
 // the section. A term may override either via `illustration` / `diagram`
 // (site-absolute path or URL); unknown terms get the generic slots.
 // Every term ships its own cream-cute hero + diagram-v2 SVG in
-// public/plain-english/ (<slug>-hero.svg / <slug>-diagram.svg, 202 files
-// for 101 terms); a term may still override either path explicitly.
+// public/plain-english/ (<slug>-hero.svg / <slug>-diagram.svg, 502 files
+// for 251 terms); a term may still override either path explicitly.
 const artFor = (slug) => (slug ? {
   illustration: `/plain-english/${slug}-hero.svg`,
   diagram: `/plain-english/${slug}-diagram.svg`,

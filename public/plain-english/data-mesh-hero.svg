@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="data-mesh-hero-title data-mesh-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="data-mesh-hero-title">Data mesh — plain-English illustration</title>
+<desc id="data-mesh-hero-desc">A friendly aws &amp; bi character for the term Data mesh. Data mesh is an organisational approach where domain teams own their data as products on a shared…</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="409" cy="45" r="4" fill="#c4532a" opacity=".5"/><circle cx="224" cy="262" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="412" cy="334" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="506" cy="163" r="4" fill="#c4532a" opacity=".5"/><circle cx="273" cy="231" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="156" cy="375" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="98" cy="213" r="4" fill="#c4532a" opacity=".5"/><circle cx="69" cy="220" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="54" cy="149" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="327" cy="185" r="4" fill="#c4532a" opacity=".5"/><circle cx="183" cy="99" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="111" cy="313" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="355" cy="385" r="4" fill="#c4532a" opacity=".5"/><circle cx="197" cy="124" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="98" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="85" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">AWS &amp; BI</text>
+<g transform="rotate(2 320 235)">
+<path d="M238 196h164l-16 128q-2 16-18 16H272q-16 0-18-16z" fill="#fffdf6" stroke="#3b2314" stroke-width="5" stroke-linejoin="round"/><rect x="226" y="172" width="188" height="28" rx="14" fill="#c4532a" stroke="#3b2314" stroke-width="4"/><rect x="272" y="282" width="22" height="38" fill="#ffe3c2"/><rect x="308" y="258" width="22" height="62" fill="#c4532a"/><rect x="344" y="234" width="22" height="86" fill="#3b2314"/>
+<circle cx="311" cy="216" r="2.4" fill="#3b2314"/><circle cx="329" cy="216" r="2.4" fill="#3b2314"/><path d="M314 223q6 4 13 0" fill="none" stroke="#3b2314" stroke-width="2.4" stroke-linecap="round"/><circle cx="303" cy="222" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="337" cy="222" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M448 158l9 20 22 2-16 15 5 22-20-12-20 12 5-22-16-15 22-2z" fill="#c4532a" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<rect x="446" y="34" width="158" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="525" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">teams own it</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Data mesh</text>
+</svg>

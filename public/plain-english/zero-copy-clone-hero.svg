@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="zero-copy-clone-hero-title zero-copy-clone-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="zero-copy-clone-hero-title">Zero-copy clone — plain-English illustration</title>
+<desc id="zero-copy-clone-hero-desc">A friendly streaming, spark &amp; dbt character for the term Zero-copy clone. An instant copy of a table or database that shares the underlying storage until either side changes.</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="437" cy="113" r="4" fill="#c4532a" opacity=".5"/><circle cx="238" cy="225" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="419" cy="149" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="229" cy="185" r="4" fill="#c4532a" opacity=".5"/><circle cx="414" cy="54" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="507" cy="263" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="273" cy="379" r="4" fill="#c4532a" opacity=".5"/><circle cx="156" cy="74" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="98" cy="130" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="349" cy="272" r="4" fill="#c4532a" opacity=".5"/><circle cx="194" cy="110" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="397" cy="225" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="498" cy="329" r="4" fill="#c4532a" opacity=".5"/><circle cx="549" cy="387" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="210" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="141" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">STREAMING, SPARK &amp; DBT</text>
+<g transform="rotate(0 320 235)">
+<path d="M196 206q42-34 84 0t84 0 84 0" fill="none" stroke="#3b2314" stroke-width="6" stroke-linecap="round"/><path d="M196 258q42-34 84 0t84 0 84 0" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round"/><path d="M196 310q42-34 84 0t84 0 84 0" fill="none" stroke="#3b2314" stroke-width="6" stroke-linecap="round" opacity=".45"/><path d="M338 138l-34 58h26l-14 44 52-66h-28l16-36z" fill="#ffe3c2" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="258" cy="232" r="2.6" fill="#3b2314"/><circle cx="278" cy="232" r="2.6" fill="#3b2314"/><path d="M261 240q7 4 14 0" fill="none" stroke="#3b2314" stroke-width="2.6" stroke-linecap="round"/><circle cx="250" cy="239" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="286" cy="239" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="435" y="34" width="169" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="520" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">copy, no copy</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >Zero-copy clone</text>
+</svg>

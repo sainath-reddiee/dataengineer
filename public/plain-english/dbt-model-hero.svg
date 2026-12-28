@@ -1,0 +1,16 @@
+<svg viewBox="0 0 640 440" width="640" height="440" role="img" aria-labelledby="dbt-model-hero-title dbt-model-hero-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="dbt-model-hero-title">dbt model — plain-English illustration</title>
+<desc id="dbt-model-hero-desc">A friendly streaming, spark &amp; dbt character for the term dbt model. A single SELECT statement in dbt that defines a dataset; dbt builds it as a table or view and wires…</desc>
+<rect x="10" y="10" width="620" height="420" rx="34" fill="#fde8d7"/>
+<circle cx="177" cy="293" r="4" fill="#c4532a" opacity=".5"/><circle cx="388" cy="203" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="214" cy="371" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="407" cy="167" r="4" fill="#c4532a" opacity=".5"/><circle cx="503" cy="322" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="551" cy="296" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="295" cy="113" r="4" fill="#c4532a" opacity=".5"/><circle cx="167" cy="344" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="383" cy="299" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="491" cy="203" r="4" fill="#c4532a" opacity=".5"/><circle cx="545" cy="101" r="5" fill="#ffe3c2" opacity=".5"/><circle cx="292" cy="359" r="6" fill="#ffe3c2" opacity=".5"/><circle cx="446" cy="346" r="4" fill="#c4532a" opacity=".5"/><circle cx="523" cy="254" r="5" fill="#ffe3c2" opacity=".5"/>
+<rect x="36" y="34" width="210" height="32" rx="16" fill="#fffdf6" stroke="#3b2314" stroke-width="3"/>
+<text x="141" y="56" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" fill="#c4532a">STREAMING, SPARK &amp; DBT</text>
+<g transform="rotate(0 320 235)">
+<path d="M196 206q42-34 84 0t84 0 84 0" fill="none" stroke="#3b2314" stroke-width="6" stroke-linecap="round"/><path d="M196 258q42-34 84 0t84 0 84 0" fill="none" stroke="#c4532a" stroke-width="6" stroke-linecap="round"/><path d="M196 310q42-34 84 0t84 0 84 0" fill="none" stroke="#3b2314" stroke-width="6" stroke-linecap="round" opacity=".45"/><path d="M338 138l-34 58h26l-14 44 52-66h-28l16-36z" fill="#ffe3c2" stroke="#3b2314" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="258" cy="232" r="2.6" fill="#3b2314"/><circle cx="278" cy="232" r="2.6" fill="#3b2314"/><path d="M261 240q7 4 14 0" fill="none" stroke="#3b2314" stroke-width="2.6" stroke-linecap="round"/><circle cx="250" cy="239" r="4" fill="#ffb4a2" opacity=".8"/><circle cx="286" cy="239" r="4" fill="#ffb4a2" opacity=".8"/>
+<path d="M196 348q60 22 124 6t124-6" fill="none" stroke="#c4532a" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/>
+</g>
+<rect x="468" y="34" width="136" height="46" rx="23" fill="#fffdf6" stroke="#3b2314" stroke-width="3.5"/>
+<text x="536" y="64" text-anchor="middle" font-family="monospace" font-size="16" font-weight="bold" fill="#c4532a">one SELECT</text>
+<text x="320" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="32" font-weight="bold" fill="#3b2314" >dbt model</text>
+</svg>

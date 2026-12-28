@@ -82,9 +82,11 @@ const SECTION_BASE = {
 // instead of raising the budget. Keywords cap kept: error codes live there.
 // Plain English dictionary (28 Dec 2026): 102 new docs took headroom to
 // 8.4 KB; caps trimmed again (excerpt 68->64, headings 82->78).
+// Plain English +150 (28 Dec 2026): 150 more docs took headroom to
+// 1.6 KB; caps trimmed again (excerpt 64->56, headings 78->70).
 const CAPS = {
-  excerpt: 64,
-  headings: 78,
+  excerpt: 56,
+  headings: 70,
   keywords: 56,
   bodyTokens: 10,
 };
