@@ -9,7 +9,7 @@
 // analogy written) get pages/links; planned terms render as shelf chips.
 // Data: src/data/plainEnglish.json, synced from technical-dictionary-terms.json
 // (slug,title,shelf,tldr,analogy,howItWorks,deExample,confusion,goDeeper)
-// by scripts/syncPlainEnglish.js; normalised via @/lib/technicalDictionary.
+// by scripts/syncPlainEnglish.js; normalised via @/lib/plainEnglish.
 import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -18,7 +18,7 @@ import data from '@/data/plainEnglish.json';
 import {
   normaliseTechnicalDictionaryData, technicalDictionaryShelfName, technicalDictionaryText,
   TECHNICAL_DICTIONARY_PASTELS,
-} from '@/lib/technicalDictionary';
+} from '@/lib/plainEnglish';
 import { DarkNewsletterBlock } from '@/components/hybrid';
 import { SITE_CONFIG } from '@/lib/seoConfig';
 
