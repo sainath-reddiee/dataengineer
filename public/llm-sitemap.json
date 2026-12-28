@@ -23,7 +23,7 @@
     "errors": 220,
     "reference": 122,
     "glossary": 239,
-    "plain-english": 252,
+    "technical-dictionary": 252,
     "compare": 170,
     "tools": 121,
     "concepts": 102,
@@ -24055,1766 +24055,1766 @@
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/",
-      "section": "plain-english",
-      "title": "Plain English Tech Dictionary",
+      "url": "https://dataengineerhub.blog/technical-dictionary/",
+      "section": "technical-dictionary",
+      "title": "Technical Dictionary Tech Dictionary",
       "summary": "Tech words explained like a friend would: analogy first, one real-life example, then the precise definition.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/agent/",
-      "section": "plain-english",
-      "title": "Agent in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/agent/",
+      "section": "technical-dictionary",
+      "title": "Agent in Technical Dictionary",
       "summary": "Software that can plan steps, use tools, check results, and keep going toward a goal — not just reply once.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/agents-sdk/",
-      "section": "plain-english",
-      "title": "Agents SDK in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/agents-sdk/",
+      "section": "technical-dictionary",
+      "title": "Agents SDK in Technical Dictionary",
       "summary": "A developer toolkit for building agents: wiring models, tools, handoffs, and guardrails without hand-rolling the loop.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/claude-md/",
-      "section": "plain-english",
-      "title": "CLAUDE.md in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/claude-md/",
+      "section": "technical-dictionary",
+      "title": "CLAUDE.md in Technical Dictionary",
       "summary": "A project instruction file that tells a coding agent how your repo works, every time it starts.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/compaction/",
-      "section": "plain-english",
-      "title": "Compaction in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/compaction/",
+      "section": "technical-dictionary",
+      "title": "Compaction in Technical Dictionary",
       "summary": "Shrinking a long conversation into a summary so work can continue inside a limited context window.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/computer-use/",
-      "section": "plain-english",
-      "title": "Computer use in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/computer-use/",
+      "section": "technical-dictionary",
+      "title": "Computer use in Technical Dictionary",
       "summary": "An agent operating a real screen — seeing pixels, moving a mouse, clicking and typing like a person.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/context-window/",
-      "section": "plain-english",
-      "title": "Context window in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/context-window/",
+      "section": "technical-dictionary",
+      "title": "Context window in Technical Dictionary",
       "summary": "The maximum amount of text a model can consider at once — prompt, files, history, and its reply included.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/embedding/",
-      "section": "plain-english",
-      "title": "Embedding in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/embedding/",
+      "section": "technical-dictionary",
+      "title": "Embedding in Technical Dictionary",
       "summary": "Turning text (or images) into a list of numbers so similar meanings sit close together in space.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/eval-benchmark/",
-      "section": "plain-english",
-      "title": "Evals & benchmarks in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/eval-benchmark/",
+      "section": "technical-dictionary",
+      "title": "Evals & benchmarks in Technical Dictionary",
       "summary": "A repeatable test set with scoring that tells you if an AI system actually got better or just felt better.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/fine-tuning/",
-      "section": "plain-english",
-      "title": "Fine-tuning in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/fine-tuning/",
+      "section": "technical-dictionary",
+      "title": "Fine-tuning in Technical Dictionary",
       "summary": "Further training a base model on your examples so its default behaviour shifts toward your task or style.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/guardrails/",
-      "section": "plain-english",
-      "title": "Guardrails in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/guardrails/",
+      "section": "technical-dictionary",
+      "title": "Guardrails in Technical Dictionary",
       "summary": "Checks and limits around an AI system that block, rewrite, or escalate unsafe or off-policy inputs and outputs.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/hallucination/",
-      "section": "plain-english",
-      "title": "Hallucination in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/hallucination/",
+      "section": "technical-dictionary",
+      "title": "Hallucination in Technical Dictionary",
       "summary": "When a model states something false with the same fluency as something true — invented facts, APIs, or citations.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/harness/",
-      "section": "plain-english",
-      "title": "Harness in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/harness/",
+      "section": "technical-dictionary",
+      "title": "Harness in Technical Dictionary",
       "summary": "The surrounding software that runs a model as an agent: loop, tools, permissions, context handling, and UI.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/inference/",
-      "section": "plain-english",
-      "title": "Inference in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/inference/",
+      "section": "technical-dictionary",
+      "title": "Inference in Technical Dictionary",
       "summary": "Running a trained model to produce an output — the everyday 'using AI' step, as opposed to training it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/mcp/",
-      "section": "plain-english",
-      "title": "MCP in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/mcp/",
+      "section": "technical-dictionary",
+      "title": "MCP in Technical Dictionary",
       "summary": "A shared standard that lets an AI host discover what tools a service offers and call them in one agreed format.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/multimodal/",
-      "section": "plain-english",
-      "title": "Multimodal in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/multimodal/",
+      "section": "technical-dictionary",
+      "title": "Multimodal in Technical Dictionary",
       "summary": "A model that can take in or produce more than text — images, audio, video, documents — in one conversation.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/progressive-disclosure/",
-      "section": "plain-english",
-      "title": "Progressive disclosure in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/progressive-disclosure/",
+      "section": "technical-dictionary",
+      "title": "Progressive disclosure in Technical Dictionary",
       "summary": "Showing only the detail needed now, with deeper layers available on demand instead of all upfront.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/prompt-caching/",
-      "section": "plain-english",
-      "title": "Prompt caching in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/prompt-caching/",
+      "section": "technical-dictionary",
+      "title": "Prompt caching in Technical Dictionary",
       "summary": "Reusing the processed form of a repeated prompt prefix so later calls are faster and cheaper.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/prompt-injection/",
-      "section": "plain-english",
-      "title": "Prompt injection in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/prompt-injection/",
+      "section": "technical-dictionary",
+      "title": "Prompt injection in Technical Dictionary",
       "summary": "Malicious or accidental instructions hidden in content the model reads, trying to override its real instructions.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/rag/",
-      "section": "plain-english",
-      "title": "RAG in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/rag/",
+      "section": "technical-dictionary",
+      "title": "RAG in Technical Dictionary",
       "summary": "Fetching relevant documents first, then asking the model to answer using them — grounding generation in your sources.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/reasoning/",
-      "section": "plain-english",
-      "title": "Reasoning in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/reasoning/",
+      "section": "technical-dictionary",
+      "title": "Reasoning in Technical Dictionary",
       "summary": "The model working through intermediate steps before answering, instead of blurting the first plausible reply.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/session/",
-      "section": "plain-english",
-      "title": "Session in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/session/",
+      "section": "technical-dictionary",
+      "title": "Session in Technical Dictionary",
       "summary": "One continuous interaction with an agent — its history, state, and context from start until you end or reset it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/skill/",
-      "section": "plain-english",
-      "title": "Skill in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/skill/",
+      "section": "technical-dictionary",
+      "title": "Skill in Technical Dictionary",
       "summary": "A packaged set of instructions (and often scripts/resources) that teaches an agent how to do a specific job well.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/slash-command/",
-      "section": "plain-english",
-      "title": "Slash command in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/slash-command/",
+      "section": "technical-dictionary",
+      "title": "Slash command in Technical Dictionary",
       "summary": "A typed shortcut starting with / that triggers a predefined agent action or prompt template.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/system-prompt/",
-      "section": "plain-english",
-      "title": "System prompt in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/system-prompt/",
+      "section": "technical-dictionary",
+      "title": "System prompt in Technical Dictionary",
       "summary": "The standing instructions set by the developer that frame the model's role, rules, and style for every reply.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/temperature/",
-      "section": "plain-english",
-      "title": "Temperature in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/temperature/",
+      "section": "technical-dictionary",
+      "title": "Temperature in Technical Dictionary",
       "summary": "A dial controlling how random a model's word choices are: low for predictable, high for varied.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/token/",
-      "section": "plain-english",
-      "title": "Token in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/token/",
+      "section": "technical-dictionary",
+      "title": "Token in Technical Dictionary",
       "summary": "The chunk of text a language model reads and writes; roughly three-quarters of a word in English.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/tool-function-calling/",
-      "section": "plain-english",
-      "title": "Tool / function calling in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/tool-function-calling/",
+      "section": "technical-dictionary",
+      "title": "Tool / function calling in Technical Dictionary",
       "summary": "A model requesting that your code run a defined function with structured arguments, then using the result.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/vector-database/",
-      "section": "plain-english",
-      "title": "Vector database in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/vector-database/",
+      "section": "technical-dictionary",
+      "title": "Vector database in Technical Dictionary",
       "summary": "A database storing embeddings and finding items by similarity rather than exact match.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/voice-agents/",
-      "section": "plain-english",
-      "title": "Voice agents in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/voice-agents/",
+      "section": "technical-dictionary",
+      "title": "Voice agents in Technical Dictionary",
       "summary": "AI systems that hold spoken conversations: speech-to-text, reasoning, and text-to-speech in a loop.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/api/",
-      "section": "plain-english",
-      "title": "API in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/api/",
+      "section": "technical-dictionary",
+      "title": "API in Technical Dictionary",
       "summary": "A published contract that lets one program request data or an action from another, without touching its internals.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/cookie/",
-      "section": "plain-english",
-      "title": "Cookie in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/cookie/",
+      "section": "technical-dictionary",
+      "title": "Cookie in Technical Dictionary",
       "summary": "A small piece of data a server asks the browser to store and send back on later requests.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/cors/",
-      "section": "plain-english",
-      "title": "CORS in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/cors/",
+      "section": "technical-dictionary",
+      "title": "CORS in Technical Dictionary",
       "summary": "Browser rules deciding whether a web page may call APIs on a different origin.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/endpoint/",
-      "section": "plain-english",
-      "title": "Endpoint in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/endpoint/",
+      "section": "technical-dictionary",
+      "title": "Endpoint in Technical Dictionary",
       "summary": "An endpoint is a specific addressable location in an API where a particular operation can be reached.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/frontend-backend/",
-      "section": "plain-english",
-      "title": "Frontend vs backend in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/frontend-backend/",
+      "section": "technical-dictionary",
+      "title": "Frontend vs backend in Technical Dictionary",
       "summary": "The frontend is the part of an app users see and interact with; the backend is the server-side logic, data, and integrations behind it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/http-methods/",
-      "section": "plain-english",
-      "title": "HTTP methods in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/http-methods/",
+      "section": "technical-dictionary",
+      "title": "HTTP methods in Technical Dictionary",
       "summary": "HTTP methods (verbs) declare the intent of a request: read, create, update, or delete a resource.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/latency/",
-      "section": "plain-english",
-      "title": "Latency in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/latency/",
+      "section": "technical-dictionary",
+      "title": "Latency in Technical Dictionary",
       "summary": "The delay between requesting something and getting the response.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/oauth-agent-identity/",
-      "section": "plain-english",
-      "title": "OAuth & agent identity in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/oauth-agent-identity/",
+      "section": "technical-dictionary",
+      "title": "OAuth & agent identity in Technical Dictionary",
       "summary": "OAuth is a framework for delegated access: an app or agent gets a limited, expiring token to act on someone's behalf, without holding their password.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/rate-limit/",
-      "section": "plain-english",
-      "title": "Rate limit in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/rate-limit/",
+      "section": "technical-dictionary",
+      "title": "Rate limit in Technical Dictionary",
       "summary": "An enforced ceiling on request volume per client within a time window.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/rest-api/",
-      "section": "plain-english",
-      "title": "REST API in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/rest-api/",
+      "section": "technical-dictionary",
+      "title": "REST API in Technical Dictionary",
       "summary": "REST is a style for designing HTTP APIs around resources (things) manipulated with standard methods and stateless requests.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/sdk/",
-      "section": "plain-english",
-      "title": "SDK in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/sdk/",
+      "section": "technical-dictionary",
+      "title": "SDK in Technical Dictionary",
       "summary": "An SDK is a packaged set of libraries, tools, and docs that makes it easier to build software against a particular platform or API.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/webhook/",
-      "section": "plain-english",
-      "title": "Webhook in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/webhook/",
+      "section": "technical-dictionary",
+      "title": "Webhook in Technical Dictionary",
       "summary": "A webhook is an automatic HTTP callback: one system sends a message to a URL you control when an event happens.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/async/",
-      "section": "plain-english",
-      "title": "Async in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/async/",
+      "section": "technical-dictionary",
+      "title": "Async in Technical Dictionary",
       "summary": "Async means starting work without blocking on its completion; results are collected later via callbacks, promises, events, or polling.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/bug/",
-      "section": "plain-english",
-      "title": "Bug in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/bug/",
+      "section": "technical-dictionary",
+      "title": "Bug in Technical Dictionary",
       "summary": "A defect where software behaves differently from what was intended or reasonably expected.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/build-compile/",
-      "section": "plain-english",
-      "title": "Build & compile in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/build-compile/",
+      "section": "technical-dictionary",
+      "title": "Build & compile in Technical Dictionary",
       "summary": "Turning human-written source into the packaged form a machine runs, checking it on the way.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/cli/",
-      "section": "plain-english",
-      "title": "CLI in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/cli/",
+      "section": "technical-dictionary",
+      "title": "CLI in Technical Dictionary",
       "summary": "A CLI is a text-based way to run programs by typing commands with arguments and flags, instead of clicking through a graphical interface.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dependency-package/",
-      "section": "plain-english",
-      "title": "Dependencies & packages in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dependency-package/",
+      "section": "technical-dictionary",
+      "title": "Dependencies & packages in Technical Dictionary",
       "summary": "A dependency is external code your project relies on; a package is how it is bundled and versioned.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dry/",
-      "section": "plain-english",
-      "title": "DRY in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dry/",
+      "section": "technical-dictionary",
+      "title": "DRY in Technical Dictionary",
       "summary": "Every piece of knowledge should have one authoritative home in the system.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/kiss/",
-      "section": "plain-english",
-      "title": "KISS in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/kiss/",
+      "section": "technical-dictionary",
+      "title": "KISS in Technical Dictionary",
       "summary": "Prefer the simplest design that solves the problem correctly.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/markdown/",
-      "section": "plain-english",
-      "title": "Markdown in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/markdown/",
+      "section": "technical-dictionary",
+      "title": "Markdown in Technical Dictionary",
       "summary": "Plain-text formatting using symbols like # and ** that renders into styled documents.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/patch/",
-      "section": "plain-english",
-      "title": "Patch in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/patch/",
+      "section": "technical-dictionary",
+      "title": "Patch in Technical Dictionary",
       "summary": "A small, targeted fix applied to existing software, often urgently.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/refactoring/",
-      "section": "plain-english",
-      "title": "Refactoring in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/refactoring/",
+      "section": "technical-dictionary",
+      "title": "Refactoring in Technical Dictionary",
       "summary": "Restructuring code without changing what it does, to make it easier to change next time.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/stack-trace/",
-      "section": "plain-english",
-      "title": "Stack trace in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/stack-trace/",
+      "section": "technical-dictionary",
+      "title": "Stack trace in Technical Dictionary",
       "summary": "The list of function calls active when an error occurred, innermost first.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/technical-debt/",
-      "section": "plain-english",
-      "title": "Technical debt in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/technical-debt/",
+      "section": "technical-dictionary",
+      "title": "Technical debt in Technical Dictionary",
       "summary": "Shortcuts taken now that make future changes slower until repaid.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/test-unit-test/",
-      "section": "plain-english",
-      "title": "Tests & unit tests in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/test-unit-test/",
+      "section": "technical-dictionary",
+      "title": "Tests & unit tests in Technical Dictionary",
       "summary": "An automated check that a small piece of code does what it should, run repeatedly.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/type-type-error/",
-      "section": "plain-english",
-      "title": "Type & type errors in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/type-type-error/",
+      "section": "technical-dictionary",
+      "title": "Type & type errors in Technical Dictionary",
       "summary": "A type is the kind of value something is; a type error is using a value as the wrong kind.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/vibe-coding/",
-      "section": "plain-english",
-      "title": "Vibe coding in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/vibe-coding/",
+      "section": "technical-dictionary",
+      "title": "Vibe coding in Technical Dictionary",
       "summary": "Building software by describing intent to an AI and iterating on what it generates, often without reading every line.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/yagni/",
-      "section": "plain-english",
-      "title": "YAGNI in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/yagni/",
+      "section": "technical-dictionary",
+      "title": "YAGNI in Technical Dictionary",
       "summary": "Don't build features or flexibility until a real need exists.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/branch/",
-      "section": "plain-english",
-      "title": "Branch in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/branch/",
+      "section": "technical-dictionary",
+      "title": "Branch in Technical Dictionary",
       "summary": "A parallel line of work that leaves the main line untouched until you merge it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/ci-cd/",
-      "section": "plain-english",
-      "title": "CI/CD in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/ci-cd/",
+      "section": "technical-dictionary",
+      "title": "CI/CD in Technical Dictionary",
       "summary": "Continuous integration tests every change automatically; continuous delivery/deployment ships passing changes automatically.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/commit/",
-      "section": "plain-english",
-      "title": "Commit in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/commit/",
+      "section": "technical-dictionary",
+      "title": "Commit in Technical Dictionary",
       "summary": "One saved snapshot of changes, with a message explaining why.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/deploy/",
-      "section": "plain-english",
-      "title": "Deploy in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/deploy/",
+      "section": "technical-dictionary",
+      "title": "Deploy in Technical Dictionary",
       "summary": "To deploy is to release a version of software or data logic into an environment where it actually runs for users or pipelines.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/feature-flag/",
-      "section": "plain-english",
-      "title": "Feature flag in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/feature-flag/",
+      "section": "technical-dictionary",
+      "title": "Feature flag in Technical Dictionary",
       "summary": "A switch in code or config that turns a feature on or off without redeploying.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/fork/",
-      "section": "plain-english",
-      "title": "Fork in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/fork/",
+      "section": "technical-dictionary",
+      "title": "Fork in Technical Dictionary",
       "summary": "Your own copy of someone else's repository, where you can change anything without affecting the original.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/git-version-control/",
-      "section": "plain-english",
-      "title": "Git & version control in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/git-version-control/",
+      "section": "technical-dictionary",
+      "title": "Git & version control in Technical Dictionary",
       "summary": "A system that records every change to files so any earlier state can be recovered and compared.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/github/",
-      "section": "plain-english",
-      "title": "GitHub in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/github/",
+      "section": "technical-dictionary",
+      "title": "GitHub in Technical Dictionary",
       "summary": "A hosting and collaboration platform built around Git repositories.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/merge-merge-conflict/",
-      "section": "plain-english",
-      "title": "Merge & merge conflicts in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/merge-merge-conflict/",
+      "section": "technical-dictionary",
+      "title": "Merge & merge conflicts in Technical Dictionary",
       "summary": "Merging combines two branches; a conflict is where both changed the same lines and a human must decide.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/open-source/",
-      "section": "plain-english",
-      "title": "Open source in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/open-source/",
+      "section": "technical-dictionary",
+      "title": "Open source in Technical Dictionary",
       "summary": "Software whose source code is public under a licence letting others use, modify, and share it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/pull-request/",
-      "section": "plain-english",
-      "title": "Pull request in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/pull-request/",
+      "section": "technical-dictionary",
+      "title": "Pull request in Technical Dictionary",
       "summary": "A proposal to merge one branch into another, opened for review and automated checks.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/rollback/",
-      "section": "plain-english",
-      "title": "Rollback in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/rollback/",
+      "section": "technical-dictionary",
+      "title": "Rollback in Technical Dictionary",
       "summary": "Returning a system to a previous known-good version after a bad change.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/staging-vs-production/",
-      "section": "plain-english",
-      "title": "Staging vs production in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/staging-vs-production/",
+      "section": "technical-dictionary",
+      "title": "Staging vs production in Technical Dictionary",
       "summary": "Staging is a rehearsal environment resembling production; production is the real system serving real users and data.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/cache/",
-      "section": "plain-english",
-      "title": "Cache in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/cache/",
+      "section": "technical-dictionary",
+      "title": "Cache in Technical Dictionary",
       "summary": "A fast, temporary copy of data kept close to avoid recomputing or refetching it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/cdn/",
-      "section": "plain-english",
-      "title": "CDN in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/cdn/",
+      "section": "technical-dictionary",
+      "title": "CDN in Technical Dictionary",
       "summary": "A CDN caches copies of content on servers near users, so requests are served faster and origin servers carry less load.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/container-docker/",
-      "section": "plain-english",
-      "title": "Containers & Docker in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/container-docker/",
+      "section": "technical-dictionary",
+      "title": "Containers & Docker in Technical Dictionary",
       "summary": "A packaged unit bundling code with its runtime and dependencies so it runs the same anywhere.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/cron-job/",
-      "section": "plain-english",
-      "title": "Cron job in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/cron-job/",
+      "section": "technical-dictionary",
+      "title": "Cron job in Technical Dictionary",
       "summary": "A cron job is a task scheduled to run automatically at specified times using the cron time format.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/daemon/",
-      "section": "plain-english",
-      "title": "Daemon in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/daemon/",
+      "section": "technical-dictionary",
+      "title": "Daemon in Technical Dictionary",
       "summary": "A background process that runs continuously, waiting to serve requests or do periodic work.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/database/",
-      "section": "plain-english",
-      "title": "Database in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/database/",
+      "section": "technical-dictionary",
+      "title": "Database in Technical Dictionary",
       "summary": "A database is an organised system for storing data so it can be queried, updated, and kept consistent by many users at once.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dns/",
-      "section": "plain-english",
-      "title": "DNS in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dns/",
+      "section": "technical-dictionary",
+      "title": "DNS in Technical Dictionary",
       "summary": "DNS translates human-readable domain names into the IP addresses computers use to reach each other.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/edge/",
-      "section": "plain-english",
-      "title": "Edge in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/edge/",
+      "section": "technical-dictionary",
+      "title": "Edge in Technical Dictionary",
       "summary": "Edge computing runs code or caching close to where requests originate, reducing latency and origin load.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/headless/",
-      "section": "plain-english",
-      "title": "Headless in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/headless/",
+      "section": "technical-dictionary",
+      "title": "Headless in Technical Dictionary",
       "summary": "Headless means running software without a graphical user interface, driven instead by commands, APIs, or automation.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/job/",
-      "section": "plain-english",
-      "title": "Job in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/job/",
+      "section": "technical-dictionary",
+      "title": "Job in Technical Dictionary",
       "summary": "One defined unit of scheduled or background work with a start, end, and outcome.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/localhost/",
-      "section": "plain-english",
-      "title": "Localhost in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/localhost/",
+      "section": "technical-dictionary",
+      "title": "Localhost in Technical Dictionary",
       "summary": "Localhost is the hostname that points back to your own computer, used to run and test services locally.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/object-storage/",
-      "section": "plain-english",
-      "title": "Object storage in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/object-storage/",
+      "section": "technical-dictionary",
+      "title": "Object storage in Technical Dictionary",
       "summary": "Object storage keeps data as whole objects (files plus metadata) in buckets, addressed by keys, built for cheap durability at huge scale.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/process/",
-      "section": "plain-english",
-      "title": "Process in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/process/",
+      "section": "technical-dictionary",
+      "title": "Process in Technical Dictionary",
       "summary": "A process is a running instance of a program, with its own memory space, managed and isolated by the operating system.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/queue/",
-      "section": "plain-english",
-      "title": "Queue in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/queue/",
+      "section": "technical-dictionary",
+      "title": "Queue in Technical Dictionary",
       "summary": "An ordered buffer where work waits to be processed, decoupling producers from consumers.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/runtime/",
-      "section": "plain-english",
-      "title": "Runtime in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/runtime/",
+      "section": "technical-dictionary",
+      "title": "Runtime in Technical Dictionary",
       "summary": "A runtime is the environment and supporting code that executes a program — interpreter or virtual machine, libraries, memory and process management.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/sandbox/",
-      "section": "plain-english",
-      "title": "Sandbox in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/sandbox/",
+      "section": "technical-dictionary",
+      "title": "Sandbox in Technical Dictionary",
       "summary": "An isolated environment where code or data can be tried without affecting production.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/server/",
-      "section": "plain-english",
-      "title": "Server in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/server/",
+      "section": "technical-dictionary",
+      "title": "Server in Technical Dictionary",
       "summary": "A server is a program (often on a dedicated machine) that listens for requests from clients and responds to them.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/serverless/",
-      "section": "plain-english",
-      "title": "Serverless in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/serverless/",
+      "section": "technical-dictionary",
+      "title": "Serverless in Technical Dictionary",
       "summary": "Serverless lets you run code or queries without managing servers; the provider allocates compute per request or task and bills for use.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/ssh/",
-      "section": "plain-english",
-      "title": "SSH in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/ssh/",
+      "section": "technical-dictionary",
+      "title": "SSH in Technical Dictionary",
       "summary": "A secure protocol for remote login and tunnelling, authenticated by keys.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/state/",
-      "section": "plain-english",
-      "title": "State in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/state/",
+      "section": "technical-dictionary",
+      "title": "State in Technical Dictionary",
       "summary": "The data a system remembers between operations that affects future behaviour.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/the-cloud/",
-      "section": "plain-english",
-      "title": "The cloud in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/the-cloud/",
+      "section": "technical-dictionary",
+      "title": "The cloud in Technical Dictionary",
       "summary": "Computing, storage, and services rented over the internet from a provider's data centres.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/worker/",
-      "section": "plain-english",
-      "title": "Worker in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/worker/",
+      "section": "technical-dictionary",
+      "title": "Worker in Technical Dictionary",
       "summary": "A worker is a process that performs background tasks taken from a queue or schedule, away from the request path.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/env-file/",
-      "section": "plain-english",
-      "title": ".env file in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/env-file/",
+      "section": "technical-dictionary",
+      "title": ".env file in Technical Dictionary",
       "summary": "A .env file stores environment variables — configuration and secrets — as key=value lines that an application reads at startup.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/encryption/",
-      "section": "plain-english",
-      "title": "Encryption in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/encryption/",
+      "section": "technical-dictionary",
+      "title": "Encryption in Technical Dictionary",
       "summary": "Scrambling data with a key so only key-holders can read it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/json/",
-      "section": "plain-english",
-      "title": "JSON in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/json/",
+      "section": "technical-dictionary",
+      "title": "JSON in Technical Dictionary",
       "summary": "A text format for structured data using objects, arrays, strings, numbers, and booleans.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/log/",
-      "section": "plain-english",
-      "title": "Log in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/log/",
+      "section": "technical-dictionary",
+      "title": "Log in Technical Dictionary",
       "summary": "A timestamped record of events a system emits as it runs.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/permission-scope/",
-      "section": "plain-english",
-      "title": "Permission scope in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/permission-scope/",
+      "section": "technical-dictionary",
+      "title": "Permission scope in Technical Dictionary",
       "summary": "The boundary of what an identity or token is allowed to do.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/schema/",
-      "section": "plain-english",
-      "title": "Schema in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/schema/",
+      "section": "technical-dictionary",
+      "title": "Schema in Technical Dictionary",
       "summary": "The defined structure of data: tables, columns, types, and relationships.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/secret/",
-      "section": "plain-english",
-      "title": "Secret in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/secret/",
+      "section": "technical-dictionary",
+      "title": "Secret in Technical Dictionary",
       "summary": "A credential — password, token, key — that must be stored and shared under strict control.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/trace/",
-      "section": "plain-english",
-      "title": "Trace in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/trace/",
+      "section": "technical-dictionary",
+      "title": "Trace in Technical Dictionary",
       "summary": "A recorded path of one request or job as it moves through systems, with timings per step.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/yaml/",
-      "section": "plain-english",
-      "title": "YAML in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/yaml/",
+      "section": "technical-dictionary",
+      "title": "YAML in Technical Dictionary",
       "summary": "A human-friendly text format for configuration using indentation instead of brackets.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/backfill/",
-      "section": "plain-english",
-      "title": "Backfill in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/backfill/",
+      "section": "technical-dictionary",
+      "title": "Backfill in Technical Dictionary",
       "summary": "Reprocessing historical data for a past period — to fill a gap, fix a bug, or apply a new rule to old records.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/batch-processing/",
-      "section": "plain-english",
-      "title": "Batch processing in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/batch-processing/",
+      "section": "technical-dictionary",
+      "title": "Batch processing in Technical Dictionary",
       "summary": "Processing data in grouped chunks on a schedule — hourly, nightly, weekly — rather than one record at a time as it arrives.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/change-data-capture/",
-      "section": "plain-english",
-      "title": "Change data capture (CDC) in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/change-data-capture/",
+      "section": "technical-dictionary",
+      "title": "Change data capture (CDC) in Technical Dictionary",
       "summary": "Capturing inserts, updates and deletes from a source database as they happen, so downstream copies stay in sync without full re-reads.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/checkpoint/",
-      "section": "plain-english",
-      "title": "Checkpoint in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/checkpoint/",
+      "section": "technical-dictionary",
+      "title": "Checkpoint in Technical Dictionary",
       "summary": "A saved snapshot of progress — position and state — that lets a job resume after failure instead of starting over.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-ingestion/",
-      "section": "plain-english",
-      "title": "Data ingestion in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-ingestion/",
+      "section": "technical-dictionary",
+      "title": "Data ingestion in Technical Dictionary",
       "summary": "The process of bringing data from outside systems into your platform, reliably and in a form later steps can work with.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/deduplication/",
-      "section": "plain-english",
-      "title": "Deduplication in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/deduplication/",
+      "section": "technical-dictionary",
+      "title": "Deduplication in Technical Dictionary",
       "summary": "Identifying and removing or collapsing duplicate records so each real-world entity or event is counted once.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/elt/",
-      "section": "plain-english",
-      "title": "ELT in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/elt/",
+      "section": "technical-dictionary",
+      "title": "ELT in Technical Dictionary",
       "summary": "Extract, Load, Transform: land raw data in the warehouse first, then transform it there with SQL or warehouse compute.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/etl/",
-      "section": "plain-english",
-      "title": "ETL in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/etl/",
+      "section": "technical-dictionary",
+      "title": "ETL in Technical Dictionary",
       "summary": "Extract, Transform, Load: pull data from a source, reshape and clean it before loading, then write the finished result into the target.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/exactly-once/",
-      "section": "plain-english",
-      "title": "Exactly-once in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/exactly-once/",
+      "section": "technical-dictionary",
+      "title": "Exactly-once in Technical Dictionary",
       "summary": "A delivery/processing guarantee that each record affects the final result one time only — never lost, never counted twice.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/full-load/",
-      "section": "plain-english",
-      "title": "Full load in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/full-load/",
+      "section": "technical-dictionary",
+      "title": "Full load in Technical Dictionary",
       "summary": "Reloading the entire dataset from scratch and replacing the target, rather than applying only changes.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/idempotency/",
-      "section": "plain-english",
-      "title": "Idempotency in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/idempotency/",
+      "section": "technical-dictionary",
+      "title": "Idempotency in Technical Dictionary",
       "summary": "A property where running the same operation again produces the same result as running it once — retries do not create duplicates or double-count.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/incremental-load/",
-      "section": "plain-english",
-      "title": "Incremental load in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/incremental-load/",
+      "section": "technical-dictionary",
+      "title": "Incremental load in Technical Dictionary",
       "summary": "Loading only the data that is new or changed since the last run, instead of reloading everything every time.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/landing-zone/",
-      "section": "plain-english",
-      "title": "Landing zone in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/landing-zone/",
+      "section": "technical-dictionary",
+      "title": "Landing zone in Technical Dictionary",
       "summary": "The first storage area where incoming data arrives in your platform, before validation, cleaning or modelling.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/late-arriving-data/",
-      "section": "plain-english",
-      "title": "Late-arriving data in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/late-arriving-data/",
+      "section": "technical-dictionary",
+      "title": "Late-arriving data in Technical Dictionary",
       "summary": "Records that show up after the period they belong to has already been processed and reported on.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/pipeline/",
-      "section": "plain-english",
-      "title": "Pipeline in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/pipeline/",
+      "section": "technical-dictionary",
+      "title": "Pipeline in Technical Dictionary",
       "summary": "A repeatable, automated path that moves data from a source through a series of steps to a destination people can use.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/raw-layer/",
-      "section": "plain-english",
-      "title": "Raw layer in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/raw-layer/",
+      "section": "technical-dictionary",
+      "title": "Raw layer in Technical Dictionary",
       "summary": "The stored, faithful copy of source data as it arrived — untransformed except for load metadata — kept as the foundation for rebuilding everything downstream.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/source-system/",
-      "section": "plain-english",
-      "title": "Source system in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/source-system/",
+      "section": "technical-dictionary",
+      "title": "Source system in Technical Dictionary",
       "summary": "The system where data originally lives and is created — the CRM, payment provider, app database — before your pipeline copies it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/staging-area/",
-      "section": "plain-english",
-      "title": "Staging area in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/staging-area/",
+      "section": "technical-dictionary",
+      "title": "Staging area in Technical Dictionary",
       "summary": "A working layer where raw data is cleaned, typed, renamed and lightly standardised before being modelled into final tables.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/stream-processing/",
-      "section": "plain-english",
-      "title": "Stream processing in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/stream-processing/",
+      "section": "technical-dictionary",
+      "title": "Stream processing in Technical Dictionary",
       "summary": "Processing records continuously as they arrive, so results update within seconds or minutes instead of waiting for a scheduled run.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/watermark/",
-      "section": "plain-english",
-      "title": "Watermark in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/watermark/",
+      "section": "technical-dictionary",
+      "title": "Watermark in Technical Dictionary",
       "summary": "A marker of how far processing has progressed — in streaming, the point in event time up to which data is assumed complete.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/bronze-layer/",
-      "section": "plain-english",
-      "title": "Bronze layer in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/bronze-layer/",
+      "section": "technical-dictionary",
+      "title": "Bronze layer in Technical Dictionary",
       "summary": "The raw landing layer: data stored as it arrived from the source, plus ingestion metadata, so nothing is lost and everything downstream can be rebuilt.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-lake/",
-      "section": "plain-english",
-      "title": "Data lake in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-lake/",
+      "section": "technical-dictionary",
+      "title": "Data lake in Technical Dictionary",
       "summary": "Cheap, large-scale storage for raw data in its original formats — files, events, images, logs — kept before anyone decides exactly how it will be modelled.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-mart/",
-      "section": "plain-english",
-      "title": "Data mart in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-mart/",
+      "section": "technical-dictionary",
+      "title": "Data mart in Technical Dictionary",
       "summary": "A subject- or team-focused slice of the warehouse — sales, finance, marketing — modelled for one audience's questions, built from shared conformed data.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-warehouse/",
-      "section": "plain-english",
-      "title": "Data warehouse in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-warehouse/",
+      "section": "technical-dictionary",
+      "title": "Data warehouse in Technical Dictionary",
       "summary": "A central analytical database where data from many source systems is cleaned, modelled, and kept as history so business questions can be answered consistently.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dimension-table/",
-      "section": "plain-english",
-      "title": "Dimension table in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dimension-table/",
+      "section": "technical-dictionary",
+      "title": "Dimension table in Technical Dictionary",
       "summary": "A table describing the who, what, and where behind measurements — customer, product, store, date — with descriptive attributes used to filter and group facts.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/effective-dating/",
-      "section": "plain-english",
-      "title": "Effective dating in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/effective-dating/",
+      "section": "technical-dictionary",
+      "title": "Effective dating in Technical Dictionary",
       "summary": "Stamping rows with the period during which they were valid — valid_from and valid_to — so any point-in-time question can be answered as it stood then.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/fact-table/",
-      "section": "plain-english",
-      "title": "Fact table in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/fact-table/",
+      "section": "technical-dictionary",
+      "title": "Fact table in Technical Dictionary",
       "summary": "A table of measurable business events — orders, clicks, payments — where each row records an event at a declared grain with numeric measures and keys to dimensions.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/gold-layer/",
-      "section": "plain-english",
-      "title": "Gold layer in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/gold-layer/",
+      "section": "technical-dictionary",
+      "title": "Gold layer in Technical Dictionary",
       "summary": "The consumption-ready layer: aggregated, modelled tables shaped for a specific audience — a dashboard, a mart, a feature set — with definitions already applied.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/grain/",
-      "section": "plain-english",
-      "title": "Grain in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/grain/",
+      "section": "technical-dictionary",
+      "title": "Grain in Technical Dictionary",
       "summary": "The precise meaning of one row in a table — what a single row represents — stated before modelling so aggregations do not silently double-count.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/lakehouse/",
-      "section": "plain-english",
-      "title": "Lakehouse in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/lakehouse/",
+      "section": "technical-dictionary",
+      "title": "Lakehouse in Technical Dictionary",
       "summary": "An architecture that puts warehouse-style table management — transactions, schema, time travel — directly on top of lake storage, so one copy serves both raw and curated data.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/medallion-architecture/",
-      "section": "plain-english",
-      "title": "Medallion architecture in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/medallion-architecture/",
+      "section": "technical-dictionary",
+      "title": "Medallion architecture in Technical Dictionary",
       "summary": "A layered pipeline pattern — bronze, silver, gold — where data is progressively cleaned, conformed, and shaped for consumption, each layer with a clear contract.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/metric/",
-      "section": "plain-english",
-      "title": "Metric in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/metric/",
+      "section": "technical-dictionary",
+      "title": "Metric in Technical Dictionary",
       "summary": "A named, defined calculation over data — net revenue, churn rate, conversion — with an explicit formula, grain, filters, and owner, tracked over time.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/natural-key/",
-      "section": "plain-english",
-      "title": "Natural key in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/natural-key/",
+      "section": "technical-dictionary",
+      "title": "Natural key in Technical Dictionary",
       "summary": "The identifier a business or source system already uses for an entity — customer_id, SKU, email — meaningful outside the warehouse, with all its real-world messiness.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/scd-type-1/",
-      "section": "plain-english",
-      "title": "SCD Type 1 in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/scd-type-1/",
+      "section": "technical-dictionary",
+      "title": "SCD Type 1 in Technical Dictionary",
       "summary": "Slowly Changing Dimension Type 1: when a dimension attribute changes, overwrite it — the warehouse keeps only the current value and history is deliberately not preserved.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/scd-type-2/",
-      "section": "plain-english",
-      "title": "SCD Type 2 in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/scd-type-2/",
+      "section": "technical-dictionary",
+      "title": "SCD Type 2 in Technical Dictionary",
       "summary": "Slowly Changing Dimension Type 2: when a tracked attribute changes, close the old dimension row and insert a new version, preserving what was true at the time of each fact.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/semantic-layer/",
-      "section": "plain-english",
-      "title": "Semantic layer in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/semantic-layer/",
+      "section": "technical-dictionary",
+      "title": "Semantic layer in Technical Dictionary",
       "summary": "A shared definitions layer between tables and consumers that declares entities, joins, and metrics once, so every tool computes the same measure the same way.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/silver-layer/",
-      "section": "plain-english",
-      "title": "Silver layer in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/silver-layer/",
+      "section": "technical-dictionary",
+      "title": "Silver layer in Technical Dictionary",
       "summary": "The cleaned, conformed layer where raw data is typed, deduplicated, validated, and joined to shared keys so it can be trusted and reused.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/snowflake-schema/",
-      "section": "plain-english",
-      "title": "Snowflake schema in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/snowflake-schema/",
+      "section": "technical-dictionary",
+      "title": "Snowflake schema in Technical Dictionary",
       "summary": "A star schema variant where dimensions are normalised into sub-tables — product to category to department — reducing repetition at the cost of more joins.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/star-schema/",
-      "section": "plain-english",
-      "title": "Star schema in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/star-schema/",
+      "section": "technical-dictionary",
+      "title": "Star schema in Technical Dictionary",
       "summary": "A modelling layout with one central fact table joined directly to denormalised dimension tables, so analytical queries are simple, fast, and readable.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/surrogate-key/",
-      "section": "plain-english",
-      "title": "Surrogate key in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/surrogate-key/",
+      "section": "technical-dictionary",
+      "title": "Surrogate key in Technical Dictionary",
       "summary": "A warehouse-generated identifier for a dimension row, invented by the pipeline so joins stay stable even when source-system keys change, clash, or repeat over time.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/aggregation/",
-      "section": "plain-english",
-      "title": "Aggregation in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/aggregation/",
+      "section": "technical-dictionary",
+      "title": "Aggregation in Technical Dictionary",
       "summary": "Collapsing many rows into summary values — sums, counts, averages — usually one result row per group.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/anti-join/",
-      "section": "plain-english",
-      "title": "Anti-join in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/anti-join/",
+      "section": "technical-dictionary",
+      "title": "Anti-join in Technical Dictionary",
       "summary": "A join pattern that returns rows from the left table that have no match in the right table.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/case-expression/",
-      "section": "plain-english",
-      "title": "CASE expression in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/case-expression/",
+      "section": "technical-dictionary",
+      "title": "CASE expression in Technical Dictionary",
       "summary": "SQL's if-then-else: it tests conditions in order and returns the value for the first one that is true.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/clustering/",
-      "section": "plain-english",
-      "title": "Clustering in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/clustering/",
+      "section": "technical-dictionary",
+      "title": "Clustering in Technical Dictionary",
       "summary": "Organising stored rows so that rows with similar key values sit physically together, letting the engine skip irrelevant storage blocks.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/coalesce/",
-      "section": "plain-english",
-      "title": "COALESCE in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/coalesce/",
+      "section": "technical-dictionary",
+      "title": "COALESCE in Technical Dictionary",
       "summary": "A function that returns the first non-NULL value from its list of arguments.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/common-table-expression/",
-      "section": "plain-english",
-      "title": "Common table expression (CTE) in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/common-table-expression/",
+      "section": "technical-dictionary",
+      "title": "Common table expression (CTE) in Technical Dictionary",
       "summary": "A named, temporary result defined at the top of a query with WITH, so the main query can read it like a table.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/database-index/",
-      "section": "plain-english",
-      "title": "Database index in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/database-index/",
+      "section": "technical-dictionary",
+      "title": "Database index in Technical Dictionary",
       "summary": "A separate lookup structure that lets the database find rows by a column's values without scanning the whole table, at the cost of storage and slower writes.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/database-view/",
-      "section": "plain-english",
-      "title": "Database view in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/database-view/",
+      "section": "technical-dictionary",
+      "title": "Database view in Technical Dictionary",
       "summary": "A saved query that behaves like a table when you select from it, but stores no rows of its own.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/date-trunc/",
-      "section": "plain-english",
-      "title": "DATE_TRUNC in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/date-trunc/",
+      "section": "technical-dictionary",
+      "title": "DATE_TRUNC in Technical Dictionary",
       "summary": "A function that chops a timestamp down to a chosen granularity — day, week, month — by zeroing everything smaller.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/execution-plan/",
-      "section": "plain-english",
-      "title": "Execution plan in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/execution-plan/",
+      "section": "technical-dictionary",
+      "title": "Execution plan in Technical Dictionary",
       "summary": "The step-by-step strategy the database chooses to run a query — scan order, join methods, sorting — decided by the optimiser before execution.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/foreign-key/",
-      "section": "plain-english",
-      "title": "Foreign key in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/foreign-key/",
+      "section": "technical-dictionary",
+      "title": "Foreign key in Technical Dictionary",
       "summary": "A column whose values must match primary key values in another table, linking rows across tables and preventing orphan references.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/group-by/",
-      "section": "plain-english",
-      "title": "Group by in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/group-by/",
+      "section": "technical-dictionary",
+      "title": "Group by in Technical Dictionary",
       "summary": "The clause that buckets rows sharing the same key values so aggregates are computed per bucket, one output row per group.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/join-types/",
-      "section": "plain-english",
-      "title": "Join types in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/join-types/",
+      "section": "technical-dictionary",
+      "title": "Join types in Technical Dictionary",
       "summary": "The rules for combining rows from two tables: which matches are kept, and what happens to rows with no match on one side.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/lateral-join/",
-      "section": "plain-english",
-      "title": "Lateral join in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/lateral-join/",
+      "section": "technical-dictionary",
+      "title": "Lateral join in Technical Dictionary",
       "summary": "A join where the right-hand subquery or function can reference columns from the left-hand row, so it runs per row.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/lead-lag-functions/",
-      "section": "plain-english",
-      "title": "LEAD and LAG functions in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/lead-lag-functions/",
+      "section": "technical-dictionary",
+      "title": "LEAD and LAG functions in Technical Dictionary",
       "summary": "Window functions that peek at a value from the next row (LEAD) or previous row (LAG) in an ordered partition.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/materialized-view/",
-      "section": "plain-english",
-      "title": "Materialized view in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/materialized-view/",
+      "section": "technical-dictionary",
+      "title": "Materialized view in Technical Dictionary",
       "summary": "A stored copy of a query's result, refreshed on a schedule or on change, so readers query precomputed rows instead of re-running the query.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/merge-statement/",
-      "section": "plain-english",
-      "title": "MERGE statement in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/merge-statement/",
+      "section": "technical-dictionary",
+      "title": "MERGE statement in Technical Dictionary",
       "summary": "A single statement that inserts, updates or deletes rows in a target table based on whether they match a source.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/null-value/",
-      "section": "plain-english",
-      "title": "Null value in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/null-value/",
+      "section": "technical-dictionary",
+      "title": "Null value in Technical Dictionary",
       "summary": "SQL's marker for missing or unknown data — not zero, not empty text, and it behaves unlike any real value in comparisons.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/partition-pruning/",
-      "section": "plain-english",
-      "title": "Partition pruning in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/partition-pruning/",
+      "section": "technical-dictionary",
+      "title": "Partition pruning in Technical Dictionary",
       "summary": "The engine skipping whole partitions or storage blocks that cannot contain rows matching the query's filter.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/pivot/",
-      "section": "plain-english",
-      "title": "Pivot in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/pivot/",
+      "section": "technical-dictionary",
+      "title": "Pivot in Technical Dictionary",
       "summary": "Turning values that live in rows into columns, so each distinct value becomes its own column.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/primary-key/",
-      "section": "plain-english",
-      "title": "Primary key in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/primary-key/",
+      "section": "technical-dictionary",
+      "title": "Primary key in Technical Dictionary",
       "summary": "The column or columns that uniquely identify each row in a table — no duplicates, no NULLs, one identity per row.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/qualify-clause/",
-      "section": "plain-english",
-      "title": "QUALIFY clause in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/qualify-clause/",
+      "section": "technical-dictionary",
+      "title": "QUALIFY clause in Technical Dictionary",
       "summary": "A clause that filters rows by a window-function result, without wrapping the query in a subquery first.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/query-cost/",
-      "section": "plain-english",
-      "title": "Query cost in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/query-cost/",
+      "section": "technical-dictionary",
+      "title": "Query cost in Technical Dictionary",
       "summary": "What a query actually charges you — compute time, bytes scanned, or credits — driven mostly by how much data it touches and how long it runs.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/query-profile/",
-      "section": "plain-english",
-      "title": "Query profile in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/query-profile/",
+      "section": "technical-dictionary",
+      "title": "Query profile in Technical Dictionary",
       "summary": "The engine's own report of how a query actually ran: time per step, rows scanned, bytes read, spilling, and where the work went.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/rank-and-dense-rank/",
-      "section": "plain-english",
-      "title": "RANK and DENSE_RANK in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/rank-and-dense-rank/",
+      "section": "technical-dictionary",
+      "title": "RANK and DENSE_RANK in Technical Dictionary",
       "summary": "Window functions that position rows by value, giving tied rows the same rank — RANK then skips numbers, DENSE_RANK does not.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/recursive-cte/",
-      "section": "plain-english",
-      "title": "Recursive CTE in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/recursive-cte/",
+      "section": "technical-dictionary",
+      "title": "Recursive CTE in Technical Dictionary",
       "summary": "A common table expression that references itself, walking a hierarchy or sequence one level at a time until nothing new is found.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/row-number/",
-      "section": "plain-english",
-      "title": "ROW_NUMBER in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/row-number/",
+      "section": "technical-dictionary",
+      "title": "ROW_NUMBER in Technical Dictionary",
       "summary": "A window function that stamps each row in a partition with a unique sequential number: 1, 2, 3, and so on.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/semi-join/",
-      "section": "plain-english",
-      "title": "Semi-join in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/semi-join/",
+      "section": "technical-dictionary",
+      "title": "Semi-join in Technical Dictionary",
       "summary": "A join pattern that returns left-table rows having at least one match on the right, without duplicating them.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/spilling/",
-      "section": "plain-english",
-      "title": "Spilling in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/spilling/",
+      "section": "technical-dictionary",
+      "title": "Spilling in Technical Dictionary",
       "summary": "When a query's working data exceeds available memory, the engine writes the overflow to disk and reads it back, slowing execution sharply.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/string-aggregation/",
-      "section": "plain-english",
-      "title": "String aggregation in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/string-aggregation/",
+      "section": "technical-dictionary",
+      "title": "String aggregation in Technical Dictionary",
       "summary": "Combining values from many rows in a group into one delimited string, such as a comma-separated list.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/subquery/",
-      "section": "plain-english",
-      "title": "Subquery in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/subquery/",
+      "section": "technical-dictionary",
+      "title": "Subquery in Technical Dictionary",
       "summary": "A query nested inside another query, whose result feeds the outer query as a value, a list, or a table.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/table-partition/",
-      "section": "plain-english",
-      "title": "Table partition in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/table-partition/",
+      "section": "technical-dictionary",
+      "title": "Table partition in Technical Dictionary",
       "summary": "Splitting one logical table into physical chunks, usually by date, so queries and maintenance touch only the chunks they need.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/type-casting/",
-      "section": "plain-english",
-      "title": "Type casting in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/type-casting/",
+      "section": "technical-dictionary",
+      "title": "Type casting in Technical Dictionary",
       "summary": "Explicitly converting a value from one data type to another, such as text to a number or a timestamp to a date.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/unpivot/",
-      "section": "plain-english",
-      "title": "Unpivot in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/unpivot/",
+      "section": "technical-dictionary",
+      "title": "Unpivot in Technical Dictionary",
       "summary": "Turning columns into rows, so each column name becomes a value in a category column and its cell becomes the value.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/warehouse-credits/",
-      "section": "plain-english",
-      "title": "Warehouse credits in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/warehouse-credits/",
+      "section": "technical-dictionary",
+      "title": "Warehouse credits in Technical Dictionary",
       "summary": "The billing unit for compute in Snowflake-style warehouses: larger warehouses and longer runtimes consume more credits, which convert to money.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/window-frame/",
-      "section": "plain-english",
-      "title": "Window frame in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/window-frame/",
+      "section": "technical-dictionary",
+      "title": "Window frame in Technical Dictionary",
       "summary": "The slice of rows within a window partition that a window function actually looks at for the current row.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/window-function/",
-      "section": "plain-english",
-      "title": "Window function in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/window-function/",
+      "section": "technical-dictionary",
+      "title": "Window function in Technical Dictionary",
       "summary": "A calculation across a set of related rows — ranking, running totals, previous values — that keeps every row instead of collapsing them into one.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/apache-iceberg/",
-      "section": "plain-english",
-      "title": "Apache Iceberg in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/apache-iceberg/",
+      "section": "technical-dictionary",
+      "title": "Apache Iceberg in Technical Dictionary",
       "summary": "An open table format for huge analytic tables, giving ACID transactions, schema evolution, and time travel over files in object storage.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/consumer-group/",
-      "section": "plain-english",
-      "title": "Consumer group in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/consumer-group/",
+      "section": "technical-dictionary",
+      "title": "Consumer group in Technical Dictionary",
       "summary": "A set of Kafka consumers that share the work of reading a topic, with each partition assigned to one member at a time.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-sharing/",
-      "section": "plain-english",
-      "title": "Data sharing in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-sharing/",
+      "section": "technical-dictionary",
+      "title": "Data sharing in Technical Dictionary",
       "summary": "Giving another account or team live, governed access to your tables without copying files or building an extract pipeline.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-skew/",
-      "section": "plain-english",
-      "title": "Data skew in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-skew/",
+      "section": "technical-dictionary",
+      "title": "Data skew in Technical Dictionary",
       "summary": "When a few keys hold a wildly disproportionate share of rows, so one worker does most of the work while others idle.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-model/",
-      "section": "plain-english",
-      "title": "dbt model in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-model/",
+      "section": "technical-dictionary",
+      "title": "dbt model in Technical Dictionary",
       "summary": "A single SELECT statement in dbt that defines a dataset; dbt builds it as a table or view and wires it into the project graph.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-seed/",
-      "section": "plain-english",
-      "title": "dbt seed in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-seed/",
+      "section": "technical-dictionary",
+      "title": "dbt seed in Technical Dictionary",
       "summary": "A small CSV file in a dbt project that dbt loads into the warehouse as a table, for reference data that rarely changes.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/delta-lake/",
-      "section": "plain-english",
-      "title": "Delta Lake in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/delta-lake/",
+      "section": "technical-dictionary",
+      "title": "Delta Lake in Technical Dictionary",
       "summary": "An open table format that adds transactions, versioning, and updates/deletes on top of Parquet files in object storage.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/file-compaction/",
-      "section": "plain-english",
-      "title": "File compaction in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/file-compaction/",
+      "section": "technical-dictionary",
+      "title": "File compaction in Technical Dictionary",
       "summary": "Rewriting many small data files into fewer, larger ones so queries stop drowning in per-file overhead.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/kafka-consumer/",
-      "section": "plain-english",
-      "title": "Kafka consumer in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/kafka-consumer/",
+      "section": "technical-dictionary",
+      "title": "Kafka consumer in Technical Dictionary",
       "summary": "The client that reads records from Kafka partitions, processes them, and commits offsets to mark progress.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/kafka-offset/",
-      "section": "plain-english",
-      "title": "Kafka offset in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/kafka-offset/",
+      "section": "technical-dictionary",
+      "title": "Kafka offset in Technical Dictionary",
       "summary": "The position number of a record within its partition — a bookmark that says how far a consumer has read.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/kafka-partition/",
-      "section": "plain-english",
-      "title": "Kafka partition in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/kafka-partition/",
+      "section": "technical-dictionary",
+      "title": "Kafka partition in Technical Dictionary",
       "summary": "One ordered shard of a Kafka topic; partitions are the unit of parallelism, ordering, and placement in Kafka.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/kafka-producer/",
-      "section": "plain-english",
-      "title": "Kafka producer in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/kafka-producer/",
+      "section": "technical-dictionary",
+      "title": "Kafka producer in Technical Dictionary",
       "summary": "The client that publishes records to Kafka topics, choosing keys, batching for efficiency, and handling delivery guarantees.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/kafka-topic/",
-      "section": "plain-english",
-      "title": "Kafka topic in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/kafka-topic/",
+      "section": "technical-dictionary",
+      "title": "Kafka topic in Technical Dictionary",
       "summary": "A named, append-only stream of related events in Kafka that producers write to and consumers read from.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/parquet/",
-      "section": "plain-english",
-      "title": "Parquet in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/parquet/",
+      "section": "technical-dictionary",
+      "title": "Parquet in Technical Dictionary",
       "summary": "A columnar file format that stores each column together, compressed, so analytical queries read only the columns they need.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/spark-driver/",
-      "section": "plain-english",
-      "title": "Spark driver in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/spark-driver/",
+      "section": "technical-dictionary",
+      "title": "Spark driver in Technical Dictionary",
       "summary": "The process that runs your Spark program, plans the work into stages and tasks, and coordinates the executors.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/spark-executor/",
-      "section": "plain-english",
-      "title": "Spark executor in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/spark-executor/",
+      "section": "technical-dictionary",
+      "title": "Spark executor in Technical Dictionary",
       "summary": "A worker process that runs Spark tasks, holds data partitions in memory or on disk, and reports results back.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/spark-shuffle/",
-      "section": "plain-english",
-      "title": "Spark shuffle in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/spark-shuffle/",
+      "section": "technical-dictionary",
+      "title": "Spark shuffle in Technical Dictionary",
       "summary": "The expensive step where Spark redistributes data across executors so records with the same key end up together.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/time-travel/",
-      "section": "plain-english",
-      "title": "Time travel (data) in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/time-travel/",
+      "section": "technical-dictionary",
+      "title": "Time travel (data) in Technical Dictionary",
       "summary": "Querying a table exactly as it looked at an earlier version or timestamp, using its retained history.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/vacuum-table/",
-      "section": "plain-english",
-      "title": "VACUUM (table cleanup) in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/vacuum-table/",
+      "section": "technical-dictionary",
+      "title": "VACUUM (table cleanup) in Technical Dictionary",
       "summary": "The cleanup step that permanently deletes data files no longer referenced by a table's current or retained versions.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/zero-copy-clone/",
-      "section": "plain-english",
-      "title": "Zero-copy clone in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/zero-copy-clone/",
+      "section": "technical-dictionary",
+      "title": "Zero-copy clone in Technical Dictionary",
       "summary": "An instant copy of a table or database that shares the underlying storage until either side changes, so it costs almost nothing to create.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/airflow-operator/",
-      "section": "plain-english",
-      "title": "Airflow operator in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/airflow-operator/",
+      "section": "technical-dictionary",
+      "title": "Airflow operator in Technical Dictionary",
       "summary": "A reusable template for one kind of task in Airflow — run this SQL, call this API, execute this Python — instantiated with your parameters.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/airflow-sensor/",
-      "section": "plain-english",
-      "title": "Airflow sensor in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/airflow-sensor/",
+      "section": "technical-dictionary",
+      "title": "Airflow sensor in Technical Dictionary",
       "summary": "A special Airflow task that waits for a condition — a file arriving, a table landing, another DAG finishing — before letting downstream tasks run.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dag/",
-      "section": "plain-english",
-      "title": "DAG in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dag/",
+      "section": "technical-dictionary",
+      "title": "DAG in Technical Dictionary",
       "summary": "A directed acyclic graph: tasks as nodes, dependencies as arrows, with no cycles — so there is always a valid order to run things in.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-catalog/",
-      "section": "plain-english",
-      "title": "Data catalog in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-catalog/",
+      "section": "technical-dictionary",
+      "title": "Data catalog in Technical Dictionary",
       "summary": "A searchable inventory of an organisation's data assets — tables, dashboards, definitions, owners, and quality signals — so people can find and trust data.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-contract/",
-      "section": "plain-english",
-      "title": "Data contract in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-contract/",
+      "section": "technical-dictionary",
+      "title": "Data contract in Technical Dictionary",
       "summary": "An explicit, versioned agreement between a data producer and its consumers covering schema, semantics, quality, and change policy — enforced, not just documented.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-governance/",
-      "section": "plain-english",
-      "title": "Data governance in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-governance/",
+      "section": "technical-dictionary",
+      "title": "Data governance in Technical Dictionary",
       "summary": "The policies, roles, and processes that decide who may access which data, how quality and definitions are owned, and how compliance is proven.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-lineage/",
-      "section": "plain-english",
-      "title": "Data lineage in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-lineage/",
+      "section": "technical-dictionary",
+      "title": "Data lineage in Technical Dictionary",
       "summary": "The recorded path of data from source to consumption — which tables, models, and dashboards it flowed through, and what transformations touched it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-masking/",
-      "section": "plain-english",
-      "title": "Data masking in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-masking/",
+      "section": "technical-dictionary",
+      "title": "Data masking in Technical Dictionary",
       "summary": "Obscuring sensitive values — showing only part, a scrambled version, or a realistic fake — so data can be used without exposing the real thing.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-quality-check/",
-      "section": "plain-english",
-      "title": "Data quality check in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-quality-check/",
+      "section": "technical-dictionary",
+      "title": "Data quality check in Technical Dictionary",
       "summary": "An automated assertion about data — completeness, uniqueness, validity, freshness, or consistency — run continuously so bad data is caught before consumers are.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-snapshot/",
-      "section": "plain-english",
-      "title": "dbt snapshot in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-snapshot/",
+      "section": "technical-dictionary",
+      "title": "dbt snapshot in Technical Dictionary",
       "summary": "A dbt feature that records how rows in a source table change over time, keeping every historical version instead of only the latest.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-source/",
-      "section": "plain-english",
-      "title": "dbt source in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-source/",
+      "section": "technical-dictionary",
+      "title": "dbt source in Technical Dictionary",
       "summary": "A declaration in dbt of a raw table loaded by something else, so models reference it by name and dbt can track lineage and freshness.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-test/",
-      "section": "plain-english",
-      "title": "dbt test in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-test/",
+      "section": "technical-dictionary",
+      "title": "dbt test in Technical Dictionary",
       "summary": "An automated check on your transformed data — an assertion that fails loudly when rows break a rule you declared.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/freshness-sla/",
-      "section": "plain-english",
-      "title": "Freshness SLA in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/freshness-sla/",
+      "section": "technical-dictionary",
+      "title": "Freshness SLA in Technical Dictionary",
       "summary": "A promise about how old data may be before it counts as stale — for example, no more than one hour behind the source — with alerts when the promise breaks.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/orchestration/",
-      "section": "plain-english",
-      "title": "Orchestration in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/orchestration/",
+      "section": "technical-dictionary",
+      "title": "Orchestration in Technical Dictionary",
       "summary": "Coordinating many pipeline steps — what runs, in what order, when, and what happens on failure — as one managed workflow.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/pii/",
-      "section": "plain-english",
-      "title": "PII in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/pii/",
+      "section": "technical-dictionary",
+      "title": "PII in Technical Dictionary",
       "summary": "Personally identifiable information: data that can identify a specific person, alone or combined — names, emails, phone numbers, IDs, and often more than teams expect.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/reconciliation/",
-      "section": "plain-english",
-      "title": "Reconciliation in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/reconciliation/",
+      "section": "technical-dictionary",
+      "title": "Reconciliation in Technical Dictionary",
       "summary": "Comparing two systems' versions of the same truth — counts, sums, or row-level hashes — to prove they agree, and investigating where they do not.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/retry-policy/",
-      "section": "plain-english",
-      "title": "Retry policy in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/retry-policy/",
+      "section": "technical-dictionary",
+      "title": "Retry policy in Technical Dictionary",
       "summary": "The rules for automatically re-attempting a failed task: how many times, how long to wait between tries, and which failures qualify.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/row-level-security/",
-      "section": "plain-english",
-      "title": "Row-level security in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/row-level-security/",
+      "section": "technical-dictionary",
+      "title": "Row-level security in Technical Dictionary",
       "summary": "Access control at the row level: users querying the same table each see only the rows they are permitted to see, enforced by the database itself.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/schema-drift/",
-      "section": "plain-english",
-      "title": "Schema drift in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/schema-drift/",
+      "section": "technical-dictionary",
+      "title": "Schema drift in Technical Dictionary",
       "summary": "Unplanned change in the structure of incoming data — columns added, renamed, dropped, or retyped — that breaks or silently corrupts downstream pipelines.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/schema-evolution/",
-      "section": "plain-english",
-      "title": "Schema evolution in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/schema-evolution/",
+      "section": "technical-dictionary",
+      "title": "Schema evolution in Technical Dictionary",
       "summary": "The deliberate, compatible way a dataset's structure changes over time so old and new data — and old and new consumers — keep working together.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/sla-miss/",
-      "section": "plain-english",
-      "title": "SLA miss in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/sla-miss/",
+      "section": "technical-dictionary",
+      "title": "SLA miss in Technical Dictionary",
       "summary": "When a pipeline or dataset finishes later than the time promised in its service-level agreement, triggering an alert even if it eventually succeeds.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/airflow-connection/",
-      "section": "plain-english",
-      "title": "Airflow connection in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/airflow-connection/",
+      "section": "technical-dictionary",
+      "title": "Airflow connection in Technical Dictionary",
       "summary": "An Airflow connection is a named, reusable bundle of credentials and settings for reaching an external system, referenced by ID instead of hard-coded in DAGs.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/airflow-variable/",
-      "section": "plain-english",
-      "title": "Airflow Variable in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/airflow-variable/",
+      "section": "technical-dictionary",
+      "title": "Airflow Variable in Technical Dictionary",
       "summary": "An Airflow Variable is a key-value configuration setting stored in Airflow that DAGs can read at runtime without a code change.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/airflow-xcom/",
-      "section": "plain-english",
-      "title": "Airflow XCom in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/airflow-xcom/",
+      "section": "technical-dictionary",
+      "title": "Airflow XCom in Technical Dictionary",
       "summary": "XCom is Airflow's built-in way for tasks in a DAG to pass small pieces of data — an ID, a file path, a row count — to each other.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/auto-suspend/",
-      "section": "plain-english",
-      "title": "Auto-suspend in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/auto-suspend/",
+      "section": "technical-dictionary",
+      "title": "Auto-suspend in Technical Dictionary",
       "summary": "Auto-suspend automatically switches a Snowflake warehouse off after a set idle period, so you stop paying credits for an engine doing nothing.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/copy-into/",
-      "section": "plain-english",
-      "title": "COPY INTO in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/copy-into/",
+      "section": "technical-dictionary",
+      "title": "COPY INTO in Technical Dictionary",
       "summary": "COPY INTO is Snowflake's bulk load and unload command, moving data between staged files and tables in parallel.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-contract/",
-      "section": "plain-english",
-      "title": "dbt contract in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-contract/",
+      "section": "technical-dictionary",
+      "title": "dbt contract in Technical Dictionary",
       "summary": "A dbt model contract pins a model's output columns, data types, and constraints, and fails the build if the model stops honouring them.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-exposure/",
-      "section": "plain-english",
-      "title": "dbt exposure in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-exposure/",
+      "section": "technical-dictionary",
+      "title": "dbt exposure in Technical Dictionary",
       "summary": "A dbt exposure declares a downstream consumer of your models — a dashboard, report, or application — so it appears in dbt's lineage graph.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-incremental-model/",
-      "section": "plain-english",
-      "title": "dbt incremental model in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-incremental-model/",
+      "section": "technical-dictionary",
+      "title": "dbt incremental model in Technical Dictionary",
       "summary": "An incremental dbt model processes only new or changed rows on each run instead of rebuilding the whole table from scratch.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dbt-macro/",
-      "section": "plain-english",
-      "title": "dbt macro in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dbt-macro/",
+      "section": "technical-dictionary",
+      "title": "dbt macro in Technical Dictionary",
       "summary": "A dbt macro is a reusable Jinja function that generates SQL, so shared logic is written once and stamped into many models.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dynamic-table/",
-      "section": "plain-english",
-      "title": "Dynamic table in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dynamic-table/",
+      "section": "technical-dictionary",
+      "title": "Dynamic table in Technical Dictionary",
       "summary": "A Snowflake dynamic table is a table defined by a query that Snowflake keeps up to date automatically, within a freshness target you set.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/external-table/",
-      "section": "plain-english",
-      "title": "External table in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/external-table/",
+      "section": "technical-dictionary",
+      "title": "External table in Technical Dictionary",
       "summary": "A Snowflake external table lets you query files sitting in your own cloud storage as if they were a table, without loading them into Snowflake storage.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/internal-stage/",
-      "section": "plain-english",
-      "title": "Internal stage in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/internal-stage/",
+      "section": "technical-dictionary",
+      "title": "Internal stage in Technical Dictionary",
       "summary": "An internal stage is Snowflake-managed file storage inside your account, used as a landing area for files you are about to load or have just unloaded.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/snowflake-stream/",
-      "section": "plain-english",
-      "title": "Snowflake Stream in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/snowflake-stream/",
+      "section": "technical-dictionary",
+      "title": "Snowflake Stream in Technical Dictionary",
       "summary": "A Snowflake Stream is a change-tracking bookmark on a table that lets you query only the rows inserted, updated, or deleted since you last consumed it.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/snowflake-task/",
-      "section": "plain-english",
-      "title": "Snowflake Task in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/snowflake-task/",
+      "section": "technical-dictionary",
+      "title": "Snowflake Task in Technical Dictionary",
       "summary": "A Snowflake Task is a scheduled unit of SQL inside Snowflake — a statement or procedure that runs on a timetable or after another task.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/snowpipe/",
-      "section": "plain-english",
-      "title": "Snowpipe in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/snowpipe/",
+      "section": "technical-dictionary",
+      "title": "Snowpipe in Technical Dictionary",
       "summary": "Snowpipe is Snowflake's continuous ingestion service that loads files from cloud storage into a table automatically, shortly after they arrive.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/virtual-warehouse/",
-      "section": "plain-english",
-      "title": "Virtual warehouse in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/virtual-warehouse/",
+      "section": "technical-dictionary",
+      "title": "Virtual warehouse in Technical Dictionary",
       "summary": "In Snowflake, a virtual warehouse is the compute cluster that runs your queries, billed separately from where the data is stored.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/ab-testing/",
-      "section": "plain-english",
-      "title": "A/B testing in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/ab-testing/",
+      "section": "technical-dictionary",
+      "title": "A/B testing in Technical Dictionary",
       "summary": "A/B testing shows two versions of something to randomly split users and measures which version actually performs better, instead of arguing from opinion.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/amazon-athena/",
-      "section": "plain-english",
-      "title": "Amazon Athena in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/amazon-athena/",
+      "section": "technical-dictionary",
+      "title": "Amazon Athena in Technical Dictionary",
       "summary": "Athena is a serverless SQL query service that runs queries directly over files in S3, billed by how much data each query scans.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/amazon-emr/",
-      "section": "plain-english",
-      "title": "Amazon EMR in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/amazon-emr/",
+      "section": "technical-dictionary",
+      "title": "Amazon EMR in Technical Dictionary",
       "summary": "EMR is AWS's managed cluster service for big-data frameworks like Spark and Hadoop — you get real clusters, with the power and the operational weight that comes with them.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/amazon-kinesis/",
-      "section": "plain-english",
-      "title": "Amazon Kinesis in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/amazon-kinesis/",
+      "section": "technical-dictionary",
+      "title": "Amazon Kinesis in Technical Dictionary",
       "summary": "Kinesis is AWS's family of streaming services for ingesting and processing data continuously as it arrives, instead of in batches.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/aws-glue/",
-      "section": "plain-english",
-      "title": "AWS Glue in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/aws-glue/",
+      "section": "technical-dictionary",
+      "title": "AWS Glue in Technical Dictionary",
       "summary": "AWS Glue is Amazon's managed ETL service — serverless Spark jobs, crawlers that catalogue data, and a data catalog — for moving and transforming data without running your own cluster.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/aws-lambda/",
-      "section": "plain-english",
-      "title": "AWS Lambda in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/aws-lambda/",
+      "section": "technical-dictionary",
+      "title": "AWS Lambda in Technical Dictionary",
       "summary": "Lambda runs small pieces of code in response to events, with no server to manage and billing per millisecond of execution.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/step-functions/",
-      "section": "plain-english",
-      "title": "AWS Step Functions in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/step-functions/",
+      "section": "technical-dictionary",
+      "title": "AWS Step Functions in Technical Dictionary",
       "summary": "Step Functions is AWS's workflow orchestrator: it runs a defined sequence of steps — Lambdas, Glue jobs, API calls — with branching, retries, and a visual map of what happened.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/churn/",
-      "section": "plain-english",
-      "title": "Churn in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/churn/",
+      "section": "technical-dictionary",
+      "title": "Churn in Technical Dictionary",
       "summary": "Churn is the rate at which customers stop using or paying for a product over a period — the leak that growth has to outrun.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/cohort-analysis/",
-      "section": "plain-english",
-      "title": "Cohort analysis in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/cohort-analysis/",
+      "section": "technical-dictionary",
+      "title": "Cohort analysis in Technical Dictionary",
       "summary": "Cohort analysis groups users by when they started — or another shared event — and tracks each group's behaviour over time, so growth does not hide decay.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/dashboard/",
-      "section": "plain-english",
-      "title": "Dashboard in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/dashboard/",
+      "section": "technical-dictionary",
+      "title": "Dashboard in Technical Dictionary",
       "summary": "A dashboard is a single screen of charts and numbers, refreshed from underlying data, that lets someone monitor a situation at a glance.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-mesh/",
-      "section": "plain-english",
-      "title": "Data mesh in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-mesh/",
+      "section": "technical-dictionary",
+      "title": "Data mesh in Technical Dictionary",
       "summary": "Data mesh is an organisational approach where domain teams own their data as products on a shared platform, instead of one central team owning all data for everyone.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/data-product/",
-      "section": "plain-english",
-      "title": "Data product in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-product/",
+      "section": "technical-dictionary",
+      "title": "Data product in Technical Dictionary",
       "summary": "A data product is a dataset or data service built and run like a product — with named users, an owner, quality guarantees, and documentation — not a one-off table dumped over a wall.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/funnel-analysis/",
-      "section": "plain-english",
-      "title": "Funnel analysis in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/funnel-analysis/",
+      "section": "technical-dictionary",
+      "title": "Funnel analysis in Technical Dictionary",
       "summary": "Funnel analysis measures how many users complete each step of a multi-step journey, and where the rest drop off.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/kpi/",
-      "section": "plain-english",
-      "title": "KPI in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/kpi/",
+      "section": "technical-dictionary",
+      "title": "KPI in Technical Dictionary",
       "summary": "A KPI — key performance indicator — is one of the few numbers an organisation agrees actually measures whether it is succeeding, tracked against a target.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/retention/",
-      "section": "plain-english",
-      "title": "Retention in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/retention/",
+      "section": "technical-dictionary",
+      "title": "Retention in Technical Dictionary",
       "summary": "Retention is the share of users or customers who come back and stay active over a period, instead of drifting away after first use.",
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/plain-english/s3-bucket/",
-      "section": "plain-english",
-      "title": "S3 bucket in Plain English",
+      "url": "https://dataengineerhub.blog/technical-dictionary/s3-bucket/",
+      "section": "technical-dictionary",
+      "title": "S3 bucket in Technical Dictionary",
       "summary": "Amazon S3 is object storage in AWS; a bucket is its top-level named container for files (objects), and it is where a huge share of data lakes physically live.",
       "author": "Sainath Reddy"
     },
