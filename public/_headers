@@ -35,6 +35,8 @@
 # Pages merges every matching rule (/* and /*.webp also match this path),
 # so the live header is the merged result — verify after deploy.
 # Rule count stays well under the 100-rule Pages limit (verifyCloudflarePages).
+# (28 Dec 2026: retrigger — previous deploy run failed build:verify during
+# a WordPress outage that forced seed-fallback SSG; WP verified back up.)
 /technical-dictionary/*.webp
   Cache-Control: public, max-age=31536000, immutable
 
