@@ -125,3 +125,36 @@ export const technicalDictionaryShelfName = (shelves, id) =>
 /** Flatten a body field (string | string[]) to plain text for meta/search. */
 export const technicalDictionaryText = (v) =>
   Array.isArray(v) ? v.join(' ') : (v || '');
+
+// Per-term social card image (og:image / twitter:image). Only the verified
+// A-real hero set qualifies: <slug>-hero-real-v1-{640,960,1200}.webp, all
+// 1200x800 at the 1200w size (rollout census, 28 Dec 2026). Anything else
+// (the default <slug>-hero.svg slot, a missing/custom illustration) returns
+// null so callers fall back to the generic site og-image instead of
+// pointing scrapers at an SVG or an image of unknown dimensions.
+// Returns a site-absolute path; callers prefix their origin
+// (SITE_CONFIG.url in React, SITE_ORIGIN in the SSG generator).
+export function technicalDictionaryOgImage(term) {
+  if (!term) return null;
+  const src = text(term.illustration);
+  const m = src && src.match(/^(\/technical-dictionary\/[a-z0-9-]+-hero-real-v1-)(?:640|960|1200)(\.webp)$/);
+  if (!m) return null;
+  return {
+    path: `${m[1]}1200${m[2]}`,
+    width: 1200,
+    height: 800,
+    alt: text(term.illustrationAlt) || `Illustration for ${term.title || term.slug}`,
+  };
+}
+
+// Hub social card: the Pipeline hero. Pipeline is the dictionary's flagship
+// data-engineering word (batch-0 QA'd), its water-treatment flow reads
+// left-to-right and survives the 1.91:1 card crop, and it is not tied to a
+// vendor/tool shelf. Resolved through the term list so the alt text stays
+// single-sourced from plainEnglish.json; null (generic fallback) if the
+// term or its hero ever disappears.
+export const TECHNICAL_DICTIONARY_HUB_OG_SLUG = 'pipeline';
+export function technicalDictionaryHubOgImage(terms = []) {
+  return technicalDictionaryOgImage(
+    terms.find((t) => t.slug === TECHNICAL_DICTIONARY_HUB_OG_SLUG));
+}

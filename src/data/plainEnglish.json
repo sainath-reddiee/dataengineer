@@ -438,7 +438,7 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "MCP (Model Context Protocol) is a shared standard that lets an AI assistant discover what tools a service offers — a database, a dbt project, a ticketing system — and call them in one agreed format, instead of every assistant needing custom wiring for every service.",
-      "analogy": "Imagine a multi-brand vehicle service centre with one reception desk and a standard job card: vehicle, complaint, work authorised, parts fitted, sign-off. Any workshop team can read it the same way, yet each workshop still decides which jobs it accepts and what it charges — the card grants nobody the keys to the parts store. MCP is that job-card standard between AI hosts and services. A service publishes its tools in the standard format — name, description, inputs — and any compatible assistant can read the card, pick the tool that fits, and fill it in correctly, with no bespoke desk per assistant. Where the picture breaks: a person filling a card can be asked \"are you sure?\"; an AI host acts at machine speed, so permission design matters more than format.",
+      "analogy": "Picture the assistant as the small robot at a service-centre desk, job card in hand, with the same standard connector running to very different places — a server cabinet, filing shelves, a wall calendar, a map table. The card is the point: one agreed format listing which jobs each service offers and what inputs each job needs, so any compatible assistant can read it and fill it in correctly, with no bespoke wiring per service. But the card grants nobody the keys: each service still decides which jobs it accepts and under what permissions. MCP is that job-card standard between AI hosts and services. Where the picture breaks: a person filling in a card can be asked “are you sure?”; an AI host acts at machine speed, so permission design matters more than format.",
       "howItWorks": null,
       "deExample": "You connect your AI assistant to a read-only MCP server in front of Snowflake and your dbt project, exposing six tools: list models, show last run results, fetch a model's SQL, query a table with a row limit, check freshness, and explain a failed test. Now \"why did the orders mart fail last night?\" is answered from actual run results — the failing uniqueness test, 312 duplicate order IDs, the late upstream source — not guessed from the model's name. The server runs under a role that reads the analytics schemas and nothing else, every query is logged with its tool name, and no tool can write, drop or grant anything.",
       "confusion": "MCP standardises the conversation; it does not make the conversation safe. A server that exposes a general \"run any SQL\" tool under a powerful role hands the assistant — and anyone who can inject instructions into content the assistant reads — exactly that power. Expose narrow, named tools with validated inputs, run them under least-privilege credentials, keep write actions behind explicit human approval, and audit the tool-call log the way you would audit any other production access path.",
@@ -470,7 +470,7 @@
       "diagram": "/technical-dictionary/mcp-diagram-v2.svg",
       "diagramCaption": "The AI host discovers and calls narrow named tools on an MCP server, which runs under a least-privilege, read-only role.",
       "illustrationSrcSet": "/technical-dictionary/mcp-hero-real-v1-640.webp 640w, /technical-dictionary/mcp-hero-real-v1-960.webp 960w, /technical-dictionary/mcp-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "A small robot at a service-centre desk reading a standard job card, with identical plugs connecting it to a database cabinet, a map table and other workshop tools.",
+      "illustrationAlt": "A small robot at a desk holding a standard job card, its central hub linked by identical plugs to a server cabinet, filing shelves, a wall calendar and a map table.",
       "illustrativeScenario": true
     },
     {
@@ -1316,7 +1316,7 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "Async means starting work without blocking on its completion; results are collected later via callbacks, promises, events, or polling.",
-      "analogy": "Dropping laundry at the shop and getting a token instead of standing at the counter: you do other errands, and collect when they call your number. Where the picture breaks: Cooks are true parallel workers; async on one thread interleaves waiting, it does not add cores.",
+      "analogy": "Ordering at a tiffin stall and walking away with a coloured token instead of hovering at the counter: you finish your shopping while the dosa cooks, then collect your plate when your token is called. The token is the promise — proof the order exists, not the food itself. Where the picture breaks: cooks work truly in parallel; async on one thread only interleaves waiting — it adds no cores.",
       "howItWorks": "Synchronous code waits line by line; async code registers interest and moves on. It shines when work is I/O-bound — many API calls or queries waiting on networks. Concurrency is not parallelism: async interleaves waiting efficiently, often on one thread. Errors and ordering need explicit handling; fire-and-forget without tracking loses failures silently.",
       "deExample": "an ingestion job fires 200 API page requests, does other work while they return, then loads the combined result to Snowflake in one ordered step.",
       "confusion": "Fire-and-forget async loses errors silently — always collect/track every result.",
@@ -1718,10 +1718,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "A parallel line of work that leaves the main line untouched until you merge it.",
-      "analogy": "A detour road built beside the highway; traffic on the highway never notices until the roads rejoin. Signposts can be moved or removed cheaply, which is why branching in Git costs almost nothing compared with copying folders.",
+      "analogy": "An express train keeps speeding along the main railway line while a small work train waits on a curved side siding that loops away and rejoins the line ahead. The siding is where the work happens; the express never slows for it, and nothing on the siding affects passengers until the work train is signalled back onto the main line. Moving a signpost is cheap, which is why branching in Git costs almost nothing compared with copying folders. Where the picture breaks: a siding is physical track that had to be built, but a Git branch is just a movable pointer to one commit — creating it copies no files, several branches can point at the same commit, and deleting a merged branch removes only the signpost, not the work it pointed to.",
       "howItWorks": "A branch is a movable pointer to a commit. You develop, test, and review there; merging brings the changes into main. Deleting a merged branch loses nothing. Commits on the branch do not touch main, so CI can test the detour while production keeps following the highway.",
-      "deExample": "Branch feature/add-refunds for a new dbt model while main keeps running the nightly Airflow DAG unchanged. If the refunds logic fails review, the branch is deleted and the nightly load never knew it existed.",
-      "confusion": "Long-lived branches drift from main and turn merging into archaeology — merge or rebase often. Short-lived branches that merge within days keep conflicts small and reviews honest.",
+      "deExample": "A data engineer branches feature/add-refunds from main to build a new dbt refunds model while the nightly Airflow DAG keeps running the production models from main, untouched. CI runs dbt build on the branch's three commits against a dev Snowflake schema, a reviewer checks the refund logic in the pull request, and only after merge does the next nightly run pick the model up. If review kills the idea, the branch is deleted and production never knew it existed.",
+      "confusion": "A branch is not a copy of the project and not a fork: it is one pointer inside the same repository, sharing history with main up to the point it diverged. Two traps follow. A branch that lives for weeks drifts from main until merging becomes archaeology, so merge or rebase it often and keep branches short-lived. And a branch that exists only on your laptop is invisible to teammates and to CI — it protects nothing until it is pushed.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -1735,7 +1735,8 @@
       "diagram": "/technical-dictionary/branch-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/branch-hero-real-v1-640.webp 640w, /technical-dictionary/branch-hero-real-v1-960.webp 960w, /technical-dictionary/branch-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "An express train speeds along a straight main railway line while a small work train waits on a curved side siding that loops away and rejoins the main line ahead — parallel work that leaves the main line untouched until it merges back."
+      "illustrationAlt": "An express train speeds along a straight main railway line while a small work train waits on a curved side siding that loops away and rejoins the main line ahead — parallel work that leaves the main line untouched until it merges back.",
+      "illustrativeScenario": true
     },
     {
       "slug": "ci-cd",
@@ -1746,10 +1747,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "Continuous integration tests every change automatically; continuous delivery/deployment ships passing changes automatically.",
-      "analogy": "An airport security line for code: every bag scanned the same way, no exceptions for hurry. Nobody waves a bag through because the owner looks trustworthy; the scan is the same for everyone, every time.",
+      "analogy": "A cargo barge passes under a row of automated inspection arches on a canal, each arch scanning the load the same way and showing a green light, until the lock gates open and it sails through. Another barge waits at a red light while a cracked crate is lifted away — it does not proceed until the load is fixed and rescanned. Nobody waves a barge through because its captain looks trustworthy; the scan is identical for everyone, every time. Where the picture breaks: arches only inspect, but CI actively builds the change and runs its tests in a fresh environment, and CD then promotes that exact tested artifact onward. The arches also cannot judge whether the cargo should be shipped at all — a pipeline proves the checks you wrote pass, not that you wrote the right checks.",
       "howItWorks": "CI builds and tests on each PR. CD promotes artifacts through staging to production, with approvals where risk demands. The pipeline is code, versioned like everything else. Artifacts built once and promoted unchanged remove the classic gap between what was tested and what shipped.",
-      "deExample": "GitHub Actions runs dbt build on PRs; merge to main deploys models and refreshes docs automatically. Merging becomes the release: models, tests and docs move together, with the pipeline log as the audit trail.",
-      "confusion": "A slow or flaky pipeline trains people to bypass it — keep it fast and trustworthy. Flaky tests are pipeline debt — fix or quarantine them fast, before people learn to ignore red builds.",
+      "deExample": "On every pull request, GitHub Actions runs dbt build for the changed models and their downstream dependents in a CI Snowflake schema, so a broken join fails before merge rather than in the nightly run. After merge to main, the same pipeline packages the dbt project and Airflow DAGs as a versioned artifact, deploys it to staging for smoke tests, then promotes that identical artifact to production and refreshes the dbt docs. Merging becomes the release, and the pipeline log is the audit trail of what shipped and which checks passed.",
+      "confusion": "CI and CD are two different promises. CI means every change is built and tested automatically; continuous delivery means a passing change is always ready to ship but a human approves the actual release, while continuous deployment removes that approval and ships automatically. The failure mode is trust: a slow or flaky pipeline trains people to bypass or ignore red builds, so fix or quarantine flaky tests fast and keep the common path quick enough that nobody routes around it.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -1778,7 +1779,8 @@
       "diagram": "/technical-dictionary/ci-cd-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/ci-cd-hero-real-v1-640.webp 640w, /technical-dictionary/ci-cd-hero-real-v1-960.webp 960w, /technical-dictionary/ci-cd-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "A cargo barge passes under three automated inspection arches with green lights toward open canal lock gates, while another barge waits at a red light as a cracked crate is lifted away — every change checked the same way, passing ones ship, failing ones are held."
+      "illustrationAlt": "A cargo barge passes under three automated inspection arches with green lights toward open canal lock gates, while another barge waits at a red light as a cracked crate is lifted away — every change checked the same way, passing ones ship, failing ones are held.",
+      "illustrativeScenario": true
     },
     {
       "slug": "commit",
@@ -1789,10 +1791,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "One saved snapshot of changes, with a message explaining why.",
-      "analogy": "Sealing a labelled envelope: contents fixed, label says what changed and why. Each envelope also records who sealed it and which envelope came before, so the whole stack can be replayed in order.",
+      "analogy": "Sealing a labelled envelope: contents fixed, label says what changed and why. Each envelope also records who sealed it and which envelope came before, so the whole stack can be replayed in order. Where the picture breaks: an envelope holds only what you put in it, but a commit points to a snapshot of the whole project tree plus its parent commit — the diff you review is worked out by comparing two snapshots, not stored as a list of edits. And a sealed envelope cannot be quietly re-sealed: amending or rebasing creates a brand-new commit with a new hash, which is why rewriting commits others have already pulled causes trouble.",
       "howItWorks": "You stage chosen files, then commit creates an immutable snapshot with author, time, message, and a hash ID. Small commits make review and rollback precise. Because each commit points to its parent, Git can diff, blame or revert any single step without disturbing the rest.",
-      "deExample": "'Fix fan-out in fct_orders: dedupe customers before join' — one commit, one idea, easy to revert without losing unrelated work. That granularity is what lets a reviewer approve the join fix and reject the unrelated formatting churn in the same afternoon.",
-      "confusion": "A commit is local until pushed; 'committed' does not mean teammates can see it. Pushing publishes the snapshot to the shared remote; until then it exists only on your machine, backup included.",
+      "deExample": "A commit titled 'Fix fan-out in fct_orders: dedupe customers before join' touches one dbt model and its test, so when the nightly build later shows order revenue back in line with the source total, anyone can see exactly which change did it. Because that commit holds one idea, it can be reverted on its own if the dedupe turns out to drop legitimate repeat customers — without also undoing an unrelated formatting cleanup made the same afternoon.",
+      "confusion": "Saving a file, committing, and pushing are three different acts. Saving changes your working copy; committing records a snapshot in your local repository, where teammates still cannot see it; pushing publishes it to the shared remote. Only staged changes enter a commit, so check what is staged before sealing. Write the message for the person debugging at 2 a.m.: what changed matters less than why, because the diff already shows the what.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -1806,7 +1808,8 @@
       "diagram": "/technical-dictionary/commit-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/commit-hero-real-v1-640.webp 640w, /technical-dictionary/commit-hero-real-v1-960.webp 960w, /technical-dictionary/commit-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "Hands press a brass seal into red wax on a blank envelope, beside a stack of earlier sealed envelopes tied in order with twine — one snapshot sealed permanently and linked to every snapshot before it."
+      "illustrationAlt": "Hands press a brass seal into red wax on a blank envelope, beside a stack of earlier sealed envelopes tied in order with twine — one snapshot sealed permanently and linked to every snapshot before it.",
+      "illustrativeScenario": true
     },
     {
       "slug": "deploy",
@@ -1817,10 +1820,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "To deploy is to release a version of software or data logic into an environment where it actually runs for users or pipelines.",
-      "analogy": "Moving a rehearsed play from the practice hall to the real stage: same script, but now the lights, audience, and ticket desk are real, and mistakes are public.",
+      "analogy": "A newly built ferry slides from its dry-dock slipway into the harbour water while passengers with suitcases wait on the quay to board. In dry dock it was inspected, painted, and tested; the launch is the moment it stops being a workshop project and starts carrying real people, with real consequences if it leaks. Where the picture breaks: there is only one ferry, but a deploy copies one tested artifact into an environment — often several machines at once, sometimes to a small slice of traffic first — while the previous version stays ready to take over again. The ferry also carries its own fittings; a deployed artifact deliberately does not carry its environment's configuration and secrets, which are supplied at deploy time, so the same artifact can run in staging and production.",
       "howItWorks": "Code is built, tested, and packaged so the deployed artifact matches what was reviewed. Configuration and secrets are supplied by the target environment, not baked into the artifact. Rollout may be gradual, with health checks and a rollback path if the new version misbehaves. A deploy is not done at 'pushed' — it is done when the running system verifiably serves the new version.",
-      "deExample": "Deploying dbt models to production: merging to main triggers CI tests, then the scheduler picks up the new project version. A model that only exists on a laptop has changed nothing for the business.",
-      "confusion": "Deploy vs push: pushing code to a repo stores it; deploying makes it live. Deploy vs release: a release is a versioned artifact; deployment is putting that artifact into an environment.",
+      "deExample": "Merging a dbt change to main triggers CI tests, then the pipeline deploys the new project version to the production Snowflake schemas and the Airflow scheduler picks it up for the next run; a smoke check confirms the key marts rebuilt and row counts look sane before the deploy is called done. Until that moment the improved model existed only in a repository — dashboards were still reading yesterday's logic, however good the code review felt.",
+      "confusion": "Push, merge, release, and deploy are four separate events: pushing stores code on a remote, merging joins a branch into main, a release is a versioned artifact, and deploying puts that artifact into an environment where it runs. A deploy is not done when the pipeline goes green; it is done when the running system verifiably serves the new version. And deploying code is not the same as releasing a feature — a feature flag can keep deployed code dark until you choose to switch it on.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -1834,7 +1837,8 @@
       "diagram": "/technical-dictionary/deploy-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/deploy-hero-real-v1-640.webp 640w, /technical-dictionary/deploy-hero-real-v1-960.webp 960w, /technical-dictionary/deploy-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "A newly built ferry slides from its dry-dock slipway into harbour water as passengers with suitcases wait on the quay to board — the finished version leaving the workshop and entering real use."
+      "illustrationAlt": "A newly built ferry slides from its dry-dock slipway into harbour water as passengers with suitcases wait on the quay to board — the finished version leaving the workshop and entering real use.",
+      "illustrativeScenario": true
     },
     {
       "slug": "feature-flag",
@@ -1845,10 +1849,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "A switch in code or config that turns a feature on or off without redeploying.",
-      "analogy": "A light switch wired before the bulb is announced: flip when ready, flip back if it flickers. The wiring goes in during construction, so turning the light on later is a flip, not a renovation.",
+      "analogy": "A light switch wired before the bulb is announced: flip when ready, flip back if it flickers. The wiring goes in during construction, so turning the light on later is a flip, not a renovation. Where the picture breaks: a wall switch is simply on or off for everyone in the room, but a feature flag can be on for 1% of users, one region, or the finance team only — and both the old and new code paths stay in the codebase, tested and maintained, for as long as the flag exists. The switch also lives outside the code, in configuration or a flag service, so flipping it needs no deploy but does need someone watching the metrics when it flips.",
       "howItWorks": "Flags decouple deploy from release: ship dark, enable for 1% of users, kill instantly if metrics dip. Remove flags after rollout or they become permanent spaghetti. Flags can target users, regions or percentages, and the same switch that enables a feature disables it in seconds.",
-      "deExample": "New dbt mart behind a flag in the dashboard layer; finance sees it first, everyone else after reconciliation. Finance reconciles the new mart against the old one before anyone else's dashboard changes underneath them.",
-      "confusion": "Flag combinations explode testing; every flag needs an owner and an expiry date. Every flag needs an owner and a removal date, or the codebase fills with switches nobody dares touch.",
+      "deExample": "A team builds a new revenue mart and puts the dashboard switch behind a flag: the model deploys and runs nightly alongside the old one, but only finance sees the new numbers while they reconcile the two for a week. When the totals agree within a tenth of a percent, the flag opens to everyone else; if they had diverged, one flip would have put every dashboard back on the old mart in seconds, with no emergency deploy and no half-migrated state.",
+      "confusion": "A flag decouples deploying from releasing, but it is not free: every live flag doubles the behaviour you must test, and combinations of flags multiply that again. Each flag needs an owner and a removal date, or the codebase fills with switches nobody dares touch. A flag is also not a permission system — hiding a feature behind a switch is not access control, and anything sensitive still needs real authorisation behind it.",
       "tryIt": null,
       "goDeeper": [],
       "related": [],
@@ -1856,7 +1860,8 @@
       "diagram": "/technical-dictionary/feature-flag-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/feature-flag-hero-real-v1-640.webp 640w, /technical-dictionary/feature-flag-hero-real-v1-960.webp 960w, /technical-dictionary/feature-flag-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "A hand flips one brass toggle switch on a panel of identical switches while, through the window, a single shopfront lights up and neighbouring shops stay dim — one switch turns one feature on or off without rebuilding anything."
+      "illustrationAlt": "A hand flips one brass toggle switch on a panel of identical switches while, through the window, a single shopfront lights up and neighbouring shops stay dim — one switch turns one feature on or off without rebuilding anything.",
+      "illustrativeScenario": true
     },
     {
       "slug": "fork",
@@ -1867,10 +1872,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "Your own copy of someone else's repository, where you can change anything without affecting the original.",
-      "analogy": "Photocopying a recipe book to scribble in — the original on their shelf is untouched. Your scribbles improve your copy, and you can offer the best pages back to the original author.",
+      "analogy": "A gardener takes a small potted cutting from a large mother plant and grows it on her own bench, among her other plants, pruning and feeding it however she likes. The mother plant is untouched by anything she does, and if her cutting grows into something better, she can offer a piece of it back. Where the picture breaks: a cutting is severed and forgets the mother plant, but a fork keeps the full commit history and a recorded link to the upstream repository, so you can pull in upstream fixes and open a pull request back. The fork is also a full repository under your account — branches, issues, and settings of its own — not just a copy of the files.",
       "howItWorks": "Forks enable open-source contribution: fork, branch, fix, open a PR back upstream. Forks drift unless you sync with upstream. Syncing a fork pulls upstream fixes in, so your copy does not fossilise while the original moves on.",
-      "deExample": "Fork the Airflow repo, patch a Snowflake operator bug, PR it back; your fork stays yours either way. Until the fix merges upstream, the fork lets your pipelines run the patched operator in production.",
-      "confusion": "A fork is not a branch and not a backup strategy; abandoned forks confuse search results. Name and document forks clearly, or teammates will patch the copy nobody deploys.",
+      "deExample": "An engineer forks the Apache Airflow repository to patch a Snowflake operator bug that is failing her team's loads, tests the fix in the fork, and opens a pull request upstream. While that review runs, her pipelines can pin the patched version so production stops failing tonight; she syncs the fork with upstream weekly so it does not drift, and once the fix lands in an official release, the fork is retired and the pin removed.",
+      "confusion": "Fork, clone, and branch are three different copies. A branch is a pointer inside one repository; a clone is a local copy of a repository on your machine, history included; a fork is a server-side copy under your own account, which is what lets you propose changes to a project you cannot push to. A fork is not a backup strategy and not a place to quietly run a divergent production version forever — an undocumented, unsynced fork is how teammates end up patching the copy nobody deploys.",
       "tryIt": null,
       "goDeeper": [],
       "related": [],
@@ -1878,7 +1883,8 @@
       "diagram": "/technical-dictionary/fork-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/fork-hero-real-v1-640.webp 640w, /technical-dictionary/fork-hero-real-v1-960.webp 960w, /technical-dictionary/fork-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "A gardener holds a small potted cutting beside the large mother plant it came from, with a row of her own differently grown plants behind — your own copy to change freely while the original stays untouched."
+      "illustrationAlt": "A gardener holds a small potted cutting beside the large mother plant it came from, with a row of her own differently grown plants behind — your own copy to change freely while the original stays untouched.",
+      "illustrativeScenario": true
     },
     {
       "slug": "git-version-control",
@@ -1889,10 +1895,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "A system that records every change to files so any earlier state can be recovered and compared.",
-      "analogy": "A lab notebook where every experiment is dated, signed, and never erased — you can reopen page 40 exactly as it was.",
+      "analogy": "A wall of framed photographs shows the same house changing step by step, from bare plot to finished home, and an archivist can reach for any earlier frame and see exactly how it looked then. Nothing is painted over; each new stage gets its own frame, and the sequence itself tells the story of how the house got built. Where the picture breaks: photographs only let you look, but Git snapshots the actual contents of your files and links each snapshot to its parent, so you can diff two states line by line, restore one file from March, or branch off from an old frame and build a different extension. It is also distributed — every clone carries the whole wall, not just the latest photograph — so history survives even if the server does not.",
       "howItWorks": "Git snapshots the project at each commit and links snapshots into a history. Branches let parallel lines of work diverge, then merge. It is distributed: each clone holds the full history.",
-      "deExample": "A dbt project lives in Git; when a mart model breaks revenue, you diff today's model against last Tuesday's and revert the one join that changed.",
-      "confusion": "Git tracks files, not databases or secrets — committing a password puts it in history even after deletion. Version history is an audit trail for code, so anything committed should be treated as published to everyone with repo access.",
+      "deExample": "A dbt project of 180 models lives in Git, so when the revenue mart's totals shift after a routine change, the team diffs today's model against last Tuesday's version and finds the one join that changed, who changed it, and the commit message explaining why. Reverting that single commit restores the old logic for tonight's run while the proper fix is prepared — no archaeology through chat threads or overwritten files.",
+      "confusion": "Git versions files — code, SQL, configuration — not the data inside your tables; a warehouse needs its own snapshots, backups, or time travel for that. It is also not a secrets vault: a password committed once stays in history even after you delete the file, so rotate anything exposed and treat the repository as readable by everyone with access. And version control is not the same as backup for work never pushed: uncommitted changes and unpushed commits exist only on one laptop.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -1911,7 +1917,8 @@
       "diagram": "/technical-dictionary/git-version-control-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/git-version-control-hero-real-v1-640.webp 640w, /technical-dictionary/git-version-control-hero-real-v1-960.webp 960w, /technical-dictionary/git-version-control-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "A wall of framed photographs shows the same house changing step by step from bare plot to finished home, while an archivist reaches for an earlier frame — every past state kept and recoverable, nothing erased."
+      "illustrationAlt": "A wall of framed photographs shows the same house changing step by step from bare plot to finished home, while an archivist reaches for an earlier frame — every past state kept and recoverable, nothing erased.",
+      "illustrativeScenario": true
     },
     {
       "slug": "github",
@@ -1922,10 +1929,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "A hosting and collaboration platform built around Git repositories.",
-      "analogy": "The shared workshop around the lab notebook: shelves for projects, a noticeboard for issues, a review desk for changes.",
+      "analogy": "The shared workshop around the lab notebook: shelves for projects, a noticeboard for issues, a review desk for changes. Where the picture breaks: a workshop is one physical place, but Git itself is distributed — every clone holds the full history, so work continues offline and the project survives even if the workshop closes. What GitHub adds is the layer around the code: pull requests, issues, Actions automation, permissions, and branch protection. That layer lives on GitHub's servers, so a plain clone does not carry your issues, review comments, or CI history with it.",
       "howItWorks": "GitHub stores remote repos and adds pull requests, issues, Actions automation, permissions, and code search. Git works without it; GitHub adds the social and workflow layer. Branch protection and required reviews turn that hosting into a gate: code reaches main only after checks and approvals pass.",
-      "deExample": "Your Snowflake DDL and dbt models live in a GitHub repo; Actions runs dbt build on every PR before merge. A failed dbt test blocks the merge button, so a broken model cannot slip into the production branch unnoticed.",
-      "confusion": "GitHub is not a backup of data and not where production secrets belong; private repo still needs least-privilege access.",
+      "deExample": "A team's Snowflake DDL and dbt models live in a GitHub repository where branch protection requires one approval and a green Actions run — dbt build on the changed models — before anything merges to main. A failed uniqueness test blocks the merge button, so a broken model cannot slip into the production branch unnoticed, and the pull request thread becomes the record of why the change was made.",
+      "confusion": "Git and GitHub are not the same thing: Git is the version-control tool that runs anywhere, GitHub is one company's hosting and collaboration platform around it — GitLab and Bitbucket do a similar job. A private repository is not a safe place for production secrets or a backup of your data; it still needs least-privilege access, secret scanning, and credentials kept in a secrets manager. If GitHub is down, your local clones and history are intact — only collaboration and automation pause.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -1939,7 +1946,8 @@
       "diagram": "/technical-dictionary/github-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/github-hero-real-v1-640.webp 640w, /technical-dictionary/github-hero-real-v1-960.webp 960w, /technical-dictionary/github-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "People collaborate around a workbench in a shared workshop lined with shelves of projects and tools, a review desk and a noticeboard of blank cards — one shared home where projects live, get reviewed and get discussed."
+      "illustrationAlt": "People collaborate around a workbench in a shared workshop lined with shelves of projects and tools, a review desk and a noticeboard of blank cards — one shared home where projects live, get reviewed and get discussed.",
+      "illustrativeScenario": true
     },
     {
       "slug": "merge-merge-conflict",
@@ -1950,10 +1958,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "Merging combines two branches; a conflict is where both changed the same lines and a human must decide.",
-      "analogy": "Two editors rewriting the same paragraph differently — someone must choose the final wording. Neither editor is wrong — both improved the paragraph — but only one final version can go to print.",
+      "analogy": "Two tailors have sewn different coloured patches onto the same spot of one shirt and paused, scissors in hand, because only one final version can be worn. Neither tailor is wrong — both were mending the shirt — but the shirt cannot carry both patches in the same place, so someone must decide what the finished garment looks like. Where the picture breaks: the tailors can see the whole shirt, but Git merges text line by line, so it happily auto-merges changes that never touch the same lines even when they clash in meaning — one branch renames a column while another adds a model using the old name, and the merge is clean while the build is broken. A conflict is Git admitting it cannot decide; silence is not the same as correctness.",
       "howItWorks": "Git auto-merges non-overlapping changes. Conflicts mark both versions in the file; you edit to the correct combined result, test, and commit the merge. Conflict markers show both sides in the file; resolving means writing the combined result and running tests before committing.",
-      "deExample": "Two engineers edit the same dbt model YAML; conflict resolved by keeping both new tests, dropping neither. Keeping both tests preserves each engineer's intent, which blindly picking one side would have silently dropped.",
-      "confusion": "Resolving by blindly taking 'mine' or 'theirs' silently deletes work — read both sides. After resolving, run the tests: a conflict-free merge can still be a behaviour-breaking one.",
+      "deExample": "Two engineers edit the same dbt model on parallel branches: one adds a not-null test on order_id, the other adds a relationships test and a new column. Git flags the overlapping YAML as a conflict, and resolving it means keeping both tests and the new column in one combined file, then running dbt build on that model and its dependents to prove the merged result works — not picking one engineer's version wholesale and silently dropping the other's test.",
+      "confusion": "A conflict is not an error or a failure; it is the normal signal that two lines of work touched the same place and a human must combine them. Resolving by blindly taking 'mine' or 'theirs' deletes work silently — read both sides. Merging and rebasing both integrate branches, but merging preserves the history as it happened (often with a merge commit), while rebasing rewrites your commits onto a new base for a straighter history; never rebase commits others have already based work on. After any merge, conflict or not, run the tests.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -1967,7 +1975,8 @@
       "diagram": "/technical-dictionary/merge-merge-conflict-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/merge-merge-conflict-hero-real-v1-640.webp 640w, /technical-dictionary/merge-merge-conflict-hero-real-v1-960.webp 960w, /technical-dictionary/merge-merge-conflict-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "Two tailors have sewn different coloured patches onto the same spot of one shirt and paused, while a third hand holding scissors decides which stays — both changed the same place, a human must choose the final version."
+      "illustrationAlt": "Two tailors have sewn different coloured patches onto the same spot of one shirt and paused, while a third hand holding scissors decides which stays — both changed the same place, a human must choose the final version.",
+      "illustrativeScenario": true
     },
     {
       "slug": "open-source",
@@ -1978,10 +1987,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "Software whose source code is public under a licence letting others use, modify, and share it.",
-      "analogy": "A recipe published for anyone to cook, adapt, and pass on — with house rules in the licence. The recipe is free to cook, but the licence still says whether you may sell the dish or must share your improvements.",
+      "analogy": "A community seed library with open drawers of seed packets: anyone may take seeds, grow them, adapt them to their soil, and bring back a jar of harvested seed for the next gardener. The drawers are open, but the library still has house rules — the licence — about what you may do with what you take. Where the picture breaks: seeds taken are seeds gone, but copying code costs nothing and depletes nothing, so the real constraints are legal, not physical. The licence decides whether you may sell the dish, must share your improvements, or must keep the original notices — and open drawers come with no gardener on duty: support, security patching, and upgrades are yours unless you pay someone for them.",
       "howItWorks": "Licences (MIT, Apache-2.0, GPL) define obligations. Open does not mean ownerless or unsupported; maintainers govern contributions and releases. Most projects accept contributions through pull requests, and security fixes land in public releases everyone can upgrade to.",
-      "deExample": "dbt Core and Airflow are open source: you run them free, read the code when stuck, and contribute fixes upstream. When an Airflow operator misbehaves, you can read its source, pin a workaround, or fix it upstream for everyone.",
-      "confusion": "Check the licence before commercial use; 'public on GitHub' without a licence grants no rights. Free to download is not the same as free of obligations; the licence text is the contract.",
+      "deExample": "A data team runs dbt Core and Apache Airflow, both open source, so when an operator misbehaves they can read its source to understand why, pin a workaround, and contribute a fix upstream instead of filing a ticket into a black box. In exchange they own the operating burden: tracking releases, applying security updates, and testing upgrades on their own schedule, because nobody is contractually obliged to do it for them.",
+      "confusion": "Public code is not automatically open source: a repository visible on GitHub with no licence grants you no rights to use, copy, or modify it. Read the licence before commercial use — permissive licences such as MIT and Apache-2.0 mainly require keeping notices, while copyleft licences such as GPL can require sharing derivative work under the same terms. Free to download is also not free to run; hosting, upgrades, and support still cost someone's time.",
       "tryIt": null,
       "goDeeper": [],
       "related": [],
@@ -1989,7 +1998,8 @@
       "diagram": "/technical-dictionary/open-source-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/open-source-hero-real-v1-640.webp 640w, /technical-dictionary/open-source-hero-real-v1-960.webp 960w, /technical-dictionary/open-source-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "People freely take blank seed packets from open drawers in a community seed library while one person returns a jar of harvested seeds — anyone may use, adapt and share it back."
+      "illustrationAlt": "People freely take blank seed packets from open drawers in a community seed library while one person returns a jar of harvested seeds — anyone may use, adapt and share it back.",
+      "illustrativeScenario": true
     },
     {
       "slug": "pull-request",
@@ -2000,10 +2010,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "A proposal to merge one branch into another, opened for review and automated checks.",
-      "analogy": "Submitting a draft chapter to editors with tracked changes and a checklist before it joins the book. Editors comment in the margins, the author revises, and nothing joins the book until the chapter reads cleanly.",
+      "analogy": "Submitting a draft chapter to editors with tracked changes and a checklist before it joins the book. Editors comment in the margins, the author revises, and nothing joins the book until the chapter reads cleanly. Where the picture breaks: a chapter is fixed once submitted, but a pull request is a living diff — every new commit pushed to the branch updates it, re-runs the automated checks, and can invalidate an earlier approval. A pull request is also not a Git feature at all; it is the hosting platform's review layer (GitHub, GitLab, Bitbucket) wrapped around a branch, and how it lands — merge commit, squash, or rebase — is a team choice the book analogy never has to make.",
       "howItWorks": "A PR shows the diff, discussion, and CI results. Reviewers approve or request changes; merging only after checks pass keeps main deployable. The branch behind the PR keeps updating as you push fixes, so discussion, diff and test results stay in one place.",
-      "deExample": "PR adding a Soda check for null order_ids: reviewer spots the threshold, CI runs dbt tests, then merge. The reviewer can see the exact SQL change, the test output and the reason for the threshold before approving.",
-      "confusion": "Approving without reading the diff defeats the purpose; a green CI tick is not a design review. Small PRs get real reviews; a 2,000-line PR usually gets a rubber stamp and a future incident.",
+      "deExample": "A pull request adding a data-quality check for null order_ids shows the reviewer the exact three files changed, the threshold chosen, and CI results from dbt build on the affected models. The reviewer questions whether the threshold should fail the run or only warn, the author pushes one more commit adjusting it, checks re-run green, and only then does the merge button unlock — discussion, diff, and test evidence in one place.",
+      "confusion": "Opening a pull request is not merging, and merging is not deploying; approval, merge, and release are separate steps with separate gates. A green CI tick is not a design review — it proves the checks pass, not that the change is the right change — and approving without reading the diff defeats the purpose. Size decides quality: a 50-line pull request gets a real review, while a 2,000-line one usually gets a rubber stamp and a future incident.",
       "tryIt": null,
       "goDeeper": [],
       "related": [],
@@ -2011,7 +2021,8 @@
       "diagram": "/technical-dictionary/pull-request-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/pull-request-hero-real-v1-640.webp 640w, /technical-dictionary/pull-request-hero-real-v1-960.webp 960w, /technical-dictionary/pull-request-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "An author hands a manuscript stack to two reviewers with a magnifying glass and a blank checklist, while a gated printing press waits behind them — a proposed change inspected and checked before it joins the finished work."
+      "illustrationAlt": "An author hands a manuscript stack to two reviewers with a magnifying glass and a blank checklist, while a gated printing press waits behind them — a proposed change inspected and checked before it joins the finished work.",
+      "illustrativeScenario": true
     },
     {
       "slug": "rollback",
@@ -2022,10 +2033,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "Returning a system to a previous known-good version after a bad change.",
-      "analogy": "An undo button for a release: swap the new faulty part back for the one that worked. The spare part only helps if it is on the shelf, labelled, and someone has practised swapping it under pressure.",
+      "analogy": "An undo button for a release: swap the new faulty part back for the one that worked. The spare part only helps if it is on the shelf, labelled, and someone has practised swapping it under pressure. Where the picture breaks: swapping a part restores the machine completely, but rolling back code does not roll back the world — data written by the bad version, dashboards already read, emails already sent, and downstream tables already refreshed all stay changed until you repair them separately. Some changes cannot be swapped back at all, such as a dropped column or an irreversible data migration, and those need a restore or a forward-fix instead.",
       "howItWorks": "Rollback needs versioned artifacts, backward-compatible data changes, and a rehearsed path. Code rolls back easily; irreversible data migrations may need restore or forward-fix instead.",
-      "deExample": "Bad dbt release doubles revenue; redeploy previous model version and rerun the affected partitions from the watermark. Partition-level reruns mean only the affected days are rebuilt, not the entire history of the mart.",
-      "confusion": "Rollback is not a plan if never tested, and it cannot un-send emails or un-delete unbacked data. Plan the rollback before deploying, including what happens to data written by the bad version in the meantime.",
+      "deExample": "A new dbt release starts double-counting revenue in the orders mart, so the team redeploys the previous tagged project version and reruns only the fourteen affected daily partitions from the last good watermark, then reconciles the mart total against the source before telling dashboard owners the numbers are trustworthy again. Partition-level reruns mean repairing two weeks of data, not rebuilding the entire history of the mart.",
+      "confusion": "Rollback, revert, and restore are different tools: redeploying the previous artifact rolls back the running version, a Git revert adds a new commit that undoes an earlier change in history, and a restore brings data back from a snapshot or backup. A rollback that has never been rehearsed is not a plan, and sometimes fixing forward is safer than going back — decide which before you deploy, including what happens to data the bad version writes in the meantime.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -2054,7 +2065,8 @@
       "diagram": "/technical-dictionary/rollback-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/rollback-hero-real-v1-640.webp 640w, /technical-dictionary/rollback-hero-real-v1-960.webp 960w, /technical-dictionary/rollback-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "A mechanic removes a smoking new engine part from a car while the previous working part, marked with a plain green tag, waits on a cart — swap the faulty new version back for the last known-good one."
+      "illustrationAlt": "A mechanic removes a smoking new engine part from a car while the previous working part, marked with a plain green tag, waits on a cart — swap the faulty new version back for the last known-good one.",
+      "illustrativeScenario": true
     },
     {
       "slug": "staging-vs-production",
@@ -2065,10 +2077,10 @@
       "fullForm": null,
       "pronunciation": null,
       "tldr": "Staging is a rehearsal environment resembling production; production is the real system serving real users and data.",
-      "analogy": "Dress rehearsal on the real stage with fake audience, then opening night. Rehearsal uses the real stage and lights, but a mistake embarrasses nobody and costs nothing.",
+      "analogy": "Dress rehearsal on the real stage with fake audience, then opening night. Rehearsal uses the real stage and lights, but a mistake embarrasses nobody and costs nothing. Where the picture breaks: a rehearsal uses the identical stage, but staging is a separate environment that only resembles production — smaller data, masked values, stubbed integrations, different traffic — so whole classes of bugs (performance at real volume, a partner API's real behaviour, production-only configuration) cannot appear there no matter how good the rehearsal is. The closer staging mirrors production, the fewer surprises, but perfect mirroring would mean copying the audience too, which is exactly what you must not do with real customer data.",
       "howItWorks": "Staging validates deploys, migrations, and integrations safely. Production demands change control, backups, and monitoring. The closer staging mirrors prod, the fewer surprises. Data volume and shape should resemble production too, or the first real load becomes the true test — in front of customers.",
-      "deExample": "dbt models deploy to a staging Snowflake database with masked data; only approved merges promote to prod schemas dashboards read. Masked staging data lets engineers debug realistic failures without ever touching real customer records.",
-      "confusion": "Staging with stale or tiny data hides performance and edge-case bugs; prod data in staging is a security incident.",
+      "deExample": "dbt models deploy first to a staging Snowflake database loaded with masked, production-shaped data, where the Airflow DAG runs end to end and smoke tests check row counts and key totals. Only the artifact that passed staging is promoted to the production schemas the dashboards read, so what ships is what was rehearsed. Masked staging data lets engineers debug realistic failures without ever touching real customer records.",
+      "confusion": "Staging is not the same as a developer's laptop or a test schema: it should run the real deploy path, real configuration shape, and production-like data volume, or it rehearses nothing. Two opposite failures hide here — staging data so stale or tiny that performance and edge-case bugs sail through, and real production data copied into staging, which turns a rehearsal space into a security incident. Passing staging lowers risk; it never proves production will behave.",
       "tryIt": null,
       "goDeeper": [
         {
@@ -2082,7 +2094,8 @@
       "diagram": "/technical-dictionary/staging-vs-production-diagram.svg",
       "diagramCaption": null,
       "illustrationSrcSet": "/technical-dictionary/staging-vs-production-hero-real-v1-640.webp 640w, /technical-dictionary/staging-vs-production-hero-real-v1-960.webp 960w, /technical-dictionary/staging-vs-production-hero-real-v1-1200.webp 1200w",
-      "illustrationAlt": "Split view of the same theatre stage: on the left a dress rehearsal with empty seats and an unfinished set under work lights, on the right opening night with costumed actors performing to a full audience."
+      "illustrationAlt": "Split view of the same theatre stage: on the left a dress rehearsal with empty seats and an unfinished set under work lights, on the right opening night with costumed actors performing to a full audience.",
+      "illustrativeScenario": true
     },
     {
       "slug": "cache",

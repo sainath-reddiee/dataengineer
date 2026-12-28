@@ -17,6 +17,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, Search, Sparkles, X } from 'lucide
 import data from '@/data/plainEnglish.json';
 import {
   normaliseTechnicalDictionaryData, technicalDictionaryShelfName, technicalDictionaryText,
+  technicalDictionaryOgImage, technicalDictionaryHubOgImage,
   TECHNICAL_DICTIONARY_PASTELS,
 } from '@/lib/plainEnglish';
 import { DarkNewsletterBlock } from '@/components/hybrid';
@@ -36,8 +37,14 @@ const CREAM_BG = {
 const INK_BORDER = '2.5px solid #3b2314';
 const HARD_SHADOW = '5px 5px 0 #3b2314';
 
-function Meta({ title, description, path }) {
+function Meta({ title, description, path, ogImage }) {
   const canonical = `${SITE_CONFIG.url}${path}`;
+  // Per-term 1200w hero (technicalDictionaryOgImage); generic site card
+  // when a term has no verified hero. SSG shell emits the identical tags.
+  const image = ogImage ? `${SITE_CONFIG.url}${ogImage.path}` : SITE_CONFIG.ogImage.url;
+  const imageWidth = ogImage ? ogImage.width : SITE_CONFIG.ogImage.width;
+  const imageHeight = ogImage ? ogImage.height : SITE_CONFIG.ogImage.height;
+  const imageAlt = ogImage ? ogImage.alt : 'DataEngineer Hub — Data Engineering Tutorials';
   return (
     <Helmet>
       <title>{title}</title>
@@ -48,8 +55,17 @@ function Meta({ title, description, path }) {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
-      <meta property="og:image" content={SITE_CONFIG.ogImage.url} />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content={imageWidth} />
+      <meta property="og:image:height" content={imageHeight} />
+      <meta property="og:image:alt" content={imageAlt} />
       <meta property="og:site_name" content={SITE_CONFIG.name} />
+      <meta property="og:locale" content="en_US" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image:alt" content={imageAlt} />
     </Helmet>
   );
 }
@@ -109,7 +125,7 @@ export function TechnicalDictionaryHubPage() {
     <>
       <Meta title="Technical Dictionary Tech Dictionary — DataEngineer Hub"
         description="Tech words explained like a friend would: an everyday analogy first, one real-life example, and where to go deeper. API, MCP, agents, cloud and more."
-        path="/technical-dictionary/" />
+        path="/technical-dictionary/" ogImage={technicalDictionaryHubOgImage(liveTerms)} />
       <div className="min-h-screen" style={CREAM_BG}>
         <div className="mx-auto deh-frame px-4 pt-4 sm:px-6"><Breadcrumb /></div>
 
@@ -299,7 +315,8 @@ export function TechnicalDictionaryTermPage() {
   return (
     <>
       <Meta title={`${term.title} — Technical Dictionary`}
-        description={technicalDictionaryText(term.tldr).slice(0, 155)} path={`/technical-dictionary/${term.slug}/`} />
+        description={technicalDictionaryText(term.tldr).slice(0, 155)} path={`/technical-dictionary/${term.slug}/`}
+        ogImage={technicalDictionaryOgImage(term)} />
       <Helmet><script type="application/ld+json">{JSON.stringify(schema)}</script></Helmet>
       <div className="min-h-screen" style={CREAM_BG}>
         <div className="mx-auto deh-frame px-4 pt-4 sm:px-6"><Breadcrumb current={term.title} /></div>
