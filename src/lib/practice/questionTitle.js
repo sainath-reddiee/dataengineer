@@ -18,28 +18,33 @@ const ACRONYMS = new Map(Object.entries({
   gcp: 'GCP', glue: 'Glue', htap: 'HTAP', iceberg: 'Iceberg', id: 'ID',
   ids: 'IDs', io: 'I/O', jdbc: 'JDBC', json: 'JSON', kafka: 'Kafka',
   kds: 'KDS', kql: 'KQL', kinesis: 'Kinesis', lakehouse: 'Lakehouse',
-  llm: 'LLM', llms: 'LLMs', lookml: 'LookML', ml: 'ML', msk: 'MSK',
+  llm: 'LLM', llms: 'LLMs', lookml: 'LookML', mapinarrow: 'MapInArrow',
+  mapinpandas: 'MapInPandas', applyinpandas: 'ApplyInPandas', ml: 'ML', msk: 'MSK',
   null: 'NULL', nulls: 'NULLs', parquet: 'Parquet', pk: 'PK',
   pyspark: 'PySpark', python: 'Python', rag: 'RAG', redshift: 'Redshift',
   scd: 'SCD', scd1: 'SCD1', scd2: 'SCD2', sdk: 'SDK', sla: 'SLA',
   snowflake: 'Snowflake', spark: 'Spark', sql: 'SQL', ttl: 'TTL',
   udf: 'UDF', udfs: 'UDFs', ui: 'UI', versus: 'vs', vs: 'vs',
-  xml: 'XML', yaml: 'YAML',
+  xml: 'XML', yaml: 'YAML', zeroifnull: 'ZeroIfNull',
 }));
 
 const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'into', 'not', 'of', 'on', 'or', 'per', 'the', 'to', 'with', 'without']);
 
 export function humanizeQuestionSlug(slug) {
-  return String(slug || '')
-    .split('-')
-    .filter(Boolean)
-    .map((word, i) => {
-      const lower = word.toLowerCase();
-      if (ACRONYMS.has(lower)) return ACRONYMS.get(lower);
-      if (i > 0 && SMALL_WORDS.has(lower)) return lower;
-      return lower.charAt(0).toUpperCase() + lower.slice(1);
-    })
-    .join(' ');
+  const words = String(slug || '').split('-').filter(Boolean);
+  const out = [];
+  words.forEach((word, i) => {
+    const lower = word.toLowerCase();
+    // Apostrophe artefact: "manager-s-roadmap" -> "Manager's Roadmap".
+    if (lower === 's' && out.length && i < words.length - 1) {
+      out[out.length - 1] += "'s";
+      return;
+    }
+    if (ACRONYMS.has(lower)) { out.push(ACRONYMS.get(lower)); return; }
+    if (i > 0 && SMALL_WORDS.has(lower)) { out.push(lower); return; }
+    out.push(lower.charAt(0).toUpperCase() + lower.slice(1));
+  });
+  return out.join(' ');
 }
 
 /** e.g. "Kinesis Firehose vs KDS Exactly Once — AWS DE Associate Practice Question" */

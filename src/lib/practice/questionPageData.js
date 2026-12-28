@@ -36,7 +36,9 @@ export function questionPosition(topicQuestions, question) {
  */
 export function questionContextLine(meta, topic, question, position) {
   const parts = [
-    `${meta.title}${meta.examCode ? ` (${meta.examCode})` : ''}`,
+    // Skill-drill examCode is the literal placeholder "PRACTICE" — only
+    // certification tracks carry a real exam code worth showing.
+    `${meta.title}${meta.kind === 'certification' && meta.examCode ? ` (${meta.examCode})` : ''}`,
     topic?.name ? `${topic.name}${topic.description ? ` — ${topic.description.replace(/\.$/, '')}` : ''}` : null,
     question.difficulty ? `${cap(question.difficulty)} difficulty` : null,
     position ? `Question ${position.index} of ${position.total} in this topic` : null,
