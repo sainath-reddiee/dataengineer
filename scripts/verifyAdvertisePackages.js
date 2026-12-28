@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EDITORIAL_BRIEFS } from '../src/data/editorialBriefs.js';
+import { NAV_DESTINATIONS } from '../src/data/navDestinations.js';
 
 // Read the JSON directly: ESLint 8's parser cannot parse `with { type: 'json' }` import attributes.
 const advertiseConfig = JSON.parse(
@@ -55,13 +56,19 @@ const footer = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../src/components/Footer.jsx'),
   'utf8'
 );
-// Advertise is a plain nav link (desktop + mobile menu), not a SECTIONS tile.
-assert((header.match(/to="\/advertise"/g) || []).length >= 2, 'Header must keep the Advertise route (desktop + mobile)');
+// Advertise is a Site destination in the shared contract (28 Dec 2026):
+// desktop + mobile header, footer and both SSG surfaces.
+const advertiseDest = NAV_DESTINATIONS.find((d) => d.id === 'advertise');
+assert(advertiseDest && advertiseDest.path === '/advertise' && advertiseDest.group === 'site'
+  && ['desktop', 'mobile', 'footer', 'ssgNav', 'ssgFooter'].every((s) => advertiseDest.surfaces[s])
+  && /navDestinations/.test(header),
+  'Header must keep the Advertise destination (desktop + mobile) via navDestinations.js');
 assert(
   !/REVIEW_HIDDEN_MAIN = new Set\(\[\s*['"]\/advertise['"]/.test(header),
   'AdSense review mode must not hide Advertise from the main nav'
 );
-assert(footer.includes("{ name: 'Advertise', href: '/advertise' }"), 'Footer must keep Advertise');
+assert(footer.includes("getNavGroups('footer')") && /navDestinations/.test(footer),
+  "Footer must keep Advertise via getNavGroups('footer')");
 
 // Prices are shown before tax; Dodo adds tax at checkout and may charge in the
 // buyer's currency, so the page must not promise a flat all-in total.

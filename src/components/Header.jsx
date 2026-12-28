@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, BookOpen, Bookmark, CheckCircle2, ChevronDown, ChevronRight, Heart, Info, Lightbulb, List, Mail, Map, Megaphone, Menu, MessagesSquare, Newspaper, PenLine, Scale, Search, Wrench, X, Zap } from 'lucide-react';
+import { AlertTriangle, ArrowRight, ArrowUpRight, BookOpen, Bookmark, CheckCircle2, ChevronDown, ChevronRight, Heart, Info, Lightbulb, List, Mail, Map, Megaphone, Menu, MessagesSquare, Newspaper, PenLine, Scale, Search, Wrench, X, Zap } from 'lucide-react';
 import CoffeeIcon from '@/components/Support/CoffeeIcon';
 const SearchModal = lazy(() => import('@/components/SearchModal'));
 // Warm the palette on intent (hover/focus of a search button): the lazy
@@ -29,6 +29,7 @@ const prefetchSearch = () => {
 };
 import { useReadingList } from '@/hooks/useReadingList';
 import { ADSENSE_REVIEW_MODE } from '@/data/adsenseQualityGate';
+import { NAV_DESTINATIONS, getNavGroups } from '@/data/navDestinations';
 import ThemeToggle from '@/components/ThemeToggle';
 import SupportButton from '@/components/Support/SupportButton';
 
@@ -62,71 +63,44 @@ const REVIEW_HIDDEN_LEARN = new Set([
 
 // No inventory counts in nav (U2 no-counts rule, 24 Dec 2026):
 // labels say what the section is for, not how big it is. Articles
-// first (owner priority), Weekly last in tiles — the bar button and
-// dark card already carry it.
-const SECTIONS = [
-  { name: 'Articles', path: '/articles', descriptor: 'Production notes from real incidents', count: '', countLabel: 'READ FIRST' },
-  { name: 'Concepts', path: '/concepts', descriptor: 'One path, in production order', count: '', countLabel: 'ONE PATH' },
-  { name: 'Glossary', path: '/glossary', descriptor: 'Terms, plainly defined', count: '', countLabel: 'PLAINLY DEFINED' },
-  { name: 'Technical Dictionary', path: '/technical-dictionary', descriptor: 'Tech words, like a friend would', count: '', countLabel: 'ANALOGY FIRST' },
-  { name: 'Compare', path: '/compare', descriptor: 'X vs Y, decided', count: '', countLabel: 'WITH A VERDICT' },
-  { name: 'How-to', path: '/how-to', descriptor: 'Step-by-step guides', count: '', countLabel: 'STEP BY STEP' },
-  { name: 'Errors', path: '/errors', descriptor: 'Errors & fixes', count: '', countLabel: 'FIX FIRST' },
-  { name: 'Reference', path: '/reference', descriptor: 'Syntax & limits', count: '', countLabel: 'CHECK IN SECONDS' },
-  { name: 'Cheatsheets', path: '/cheatsheets', descriptor: 'One-page refs', count: '', countLabel: 'KEEP OPEN' },
-  { name: 'Tools', path: '/tools', descriptor: 'Free, on-device', count: '', countLabel: 'ON-DEVICE' },
-  { name: 'Interview Prep', path: '/interview-prep', descriptor: 'Tracks, traps & drills', count: '', countLabel: 'TRACKS' },
-  { name: 'Weekly', path: '/weekly', descriptor: 'The Friday digest', count: 'FRI', countLabel: 'FRIDAYS' },
-];
-// Desktop mega-panel grid: Weekly gets the dark column instead of a cell.
-const MEGA_SECTIONS = SECTIONS.filter((item) => item.path !== '/weekly');
+// first (owner priority). Destinations, groups and per-surface order
+// live in src/data/navDestinations.js (shared with footer + SSG);
+// icons stay here — decorative only, labels carry the meaning.
+const NAV_ICONS = {
+  articles: Newspaper,
+  concepts: Lightbulb,
+  glossary: BookOpen,
+  'technical-dictionary': MessagesSquare,
+  compare: Scale,
+  'how-to': ArrowRight,
+  errors: AlertTriangle,
+  reference: List,
+  cheatsheets: Zap,
+  tools: Wrench,
+  'interview-prep': MessagesSquare,
+  roadmaps: Map,
+  'practice-tests': CheckCircle2,
+  'write-for-us': PenLine,
+  'reading-list': Bookmark,
+  about: Info,
+  advertise: Megaphone,
+  support: Heart,
+  contact: Mail,
+};
 
-
-// Concept A compact grouped index (owner pick, 26 Dec 2026): every
-// destination exactly once — Weekly only in the strip above the groups,
-// Interview Prep only under Practice & tools (the old tile + site-row
-// duplicate is gone). Icons are decorative; labels carry the meaning.
-const MENU_GROUPS = [
-  {
-    title: 'Learn',
-    items: [
-      { name: 'Articles', path: '/articles', Icon: Newspaper },
-      { name: 'Concepts', path: '/concepts', Icon: Lightbulb },
-      { name: 'Glossary', path: '/glossary', Icon: BookOpen },
-      { name: 'Technical Dictionary', path: '/technical-dictionary', Icon: MessagesSquare },
-      { name: 'Compare', path: '/compare', Icon: Scale },
-      { name: 'How-to', path: '/how-to', Icon: ArrowRight },
-      { name: 'Errors', path: '/errors', Icon: AlertTriangle },
-      { name: 'Reference', path: '/reference', Icon: List },
-      { name: 'Cheatsheets', path: '/cheatsheets', Icon: Zap },
-    ],
-  },
-  {
-    title: 'Practice & tools',
-    items: [
-      { name: 'Tools', path: '/tools', Icon: Wrench },
-      { name: 'Interview Prep', path: '/interview-prep', Icon: MessagesSquare },
-      { name: 'Roadmaps', path: '/roadmaps', Icon: Map },
-      { name: 'Practice Tests', path: '/practice', Icon: CheckCircle2 },
-    ],
-  },
-  {
-    title: 'Read & write',
-    items: [
-      { name: 'Write for us', path: '/contribute', Icon: PenLine },
-      { name: 'Reading list', path: '/reading-list', Icon: Bookmark },
-    ],
-  },
-  {
-    title: 'Site',
-    items: [
-      { name: 'About', path: '/about', Icon: Info },
-      { name: 'Advertise', path: '/advertise', Icon: Megaphone },
-      { name: 'Support', path: '/support', Icon: Heart },
-      { name: 'Contact', path: '/contact', Icon: Mail },
-    ],
-  },
-];
+// Concept A compact grouped index (owner pick, 26 Dec 2026; desktop
+// Sections panel joins it 28 Dec 2026): every destination exactly
+// once per surface — Weekly only in the strip above the mobile
+// groups, Interview Prep only under Practice & tools.
+const DESKTOP_NAV_GROUPS = getNavGroups('desktop');
+const MENU_GROUPS = getNavGroups('mobile').map((group) => ({
+  title: group.label,
+  items: group.items.map((item) => ({
+    name: item.label,
+    path: item.path,
+    Icon: NAV_ICONS[item.id],
+  })),
+}));
 
 // Editorial nav: plain text links; the current page gets a rust underline.
 const navLinkClass = (active) =>
@@ -223,8 +197,8 @@ const Header = () => {
   const menuCloseRef = useRef(null);
   const sectionsButtonRef = useRef(null);
 
-  const isSectionActive = SECTIONS.some(
-    (item) => item.path !== '/articles' && item.path !== '/tools' && item.path !== '/weekly' && isPathActive(currentPath, item.path)
+  const isSectionActive = NAV_DESTINATIONS.some(
+    (item) => item.surfaces.desktop && !item.external && item.path !== '/articles' && item.path !== '/tools' && item.path !== '/weekly' && isPathActive(currentPath, item.path)
   );
 
   useEffect(() => {
@@ -678,76 +652,94 @@ const Header = () => {
         </div>
       </nav>
 
-      {/* Desktop Sections mega-panel: dark Weekly column + 3-col section
-          grid, Articles first and double-width. Hover or click opens,
-          Esc / click-outside / route change closes. Anchored to the
-          sticky header; opening it locks the bar visible. */}
+      {/* Desktop Sections panel (Menu A, 28 Dec 2026): compact grouped
+          index — 4 columns, all 21 destinations, Articles first, no
+          Weekly promo column; Weekly closes the panel as a one-line
+          strip. Hover or click opens, Esc / click-outside / route
+          change closes. Anchored to the sticky header; opening it
+          locks the bar visible. Short viewports scroll internally
+          (thin styled scrollbar). */}
       {isSectionsOpen && (
         <div
           id="sections-panel"
-          className="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100dvh_-_66px_-_var(--deh-consent-h,0px))] overflow-y-auto overscroll-contain lg:block"
+          className="absolute inset-x-0 top-full z-50 hidden max-h-[calc(100dvh_-_66px_-_var(--deh-consent-h,0px))] overflow-y-auto overscroll-contain [scrollbar-width:thin] lg:block"
           onMouseEnter={openSections}
           onMouseLeave={closeSections}
         >
           <div className="mx-auto deh-frame px-6">
-            <div className="grid grid-cols-[320px_1fr] border border-paper-500 border-t-0 bg-paper-50 shadow-[0_24px_48px_rgba(27,26,23,0.10)]">
-              <div className="bg-[#161411] p-7 text-[#F6F1E8]">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-300">
-                  Data Stack Weekly · Fridays
-                </p>
-                <p className="mt-3 font-serif text-[26px] font-semibold leading-snug">
-                  What changed in the data stack this week.
-                </p>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#D8D1C4]">
-                  What changed, who should care, what it costs or breaks. No spam.
-                </p>
-                <Link
-                  to="/weekly"
-                  className="mt-5 inline-flex min-h-11 items-center rounded-md bg-rust-500 px-5 text-[14.5px] font-semibold text-[#FAF8F4] transition-colors hover:bg-rust-600"
-                >
-                  Subscribe free
-                </Link>
-                <Link
-                  to="/weekly"
-                  className="mt-3.5 block text-[13.5px] text-[#F6F1E8] underline underline-offset-[3px] hover:text-rust-300"
-                >
-                  Read the latest issue →
-                </Link>
+            <div className="border border-paper-500 border-t-0 bg-paper-50 shadow-[0_24px_48px_rgba(27,26,23,0.10)]">
+              <div className="grid grid-cols-4 gap-x-6 px-7 pb-5 pt-6">
+                {DESKTOP_NAV_GROUPS.map((group) => (
+                  <section key={group.id} aria-label={group.label}>
+                    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                      {group.label}
+                    </h2>
+                    <ul className="mt-2.5">
+                      {group.items.map((item) => {
+                        const active = !item.external && isPathActive(currentPath, item.path);
+                        const linkClass = `group block rounded px-2 py-[7px] transition-colors hover:bg-rust-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rust-500 dark:hover:bg-paper-300 ${
+                          active ? 'bg-rust-50 dark:bg-paper-300' : ''
+                        }`;
+                        const inner = (
+                          <>
+                            <span
+                              className={`flex items-center gap-1 text-[14.5px] font-semibold leading-tight tracking-tight group-hover:text-rust-600 dark:group-hover:text-rust-300 ${
+                                item.id === 'articles' ? 'text-rust-600 dark:text-rust-300' : 'text-ink'
+                              }`}
+                            >
+                              {item.label}
+                              {item.external && (
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-faint" aria-hidden="true" />
+                              )}
+                              {active && <span className="ml-1 text-[11px] font-medium text-rust-600 dark:text-rust-300">● You are here</span>}
+                            </span>
+                            <span className="mt-0.5 block truncate text-[12px] leading-snug text-ink-muted">
+                              {item.descriptor}
+                            </span>
+                          </>
+                        );
+                        return (
+                          <li key={item.id}>
+                            {item.external ? (
+                              <a
+                                href={item.path}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-nav-dest={item.id}
+                                className={linkClass}
+                              >
+                                {inner}
+                              </a>
+                            ) : (
+                              <Link
+                                to={item.path}
+                                aria-current={active ? 'page' : undefined}
+                                data-nav-dest={item.id}
+                                className={linkClass}
+                              >
+                                {inner}
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
               </div>
-
-              <div className="grid grid-cols-3 px-2.5 py-3">
-                {MEGA_SECTIONS.map((item, index) => {
-                  const active = isPathActive(currentPath, item.path);
-                  const featured = index === 0; // Articles, double-width
-                  return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      aria-current={active ? 'page' : undefined}
-                      className={`group border-b border-paper-500 px-5 py-4 transition-colors hover:bg-rust-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rust-500 dark:hover:bg-paper-300 ${
-                        featured ? 'col-span-2' : ''
-                      } ${index >= MEGA_SECTIONS.length - 3 ? 'border-b-0' : ''} ${
-                        active ? 'bg-rust-50 dark:bg-paper-300' : ''
-                      }`}
-                    >
-                      <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-rust-600 dark:text-rust-300">
-                        {item.countLabel}
-                        {active && <span className="ml-2">● You are here</span>}
-                      </span>
-                      <span
-                        className={`mt-1 block font-serif font-semibold tracking-tight text-ink group-hover:text-rust-600 dark:group-hover:text-rust-300 ${
-                          featured ? 'text-[26px]' : 'text-[20px]'
-                        }`}
-                      >
-                        {item.name}
-                      </span>
-                      <span className="mt-1 block text-[13px] leading-relaxed text-ink-muted">
-                        {item.descriptor}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
+              <Link
+                to="/weekly"
+                aria-current={isPathActive(currentPath, '/weekly') ? 'page' : undefined}
+                className="flex min-h-11 items-center gap-2 border-t border-paper-500 px-7 py-2.5 text-[13.5px] text-ink-muted transition-colors hover:bg-rust-50 hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rust-500 dark:hover:bg-paper-300 dark:hover:text-rust-300"
+              >
+                <span>
+                  <span className="font-semibold text-ink">Data Stack Weekly · Fridays</span>
+                  {' — what changed in the data stack · '}
+                  <span className="font-semibold text-rust-600 dark:text-rust-300">
+                    Read the latest issue →
+                  </span>
+                </span>
+              </Link>
             </div>
           </div>
         </div>

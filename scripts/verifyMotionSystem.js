@@ -203,8 +203,9 @@ for (const name of ['src/components/Footer.jsx', 'src/components/Header.jsx',
 const gen = read(join(root, 'scripts/generateStaticPagesIncremental.js'));
 if (Number((gen.match(/PSEO_TEMPLATE_VERSION = ([0-9]+)/) || [])[1]) < 51)
   fail('PSEO_TEMPLATE_VERSION must be >= 33 (strip + toggle UI removal)');
-if ((gen.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length !== 3)
-  fail('THEME_TOGGLE_HTML must stay x3 in SSG templates');
+if ((gen.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length !== 1
+  || (gen.match(/getSiteNavHTML\(\)/g) || []).length < 10)
+  fail('THEME_TOGGLE_HTML must live once in getSiteNavHTML, used by every SSG shell (28 Dec 2026 nav dedup)');
 ok('No haptics/reduce-motion settings UI; template version current');
 // 6. Terminal IDE tabs are real controls, not decoration (25 Dec
 // 2026: they were aria-hidden spans that did nothing, and the

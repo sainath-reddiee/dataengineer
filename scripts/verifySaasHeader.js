@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NAV_DESTINATIONS, getNavGroups } from '../src/data/navDestinations.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -18,19 +19,42 @@ const home = readFileSync(join(root, 'src/pages/HomePage.jsx'), 'utf8');
 const css = readFileSync(join(root, 'src/index.css'), 'utf8');
 const tailwind = readFileSync(join(root, 'tailwind.config.js'), 'utf8');
 
-// Every route stays reachable from the header.
+// Every destination stays reachable from the header (28 Dec 2026,
+// Sections A): 21 destinations grouped Learn 9/Practice 5/Read 3/Site 4,
+// desktop; mobile Menu A unchanged at 19 grouped tiles (9/4/2/4) plus the
+// Weekly strip, Articles first, all from the shared
+// navDestinations.js contract (no local MEGA_SECTIONS/MENU_GROUPS lists).
 const requiredRoutes = [
-  '/', '/articles', '/tools', '/advertise', '/about', '/interview-prep', '/practice',
-  '/cheatsheets', '/glossary', '/compare', '/contribute', '/reading-list',
+  '/articles', '/concepts', '/glossary', '/technical-dictionary', '/compare',
+  '/how-to', '/errors', '/reference', '/cheatsheets', '/tools',
+  '/interview-prep', '/roadmaps', '/practice', '/weekly', '/contribute',
+  '/reading-list', '/about', '/advertise', '/support', '/contact',
 ];
-for (const route of requiredRoutes) {
-  assert(header.includes(`'${route}'`) || header.includes(`"${route}"`), `Header must still reach ${route}`);
+const surfaceShape = { desktop: [21, '9/5/3/4'], mobile: [19, '9/4/2/4'] };
+for (const surface of ['desktop', 'mobile']) {
+  const groups = getNavGroups(surface);
+  const items = groups.flatMap((g) => g.items);
+  const [count, shape] = surfaceShape[surface];
+  assert(items.length === count && groups.map((g) => g.items.length).join('/') === shape,
+    `${surface} header = ${count} destinations grouped ${shape} (got ${items.length})`);
+  assert(items[0].label === 'Articles', `${surface} header leads with Articles`);
 }
-// AC3 header: desktop Sections mega-panel, mobile menu = Weekly card +
-// Sections tiles (Articles first) + site rows. No Learn/Main grouping.
-assert(header.includes('Sections') && header.includes('MEGA_SECTIONS'), 'Header should collapse section links into the Sections mega-panel');
-assert(header.includes('<p className="kicker">Sections</p>'), 'Mobile nav should group section tiles under Sections');
-assert(header.includes('SITE_LINKS') && header.includes('visibleSiteLinks'), 'Mobile nav should keep the site rows');
+for (const route of requiredRoutes) {
+  assert(getNavGroups('desktop').flatMap((g) => g.items).some((i) => i.path === route),
+    `desktop header must still reach ${route}`);
+}
+assert(getNavGroups('desktop').flatMap((g) => g.items)
+  .some((i) => i.external && i.path === 'https://stackpile.dev/skills'),
+  'desktop header keeps the external DE Agent Skills destination');
+const mobileIds = new Set(getNavGroups('mobile').flatMap((g) => g.items.map((i) => i.id)));
+assert(getNavGroups('desktop').flatMap((g) => g.items)
+  .filter((i) => !mobileIds.has(i.id)).map((i) => i.id).sort().join(',')
+  === 'data-stack-weekly,de-agent-skills',
+  'mobile Menu A differs from desktop only by Weekly strip + DE Agent Skills');
+assert(NAV_DESTINATIONS.length === 26, 'destination contract holds 26 destinations (21 header + 5 footer-only)');
+assert(header.includes('Sections') && /navDestinations/.test(header) && /(getNavGroups|NAV_DESTINATIONS|NAV_GROUPS)/.test(header)
+  && !/const (MENU_GROUPS|MEGA_SECTIONS|SECTIONS) = \[/.test(header),
+  'Header Sections panel/menu derive from navDestinations.js, no local destination lists');
 assert(header.includes('h-14') && header.includes('lg:h-[66px]'), 'Header bar should stay 56px mobile / 66px desktop');
 assert(header.includes('SearchModal'), 'Search modal must remain wired');
 assert(header.includes('aria-label="Search articles"'), 'Mobile header should keep search outside the hamburger');

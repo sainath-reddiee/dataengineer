@@ -9,6 +9,7 @@ import {
   ADSENSE_REVIEW_TOOLS,
   ADSENSE_GATE_VERSION,
 } from '../src/data/adsenseQualityGate.js';
+import { NAV_DESTINATIONS, getNavGroups } from '../src/data/navDestinations.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -63,6 +64,26 @@ const mustIndex = [
 
 let failed = 0;
 
+{
+  const footerGroups = getNavGroups('footer');
+  const footerItems = footerGroups.flatMap((g) => g.items);
+  if (footerItems.length !== 26 || footerGroups.map((g) => g.items.length).join('/') !== '10/6/3/7') {
+    console.error(`❌ Footer destinations must be 26 grouped 10/6/3/7 (got ${footerItems.length})`);
+    failed += 1;
+  }
+  for (const path of ['/roadmaps', '/glossary', '/advertise', '/reading-list']) {
+    const dest = NAV_DESTINATIONS.find((d) => d.path === path);
+    if (!dest || !dest.surfaces.footer || !dest.surfaces.ssgFooter) {
+      console.error(`❌ ${path} must be a footer + SSG-footer destination (visible sitewide, owner-approved)`);
+      failed += 1;
+    }
+  }
+  if (failed > 0) {
+    console.error(`\n❌ Nav destination parity failed (${failed} check(s))`);
+    process.exit(1);
+  }
+}
+
 if (!ADSENSE_REVIEW_MODE) {
   console.log('ℹ️  ADSENSE_REVIEW_MODE is off — path checks are skipped.');
   process.exit(0);
@@ -113,8 +134,10 @@ for (const prefix of ['roadmaps']) {
       failed += 1;
     }
   }
-  if (cta.includes(`/${prefix}`) || footer.includes(`'/${prefix}'`)) {
-    console.error(`❌ /${prefix} is linked from in-article CTAs or the footer during review`);
+  // Footer link is required since 28 Dec 2026 (footer C, visibility !=
+  // indexation); in-article CTAs still must not walk reviewers into it.
+  if (cta.includes(`/${prefix}`)) {
+    console.error(`❌ /${prefix} is linked from in-article CTAs during review`);
     failed += 1;
   }
 }
@@ -125,8 +148,8 @@ if (header.includes('=> (}')) {
 }
 // Owner decision 19 Dec 2026: footer section links visible sitewide during
 // review (sections stay noindex; visibility != indexation).
-if (!footer.includes("{ name: 'Glossary', href: '/glossary'")) {
-  console.error('❌ Footer must link Glossary section (owner-approved visible)');
+if (!footer.includes("getNavGroups('footer')")) {
+  console.error("❌ Footer must render getNavGroups('footer') incl. Glossary (owner-approved visible)");
   failed += 1;
 }
 // Held-out sections are noindexed, not hidden. Ad crawlers must be able to
@@ -191,14 +214,8 @@ if (!ssg.includes('renderArticleFaqHtml') || !ssg.includes('enhanceArticleCodeBl
   console.error('❌ Article SSG must render visible FAQ and wrap code blocks');
   failed += 1;
 }
-if (!footer.includes('Reading List')) {
-  console.error('❌ Footer must keep Reading List link');
-  failed += 1;
-}
-if (!footer.includes("{ name: 'Advertise', href: '/advertise' }")) {
-  console.error('❌ Footer must keep Advertise visible during review');
-  failed += 1;
-}
+// Reading List + Advertise footer visibility is asserted on the
+// destination contract above (runs regardless of review mode).
 const htaccess = readFileSync(join(root, 'public/.htaccess'), 'utf8');
 if (!htaccess.includes('interview-prep') || !htaccess.includes('snowflake-sql')) {
   console.error('❌ .htaccess X-Robots-Tag must cover the expanded review hold-outs');

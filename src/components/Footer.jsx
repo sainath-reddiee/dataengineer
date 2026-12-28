@@ -2,49 +2,26 @@
 // cream link field -> Ask-AI/agents strip -> legal bar. Links only — NO
 // newsletter band (19 Dec 2026): each page carries exactly one dark Weekly
 // block (components/hybrid/DarkNewsletterBlock.jsx) in its own slot.
-// Mobile v2 (19 Dec 2026): brand row with rust coffee top-right,
-// Sections+Company 2-col grid, centred legal. Popular reading column
+// Footer C (28 Dec 2026, owner-approved): brand + 4 grouped nav columns
+// (Learn / Practice & tools / Read & write / Site, 26 links) from the
+// shared schema in src/data/navDestinations.js — replaces the old
+// Sections 15 + Company 9 single columns; tallest column 15 -> 10 rows.
+// Mobile: accordion groups, Learn open by default, every link always in
+// the DOM (collapse is CSS only). Desktop (lg+): static expanded columns.
+// Brand byline -> /about and the coffee button intentionally coexist with
+// the Site About/Support text links (distinct affordances, 26 approved).
+// Popular reading column
 // removed at owner request (24 Dec 2026) — SSG shell footer never had it.
 // Interview tracks strip removed at owner request (28 Dec 2026): it
 // duplicated the Interview prep hub, which links every track; the
-// Sections column keeps the single Interview prep entry. Do not restore.
-// No counts in footer copy (owner rule). Articles first in Sections.
+// Practice & tools keeps the single Interview Prep entry. Do not restore.
+// No counts in footer copy (owner rule). Articles first in Learn.
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Linkedin, Mail, ArrowUpRight } from 'lucide-react';
+import { Linkedin, Mail, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { getNavGroups } from '../data/navDestinations.js';
 import { openPrivacySettings, revokeConsent } from './CookieConsent';
 import SupportButton from '@/components/Support/SupportButton';
-
-const SECTIONS = [
-  { name: 'Articles', href: '/articles' },
-  { name: 'Article tags', href: '/tag' },
-  { name: 'Concepts', href: '/concepts' },
-  { name: 'Glossary', href: '/glossary' },
-  { name: 'Technical Dictionary', href: '/technical-dictionary' },
-  { name: 'Comparisons', href: '/compare' },
-  { name: 'How-to guides', href: '/how-to' },
-  { name: 'Errors & fixes', href: '/errors' },
-  { name: 'Reference', href: '/reference' },
-  { name: 'Cheat sheets', href: '/cheatsheets' },
-  { name: 'Free tools', href: '/tools' },
-  // W3 (27 Dec 2026): DE agent skills on Stackpile. External, first-party
-  // (follow, consistent with guestLinkPolicy). No count in footer copy.
-  { name: 'DE Agent Skills', href: 'https://stackpile.dev/skills', external: true },
-  { name: 'Data Stack Weekly', href: '/weekly' },
-  { name: 'Interview prep', href: '/interview-prep' },
-  { name: 'Practice tests', href: '/practice' },
-];
-
-const COMPANY = [
-  { name: 'About', href: '/about' },
-  { name: 'Editorial Standards', href: '/editorial-standards' },
-  { name: 'How to cite', href: '/how-to-cite' },
-  { name: 'Contact', href: '/contact' },
-  { name: 'Advertise', href: '/advertise' },
-  { name: 'Support', href: '/support' },
-  { name: 'Sponsored announcements', href: '/announcements' },
-  { name: 'Certification prep', href: '/certification' },
-  { name: 'Reading List', href: '/reading-list' },
-];
 
 const LEGAL = [
   { name: 'Privacy Policy', href: '/privacy-policy' },
@@ -80,27 +57,72 @@ const SOCIALS = [
 const kicker = 'font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-rust-500 dark:text-rust-300';
 const colLink =
   'group flex min-h-11 items-center justify-between gap-3 rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
-const plainLink = 'inline-flex min-h-11 items-center rounded text-[14.5px] text-ink-body transition-colors hover:text-rust-600 hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:text-[15px]';
 // mailto: must not open a blank tab; only http(s) gets _blank.
 const extProps = (href) =>
   href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
 
-function Column({ title, className = '', children }) {
+// One nav group: static column on desktop (lg+), accordion below lg.
+// The panel is never unmounted — collapse is the `hidden` class only, so
+// every link stays in the DOM for crawlers and find-in-page. `lg:block`
+// forces it open on desktop whatever the mobile toggle state is.
+function NavGroup({ group, open, onToggle }) {
+  const panelId = `footer-nav-${group.id}`;
   return (
-    <nav aria-label={title} className={className}>
-      <p className={`${kicker} mb-1 lg:mb-3`}>{title}</p>
-      <ul className="space-y-0">{children}</ul>
+    <nav aria-label={group.label} className="border-t border-paper-500 lg:border-t-0">
+      <p className={`${kicker} mb-3 hidden lg:block`}>{group.label}</p>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500 lg:hidden"
+      >
+        <span className={kicker}>{group.label}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={`h-4 w-4 shrink-0 text-rust-500 motion-safe:transition-transform dark:text-rust-300 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <div id={panelId} className={`${open ? 'block' : 'hidden'} lg:block`}>
+        <ul className="grid grid-cols-2 gap-x-5 pb-3 lg:grid-cols-1 lg:gap-x-0 lg:pb-0">
+          {group.items.map((item) => (
+            <li key={item.id}>
+              {item.external ? (
+                <a href={item.path} target="_blank" rel="noopener noreferrer" className={colLink}>
+                  <span className="group-hover:underline underline-offset-4">{item.label}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+                </a>
+              ) : (
+                <Link to={item.path} className={colLink}>
+                  <span className="group-hover:underline underline-offset-4">{item.label}</span>
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }
 
-const Footer = () => (
+const Footer = () => {
+  const navGroups = getNavGroups('footer');
+  // Learn (first group) open by default on mobile — Articles visible, no tap.
+  const [openGroups, setOpenGroups] = useState(() => new Set(navGroups.slice(0, 1).map((g) => g.id)));
+  const toggleGroup = (id) =>
+    setOpenGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+
+  return (
   <footer className="mt-16 lg:mt-8">
     <div className="border-t border-paper-500 bg-paper-300 text-ink">
       <div className="mx-auto deh-frame px-4 py-4 sm:px-6 lg:py-12">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-[1.8fr_1fr_1fr] lg:gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr_0.95fr_0.75fr_1fr] lg:gap-6 xl:gap-10">
           {/* Brand — mobile: logo left, rust coffee top-right; desktop as before */}
-          <div className="order-1 col-span-2 lg:order-none lg:col-span-1">
+          <div className="pb-4 lg:pb-0">
             <div className="flex items-start justify-between gap-3">
               <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 rounded text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-rust-500" aria-label="DataEngineer Hub home">
                 <svg viewBox="0 0 32 32" width="28" height="28" fill="none" aria-hidden="true" className="hidden lg:block">
@@ -158,28 +180,14 @@ const Footer = () => (
             </div>
           </div>
 
-          <Column title="Sections" className="order-2 border-t border-paper-500 pt-3 lg:order-none lg:border-t-0 lg:pt-0">
-            {SECTIONS.map((l) => (
-              <li key={l.href}>
-                {l.external ? (
-                  <a href={l.href} target="_blank" rel="noopener noreferrer" className={colLink}>
-                    <span className="group-hover:underline underline-offset-4">{l.name}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-                  </a>
-                ) : (
-                  <Link to={l.href} className={colLink}>
-                    <span className="group-hover:underline underline-offset-4">{l.name}</span>
-                  </Link>
-                )}
-              </li>
-            ))}
-          </Column>
-
-          <Column title="Company" className="order-3 border-t border-paper-500 pt-3 lg:order-none lg:border-t-0 lg:pt-0">
-            {COMPANY.map((l) => (
-              <li key={l.href}><Link to={l.href} className={plainLink}>{l.name}</Link></li>
-            ))}
-          </Column>
+          {navGroups.map((group) => (
+            <NavGroup
+              key={group.id}
+              group={group}
+              open={openGroups.has(group.id)}
+              onToggle={() => toggleGroup(group.id)}
+            />
+          ))}
         </div>
 
         {/* Ask-AI + agents strip — adapted from Stackpile footer */}
@@ -223,6 +231,7 @@ const Footer = () => (
       </div>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

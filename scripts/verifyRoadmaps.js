@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { resourceHref, validateRoadmap } from '../src/lib/roadmaps/resourceHref.js';
 import { loadKnownRoutes, resolveInternalHref } from './lib/knownRoutes.js';
 import { buildRoadmapPages } from './lib/communityPages.js';
+import { NAV_DESTINATIONS, getNavGroups } from '../src/data/navDestinations.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -55,8 +56,19 @@ check(app.includes("lazy(() => import('./pages/RoadmapsHubPage'))") && app.inclu
 check(app.includes('path="roadmaps"') && app.includes('path="roadmaps/:slug"'), 'roadmap routes are registered');
 const pages = buildRoadmapPages();
 check(pages.length === roadmaps.filter((r) => r.published).length + 1, 'static pages exist for the hub and every published roadmap');
-const header = fs.readFileSync(path.join(root, 'src/components/Header.jsx'), 'utf8');
-check(/REVIEW_HIDDEN_LEARN = new Set\(\[[^\]]*'\/roadmaps'/.test(header), 'Roadmaps stay out of the Learn menu during AdSense review');
+// 28 Dec 2026 (header Sections A + footer C): Roadmaps is a Practice
+// destination on every surface. The old rule keeping /roadmaps out of the
+// footer is deliberately reversed — it is now REQUIRED in the footer.
+const roadmapsDest = NAV_DESTINATIONS.find((d) => d.path === '/roadmaps');
+check(roadmapsDest && roadmapsDest.group === 'practice'
+  && ['desktop', 'mobile', 'footer', 'ssgNav', 'ssgFooter'].every((s) => roadmapsDest.surfaces[s]),
+  'Roadmaps destination present on desktop+mobile+footer+SSG surfaces');
+check(getNavGroups('footer').some((g) => g.items.some((i) => i.path === '/roadmaps')),
+  'Roadmaps is required in the footer destination groups');
+const footerSrc = fs.readFileSync(path.join(root, 'src/components/Footer.jsx'), 'utf8');
+check(footerSrc.includes("getNavGroups('footer')"), "React footer renders getNavGroups('footer') incl. Roadmaps");
+const ssgSrc = fs.readFileSync(path.join(root, 'scripts/generateStaticPagesIncremental.js'), 'utf8');
+check(ssgSrc.includes("getNavGroups('ssgFooter')"), 'SSG crawler footer derives from navDestinations.js incl. Roadmaps');
 
 if (args.includes('--live')) {
   const wp = process.env.DEHUB_WP_URL || 'https://app.dataengineerhub.blog';

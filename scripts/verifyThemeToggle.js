@@ -92,8 +92,9 @@ assert(indexHtml.indexOf('deh-theme') < indexHtml.indexOf('</head>'),
   'index.html theme bootstrap must run in <head>, before paint');
 assert(ssg.includes('THEME_BOOTSTRAP_HTML') && ssg.includes('THEME_TOGGLE_HTML'),
   'SSG shells must emit the theme bootstrap and static toggle');
-assert((ssg.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length === 3,
-  'All three static navs (shared, article, essential) must carry the toggle');
+assert((ssg.match(/\$\{THEME_TOGGLE_HTML\}/g) || []).length === 1
+  && (ssg.match(/getSiteNavHTML\(\)/g) || []).length >= 10,
+  'Static toggle lives once in getSiteNavHTML (28 Dec 2026 nav dedup), used by every shell');
 assert(!ssg.includes("localStorage.getItem('deh-theme')==='dark'"),
   'Old stored-only SSG bootstrap must be gone (system default now)');
 
@@ -143,8 +144,8 @@ assert(cookieConsent.includes('dark:text-[#E8936F]'),
   'React consent Privacy Policy link needs the dark rust override (rust-600 is 2.66:1 on dark paper)');
 assert((cookieConsent.match(/min-h-11 rounded/g) || []).length === 2,
   'React consent buttons must be 44px tap targets like the static banner');
-assert((ssg.match(/\$\{MOBILE_NAV_HTML\}/g) || []).length === 3,
-  'All three SSG static navs must carry the mobile Weekly/Sections links');
+assert((ssg.match(/\$\{MOBILE_NAV_HTML\}/g) || []).length === 1,
+  'Mobile Weekly/Sections links live once in getSiteNavHTML (28 Dec 2026 nav dedup)');
 assert((ssg.match(/\$\{THEME_VARS_CSS\}\$\{SHELL_UX_CSS\}/g) || []).length === 2
   && ssg.includes('return THEME_VARS_CSS + SHELL_UX_CSS'),
   'All three SSG shell templates must emit theme vars + shell UX CSS exactly once');

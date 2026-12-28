@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeSql, playgroundSqlHref } from '../src/utils/looksLikeSql.js';
 import { searchIndex } from '../src/lib/siteSearch.js';
+import { NAV_DESTINATIONS } from '../src/data/navDestinations.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -42,16 +43,22 @@ const toolVsArticle = searchIndex({ counts: {}, docs: [
   ['tool', 'snowflake-cost-calculator', 'Snowflake Cost Calculator', 'Estimate credits', '', 'snowflake pricing', ''],
 ] }, 'snowflake cost calculator');
 assert(toolVsArticle.flat[0]?.href === '/tools/snowflake-cost-calculator', 'Exact tool title must outrank a passing article mention in search');
-assert(header.includes('aria-label="Free tools"') || header.includes("'Free tools'"), 'Mobile header should expose a tools shortcut');
+const toolsDest = NAV_DESTINATIONS.find((d) => d.id === 'tools');
+assert(toolsDest && toolsDest.label === 'Tools' && toolsDest.path === '/tools'
+  && toolsDest.surfaces.desktop && toolsDest.surfaces.mobile && /navDestinations/.test(header),
+  'Mobile header should expose the Tools destination (label Tools, 28 Dec 2026)');
 assert(!home.includes('FeaturedToolsRail'), 'Home stays quiet; tools live in the header, footer, and /tools');
-assert(footer.includes('Free tools'), 'Footer should list calculators, not only categories');
+assert(toolsDest.surfaces.footer && footer.includes("getNavGroups('footer')"),
+  "Footer should list Tools via getNavGroups('footer'), not only categories");
 // Owner 24 Dec 2026: Popular reading column removed from footer (it carried
 // the SQL Playground deep link); guard against it creeping back.
 assert(!footer.includes('title="Popular reading"'), 'Footer must not restore the Popular reading column (owner, 24 Dec 2026)');
 // Owner 28 Dec 2026: Interview tracks strip removed (duplicated the
 // Interview prep hub); guard against it creeping back.
 assert(!footer.includes('aria-label="Interview tracks"'), 'Footer must not restore the Interview tracks strip (owner, 28 Dec 2026)');
-assert(footer.includes("name: 'Interview prep'"), 'Footer Sections must keep the Interview prep entry');
+const interviewDest = NAV_DESTINATIONS.find((d) => d.path === '/interview-prep');
+assert(interviewDest && interviewDest.surfaces.footer,
+  'Footer Practice group must keep the Interview Prep entry');
 // UX fix C (24 Dec 2026): footer + breadcrumb tap targets >=44px, breadcrumb
 // separator and dark footer kicker contrast >=4.5:1; SSG shell mirrors it.
 const breadcrumbs = readFileSync(join(root, 'src/components/SEO/Breadcrumbs.jsx'), 'utf8');
@@ -93,7 +100,8 @@ assert(playground.includes("searchParams.get('sql')"), 'Playground should accept
 assert(playground.includes("pane === 'editor'"), 'Playground should tab Editor/Results on phones');
 assert(cta.includes("to: '/tools'"), 'In-article explore rail should keep Free Tools');
 assert(header.includes('<span>Tools</span>') || header.includes('{item.name}'), 'Mobile header Tools shortcut must be labeled, not icon-only');
-assert(header.includes("{ name: 'Tools', path: '/tools'") && header.includes('<CompactMenuTile'), 'Mobile menu should list the Tools compact menu tile');
+assert(toolsDest.surfaces.mobile && /(getNavGroups|NAV_DESTINATIONS|NAV_GROUPS)/.test(header),
+  'Mobile menu should list the Tools destination from navDestinations.js');
 assert(/px-4 py-8 sm:px-6 sm:py-1[46]/.test(hub), 'Tools hub hero should stay short on phones (py-8 mobile)');
 assert(readFileSync(join(root, 'src/hooks/useCopyCodeButtons.js'), 'utf8').includes('playgroundSqlHref'), 'Article SQL blocks should deep-link the playground');
 // Tool shell v3 (19 Dec 2026) bans sticky/floating elements, so the old

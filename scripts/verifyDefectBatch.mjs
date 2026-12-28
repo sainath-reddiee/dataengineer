@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { NAV_DESTINATIONS, getNavGroups } from '../src/data/navDestinations.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -26,17 +27,61 @@ check(/body\.style\.position = 'fixed'/.test(header) && /overscroll-contain/.tes
   'mobile menu iOS body scroll lock + internal scroll');
 check(/menuScrollRef/.test(header) && /window\.scrollTo\(0, saved\.y\)/.test(header),
   'mobile menu close restores opening scroll position');
-// Concept A compact grouped index: each destination exactly once in
-// MENU_GROUPS + Weekly strip; no duplicate Interview Prep/Weekly.
-const menuPaths = [...header.matchAll(/\{ name: '[^']+', path: '([^']+)', Icon:/g)].map((m) => m[1]);
-check(menuPaths.length === 19 && new Set(menuPaths).size === 19,
-  `compact menu 19 grouped destinations unique (18 + Technical Dictionary, 28 Dec 2026) (got ${menuPaths.length}/${new Set(menuPaths).size})`);
-check((header.match(/path: '\/interview-prep'/g) || []).length === 2,
-  'Interview Prep once in menu groups (+ desktop SECTIONS)');
-check(/MENU_GROUPS/.test(header) && /CompactMenuTile/.test(header) && !/SectionTile|MenuRow/.test(header),
-  'compact grouped menu tiles replace bulky tiles/rows');
-check(/Data Stack Weekly/.test(header) && (header.match(/to="\/weekly"/g) || []).length >= 1,
-  'Weekly strip present');
+// Nav parity (28 Dec 2026, header Sections A + footer C): one destination
+// contract (src/data/navDestinations.js) drives desktop, mobile, footer
+// and both SSG surfaces. Desktop/SSG nav = 21 (Learn 9/Practice 5/Read 3/Site 4),
+// mobile Menu A = 19 tiles + Weekly strip (unchanged),
+// footer = 26 (10/6/3/7); the 5 extra are footer-only.
+const surfaceIds = (surface) => getNavGroups(surface).flatMap((g) => g.items.map((i) => i.id));
+const groupCounts = (surface) => getNavGroups(surface).map((g) => g.items.length).join('/');
+for (const surface of ['desktop', 'ssgNav']) {
+  const ids = surfaceIds(surface);
+  check(ids.length === 21 && new Set(ids).size === 21 && groupCounts(surface) === '9/5/3/4',
+    `${surface} nav = 21 unique destinations grouped 9/5/3/4 (got ${ids.length}, ${groupCounts(surface)})`);
+}
+for (const surface of ['footer', 'ssgFooter']) {
+  const ids = surfaceIds(surface);
+  check(ids.length === 26 && new Set(ids).size === 26 && groupCounts(surface) === '10/6/3/7',
+    `${surface} nav = 26 unique destinations grouped 10/6/3/7 (got ${ids.length}, ${groupCounts(surface)})`);
+}
+check(surfaceIds('mobile').length === 19 && groupCounts('mobile') === '9/4/2/4',
+  `mobile Menu A unchanged: 19 grouped tiles 9/4/2/4 + Weekly strip (got ${surfaceIds('mobile').length}, ${groupCounts('mobile')})`);
+check(surfaceIds('desktop').filter((id) => !surfaceIds('mobile').includes(id)).sort().join(',')
+  === 'data-stack-weekly,de-agent-skills',
+  'mobile differs from desktop only by Weekly strip + DE Agent Skills');
+check(JSON.stringify(surfaceIds('ssgNav')) === JSON.stringify(surfaceIds('desktop')),
+  'SSG crawler nav matches the header destinations');
+check(JSON.stringify(surfaceIds('ssgFooter')) === JSON.stringify(surfaceIds('footer')),
+  'SSG crawler footer matches the React footer destinations');
+check(NAV_DESTINATIONS.length === 26
+  && new Set(NAV_DESTINATIONS.map((d) => d.id)).size === 26
+  && new Set(NAV_DESTINATIONS.map((d) => d.path)).size === 26,
+  '26 destinations, unique ids and paths (no duplicate Interview Prep/Weekly)');
+const footerOnly = NAV_DESTINATIONS.filter((d) => d.surfaces.footer && !d.surfaces.desktop).map((d) => d.id).sort();
+check(JSON.stringify(footerOnly) === JSON.stringify(
+  ['article-tags', 'certification-prep', 'editorial-standards', 'how-to-cite', 'sponsored-announcements']),
+  `footer-only destinations are exactly the approved five (got ${footerOnly.join(',')})`);
+for (const surface of ['desktop', 'mobile', 'footer', 'ssgFooter', 'ssgNav']) {
+  check(getNavGroups(surface)[0].items[0].label === 'Articles',
+    `${surface} nav leads with Articles (owner priority)`);
+}
+const labels = NAV_DESTINATIONS.map((d) => d.label);
+check(['Compare', 'Cheatsheets', 'Tools', 'Roadmaps', 'Write for us'].every((l) => labels.includes(l))
+  && !labels.some((l) => ['Cheat Sheets', 'Comparisons', 'Free tools', 'Write for Us'].includes(l)),
+  'destination labels are Compare/Cheatsheets/Tools/Roadmaps/Write for us (no legacy variants)');
+check(/navDestinations/.test(header) && /(getNavGroups|NAV_DESTINATIONS|NAV_GROUPS)/.test(header)
+  && !/const (MENU_GROUPS|MEGA_SECTIONS|SECTIONS) = \[/.test(header),
+  'Header derives destinations from navDestinations.js (no local MENU_GROUPS/MEGA_SECTIONS/SECTIONS list)');
+const footer = read('src/components/Footer.jsx');
+check(/navDestinations/.test(footer) && footer.includes("getNavGroups('footer')"),
+  "Footer renders getNavGroups('footer') from navDestinations.js");
+const ssgNav = read('scripts/generateStaticPagesIncremental.js');
+check(ssgNav.includes("from '../src/data/navDestinations.js'")
+  && ssgNav.includes("getNavGroups('ssgNav')") && ssgNav.includes("getNavGroups('ssgFooter')"),
+  'SSG nav/footer derive from navDestinations.js (ssgNav/ssgFooter surfaces)');
+const ssgFooterFn = ssgNav.slice(ssgNav.indexOf('function getSiteFooterHTML()'));
+check(ssgFooterFn.indexOf('site-footer-groups') < ssgFooterFn.indexOf('Privacy Policy'),
+  'SSG footer grouped destinations (Articles first) render before legal links');
 
 if (!fs.existsSync(dist)) {
   console.log('verifyDefectBatch: dist absent, source checks only');
@@ -48,6 +93,11 @@ if (!fs.existsSync(dist)) {
     check(/<title>Reading List - DataEngineer Hub<\/title>/.test(html), 'reading-list title');
     check(/rel="canonical" href="https:\/\/dataengineerhub\.blog\/reading-list\/?"/.test(html),
       'reading-list canonical');
+    const foot = html.slice(html.indexOf('<footer class="site-footer">'));
+    check(foot.includes('>Roadmaps</a>') && foot.includes('>Write for us</a>')
+      && foot.indexOf('>Articles</a>') > -1
+      && foot.indexOf('>Articles</a>') < foot.indexOf('>Privacy Policy</a>'),
+      'dist SSG footer contains Roadmaps + Write for us, Articles before legal');
   }
   let pages = 0; let dupKeepGoing = 0; let spoil = 0; const examples = [];
   const walk = (dir) => {
