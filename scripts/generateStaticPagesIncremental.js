@@ -7296,13 +7296,13 @@ ${wasUpdated ? `              <span>·</span>
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://dataengineerhub.blog"
+          "item": "https://dataengineerhub.blog/"
         },
         {
           "@type": "ListItem",
           "position": 2,
           "name": "${isAnnouncement ? 'Announcements' : 'Articles'}",
-          "item": "https://dataengineerhub.blog/${isAnnouncement ? 'announcements' : 'articles'}"
+          "item": "https://dataengineerhub.blog/${isAnnouncement ? 'announcements' : 'articles'}/"
         },
         {
           "@type": "ListItem",
@@ -8278,7 +8278,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '      "@context": "https://schema.org",\n';
   html += '      "@type": "BreadcrumbList",\n';
   html += '      "itemListElement": [\n';
-  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog" },\n';
+  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog/" },\n';
   html += '        { "@type": "ListItem", "position": 2, "name": "Glossary" }\n';
   html += '      ]\n';
   html += '    }\n';
@@ -8960,7 +8960,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '      "@context": "https://schema.org",\n';
   html += '      "@type": "BreadcrumbList",\n';
   html += '      "itemListElement": [\n';
-  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog" },\n';
+  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog/" },\n';
   html += '        { "@type": "ListItem", "position": 2, "name": "Compare" }\n';
   html += '      ]\n';
   html += '    }\n';
@@ -9739,7 +9739,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '      "@context": "https://schema.org",\n';
   html += '      "@type": "BreadcrumbList",\n';
   html += '      "itemListElement": [\n';
-  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog" },\n';
+  html += '        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://dataengineerhub.blog/" },\n';
   html += '        { "@type": "ListItem", "position": 2, "name": "Cheat Sheets" }\n';
   html += '      ]\n';
   html += '    }\n';
@@ -10599,7 +10599,7 @@ ${CONSENT_MODE_V2_HTML}
           "@type": "ListItem",
           "position": 1,
           "name": "Home",
-          "item": "https://dataengineerhub.blog"
+          "item": "https://dataengineerhub.blog/"
         },
         {
           "@type": "ListItem",
