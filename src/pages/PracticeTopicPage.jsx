@@ -1,15 +1,16 @@
 // src/pages/PracticeTopicPage.jsx
-// SEO page: lists all questions in a topic with explanations (read-only study guide).
+// SEO page: topic link hub — stems + difficulty + link per question.
+// Answers/explanations live solely on each question page so this page
+// no longer cannibalises its own questions (28 Dec 2026 indexing fix).
 
 import { Link, Navigate, useParams } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import { getQuiz, getTopicBySlug, getQuestionsForTopic } from '@/data/practice';
-import { topicBreadcrumbs, getFaqSchema } from '@/lib/practiceSeo';
+import { topicBreadcrumbs } from '@/lib/practiceSeo';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
 import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
-import InlineBold from '@/components/practice/InlineBold';
 
 const PracticeTopicPage = () => {
   const { slug, topicSlug } = useParams();
@@ -20,21 +21,19 @@ const PracticeTopicPage = () => {
 
   const questions = getQuestionsForTopic(slug, topicSlug);
   const crumbs = topicBreadcrumbs(quiz.meta, topic);
-  const faqSchema = getFaqSchema(
-    questions.slice(0, 10).map((q) => ({
-      q: q.stem,
-      a: q.explanation,
-    })),
-  );
+  const difficultyMix = ['easy', 'medium', 'hard']
+    .map((d) => [d, questions.filter((q) => q.difficulty === d).length])
+    .filter(([, n]) => n > 0)
+    .map(([d, n]) => `${n} ${d}`)
+    .join(', ');
 
   return (
     <>
       <MetaTags
         title={`${topic.name} - ${quiz.meta.shortTitle} Study Guide`}
-        description={`${topic.description || topic.name} — ${questions.length} practice questions with detailed explanations for the ${quiz.meta.title}.`}
+        description={`${topic.description || topic.name} — ${questions.length} practice questions with answers and explanations for the ${quiz.meta.title}.`}
         url={`/practice/${slug}/topics/${topicSlug}`}
         breadcrumbs={crumbs}
-        faqSchema={faqSchema}
       />
 
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
@@ -45,7 +44,7 @@ const PracticeTopicPage = () => {
 
           <header className="mb-8">
             <div className="text-xs uppercase tracking-wider text-slate-400 mb-2">
-              {quiz.meta.shortTitle} · Topic
+              {quiz.meta.shortTitle} · Topic{topic.weight ? ` · ${topic.weight}% of ${quiz.meta.kind === 'skill-drill' ? 'this drill' : 'the exam blueprint'}` : ''}{difficultyMix ? ` · ${difficultyMix}` : ''}
             </div>
             <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">{topic.name}</h1>
             {topic.description && (
@@ -89,44 +88,20 @@ const PracticeTopicPage = () => {
             </section>
           )}
 
-          <ol className="space-y-6">
+          <h2 className="text-xl font-bold text-white mb-4">Questions in this topic</h2>
+          <ol className="space-y-3">
             {questions.map((q, i) => (
               <li
                 key={q.id}
-                className="bg-slate-900/80 border border-slate-800 rounded-xl p-6"
+                className="bg-slate-900/80 border border-slate-800 rounded-xl px-5 py-4"
               >
-                <div className="text-xs text-slate-500 mb-2">Q{i + 1} · {q.difficulty}{q.source?.startsWith('ai-') && !q.reviewedAt ? ' · AI-assisted · pending human review' : ''}</div>
-                <h2 className="text-lg font-semibold text-white mb-3 leading-snug">{q.stem}</h2>
-                <ul className="space-y-1.5 mb-4">
-                  {q.options.map((o) => {
-                    const correct = q.correctIds.includes(o.id);
-                    return (
-                      <li
-                        key={o.id}
-                        className={`text-sm px-3 py-2 rounded border ${
-                          correct
-                            ? 'border-emerald-600/50 bg-emerald-500/10 text-emerald-100'
-                            : 'border-slate-700 bg-slate-800/40 text-slate-300'
-                        }`}
-                      >
-                        <span className="font-mono mr-2 text-xs opacity-60">{o.id.toUpperCase()}.</span>
-                        {o.text}
-                        {correct && <span className="ml-2 text-xs">✓ correct</span>}
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="bg-slate-800/40 border-l-2 border-blue-500 pl-4 py-2 text-slate-200 text-sm leading-relaxed whitespace-pre-wrap">
-                  <InlineBold text={q.explanation} />
-                </div>
-                <div className="mt-3 text-xs">
-                  <Link
-                    to={`/practice/${slug}/q/${q.slug}`}
-                    className="text-blue-300 hover:text-blue-200 underline"
-                  >
-                    Permalink to this question →
-                  </Link>
-                </div>
+                <div className="text-xs text-slate-500 mb-1">Q{i + 1} · {q.difficulty}{q.source?.startsWith('ai-') && !q.reviewedAt ? ' · AI-assisted · pending human review' : ''}</div>
+                <Link
+                  to={`/practice/${slug}/q/${q.slug}/`}
+                  className="text-base font-semibold text-white leading-snug hover:text-blue-200 underline-offset-4 hover:underline"
+                >
+                  {q.stem}
+                </Link>
               </li>
             ))}
           </ol>

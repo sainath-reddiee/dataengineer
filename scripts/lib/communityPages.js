@@ -20,7 +20,19 @@ import relatedBySheet from '../../src/data/interview/relatedBySheet.json' with {
 import { relatedLinkList, topicRelated } from '../../src/lib/relatedLinks.js';
 import { ROADMAP_FACETS } from '../../src/data/sectionsRevamp/batch4Facets.js';
 import { labelize } from '../../src/lib/sectionsRevamp/facetState.js';
-import { practiceQuestionTitle } from '../../src/lib/practice/questionTitle.js';
+import { practiceQuestionTitle, humanizeQuestionSlug } from '../../src/lib/practice/questionTitle.js';
+import { questionNeighbours } from '../../src/lib/practice/relatedQuestions.js';
+import {
+  GLOSSARY_COLLISION_SLUGS,
+  questionPosition,
+  questionContextLine,
+  questionMetaDescription,
+  explanationSegments,
+  referenceLabel,
+  questionBreadcrumbTrail,
+  questionSchema,
+  breadcrumbListSchema,
+} from '../../src/lib/practice/questionPageData.js';
 import { WAREHOUSE_PRICING } from '../../src/data/warehousePricing.js';
 import { estimateAll } from '../../src/lib/estimator/warehouseEstimate.js';
 import { truncateMetaDescription, interviewTrackTitle } from '../../src/lib/pseo/pageMeta.js';
@@ -977,7 +989,69 @@ const relatedListHtml = (related) => {
   return `<p>Keep going: ${links.map((l) => `${escapeHtml(l.typeLabel)}: <a href="${l.href}">${escapeHtml(l.title)}</a>`).join(' · ')}</p>`;
 };
 
-/** Static topic pages: 59, indexable, question anchors + rail. */
+// --- Practice question sole-home helpers (28 Dec 2026 indexing fix) ---
+// The question page is the only carrier of its answer/explanation/
+// references; topic/track pages link to it and never republish them.
+
+const boldHtml = (text) => escapeHtml(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+const explanationHtml = (explanation) => explanationSegments(explanation)
+  .map((segment, i) => `${segment.heading
+    ? `<h3>${escapeHtml(segment.heading)}</h3>`
+    : (i === 0 ? '<h2>Explanation</h2>' : '')}${segment.paragraphs.map((p) => `<p>${boldHtml(p)}</p>`).join('\n      ')}`)
+  .join('\n      ');
+
+const referencesHtml = (question) => {
+  const refs = question.references || [];
+  if (!refs.length) return '';
+  const items = refs.map((r) => {
+    const { label, internal, href } = referenceLabel(r, humanizeQuestionSlug);
+    return `        <li><a href="${escapeHtml(href)}"${internal ? '' : ' target="_blank" rel="noopener noreferrer"'}>${escapeHtml(label)}</a></li>`;
+  }).join('\n');
+  return `
+      <h2>References</h2>
+      <ul>
+${items}
+      </ul>`;
+};
+
+const studyRailHtml = (topic) => {
+  const links = relatedLinkList(topicRelated(topic));
+  if (!links.length) return '';
+  return `
+      <h2>Study this topic</h2>
+      <ul>
+${links.map((l) => `        <li>${escapeHtml(l.typeLabel)}: <a href="${l.href}">${escapeHtml(l.title)}</a></li>`).join('\n')}
+      </ul>`;
+};
+
+const questionLinkLabel = (q) => `${humanizeQuestionSlug(q.slug)}${q.difficulty ? ` (${q.difficulty})` : ''}`;
+
+const neighboursHtml = (slug, topicQuestions, question) => {
+  const { prev, next, related } = questionNeighbours(topicQuestions, question);
+  if (!related.length && !prev && !next) return '';
+  const relatedItems = related
+    .map((q) => `        <li><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(questionLinkLabel(q))}</a></li>`)
+    .join('\n');
+  const prevNext = [
+    prev ? `Previous: <a href="/practice/${slug}/q/${escapeHtml(prev.slug)}/">${escapeHtml(questionLinkLabel(prev))}</a>` : '',
+    next ? `Next: <a href="/practice/${slug}/q/${escapeHtml(next.slug)}/">${escapeHtml(questionLinkLabel(next))}</a>` : '',
+  ].filter(Boolean).join(' · ');
+  return `
+      <h2>Related practice questions</h2>
+      <ul>
+${relatedItems}
+      </ul>
+      ${prevNext ? `<p>${prevNext}</p>` : ''}`;
+};
+
+const aiLabelHtml = (q) => (q.source?.startsWith('ai-') && !q.reviewedAt
+  ? '<p><strong>AI-assisted · pending human review</strong> — validator-checked against official docs; report errors via Contact.</p>'
+  : (q.reviewedAt ? `<p>Human-reviewed ${escapeHtml(String(q.reviewedAt).slice(0, 10))}.</p>` : ''));
+
+/** Static topic pages: 73 indexable link hubs. Stems + difficulty + link
+ *  only — answers/explanations live solely on each question page so the
+ *  topic page no longer cannibalises its own questions (28 Dec 2026). */
 export function buildPracticeTopicPages() {
   const pages = [];
   for (const slug of PRACTICE_SLUGS) {
@@ -986,21 +1060,28 @@ export function buildPracticeTopicPages() {
     const questions = readJson('src', 'data', 'practice', slug, 'questions.json');
     for (const topic of topics) {
       const items = questions.filter((q) => q.topicSlug === topic.slug);
-      const list = items.map((q) => {
-        const answer = (q.options || [])
-          .filter((o) => (q.correctIds || []).includes(typeof o === 'string' ? '' : o.id))
-          .map((o) => (typeof o === 'string' ? o : (o.text || o.label || ''))).filter(Boolean).join('; ');
-        return `        <li id="q-${escapeHtml(q.slug)}"><strong><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem)}</a></strong>${q.source?.startsWith('ai-') && !q.reviewedAt ? ' <em>AI-assisted · pending human review</em>' : ''}<details><summary>Reveal answer &amp; explanation</summary>${answer ? `<p><strong>Answer:</strong> ${escapeHtml(answer)}</p>` : ''}<p>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</p></details></li>`;
-      }).join('\n');
+      const difficultyMix = ['easy', 'medium', 'hard']
+        .map((d) => [d, items.filter((q) => q.difficulty === d).length])
+        .filter(([, n]) => n > 0)
+        .map(([d, n]) => `${n} ${d}`)
+        .join(', ');
+      const list = items.map((q) => `        <li id="q-${escapeHtml(q.slug)}"><a href="/practice/${slug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem)}</a>${q.difficulty ? ` <em>(${escapeHtml(q.difficulty)})</em>` : ''}${q.source?.startsWith('ai-') && !q.reviewedAt ? ' <em>AI-assisted · pending human review</em>' : ''}</li>`).join('\n');
       pages.push({
         path: `/practice/${slug}/topics/${topic.slug}`,
         title: `${topic.name} - ${meta.shortTitle} Study Guide`,
-        description: `${truncateMetaDescription(topic.description || topic.name, 155 - ` — practice questions with explanations for the ${meta.title}.`.length)} — practice questions with explanations for the ${meta.title}.`,
-          content: `
+        description: `${truncateMetaDescription(topic.description || topic.name, 155 - ` — ${items.length} practice questions with answers and explanations for the ${meta.title}.`.length)} — ${items.length} practice questions with answers and explanations for the ${meta.title}.`,
+        breadcrumbs: [
+          { name: 'Home', url: 'https://dataengineerhub.blog/' },
+          { name: 'Practice Tests', url: 'https://dataengineerhub.blog/practice/' },
+          { name: meta.shortTitle, url: `https://dataengineerhub.blog/practice/${slug}/` },
+          { name: topic.name, url: `https://dataengineerhub.blog/practice/${slug}/topics/${topic.slug}/` },
+        ],
+        content: `
       <h1>${escapeHtml(topic.name)}</h1>
       <p>${escapeHtml(topic.description || '')}</p>
-      <p>Part of the <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a>. Attempt these in the interactive quiz for scoring; each answer and explanation is behind its Reveal control here.</p>
-${relatedListHtml(topicRelated(topic))}
+      <p>Part of the <a href="/practice/${slug}/">${escapeHtml(meta.shortTitle)} practice test</a>${topic.weight ? ` · topic weight ${topic.weight}% of ${meta.kind === 'skill-drill' ? 'this drill' : 'the exam blueprint'}` : ''} · ${items.length} questions${difficultyMix ? ` (${difficultyMix})` : ''}. Attempt these in the interactive quiz for scoring, or open a question for its answer, explanation and references.</p>
+${studyRailHtml(topic)}
+      <h2>Questions in this topic</h2>
       <ol>
 ${list}
       </ol>
@@ -1035,42 +1116,60 @@ ${relatedListHtml(firstRelated)}
 }
 
 
-/** Static question pages: every practice question, indexable (gate lifted). */
+/** Static question pages: every practice question, indexable (gate lifted).
+ *  Sole home of answer/explanation/references (28 Dec 2026): stem H1,
+ *  lettered options, answer+explanation always in DOM in a closed
+ *  <details>, visible references, context strip, study rail, related
+ *  questions + prev/next. React renders identical content. */
 export function buildPracticeQuestionPages() {
   const pages = [];
   for (const slug of PRACTICE_SLUGS) {
     const meta = readJson('src', 'data', 'practice', slug, 'metadata.json');
     const topics = readJson('src', 'data', 'practice', slug, 'topics.json');
     const questions = readJson('src', 'data', 'practice', slug, 'questions.json');
-    const topicName = (ts) => (topics.find((t) => t.slug === ts) || {}).name || ts;
     for (const q of questions) {
       if (!q.slug) continue;
+      const topic = topics.find((t) => t.slug === q.topicSlug) || null;
+      const topicQuestions = questions.filter((x) => x.topicSlug === q.topicSlug);
+      const title = practiceQuestionTitle(meta, q);
+      const description = questionMetaDescription(meta, topic, q);
       const options = (q.options || []).map((o) => {
         const text = typeof o === 'string' ? o : (o.text || o.label || '');
-        return `        <li>${escapeHtml(text)}</li>`;
+        const letter = typeof o === 'string' ? '' : (o.id || '').toUpperCase();
+        return `        <li>${letter ? `<strong>${escapeHtml(letter)}.</strong> ` : ''}${escapeHtml(text)}</li>`;
       }).join('\n');
       const answer = (q.options || [])
         .filter((o) => (q.correctIds || []).includes(typeof o === 'string' ? '' : (o.id || '')))
-        .map((o) => (typeof o === 'string' ? o : (o.text || o.label || ''))).filter(Boolean).join('; ');
+        .map((o) => `${(o.id || '').toUpperCase()}. ${typeof o === 'string' ? o : (o.text || o.label || '')}`).filter(Boolean).join('; ');
+      const breadcrumbs = questionBreadcrumbTrail(meta, topic, q, humanizeQuestionSlug(q.slug));
       pages.push({
         path: `/practice/${slug}/q/${q.slug}`,
         // Unique per question (slug-derived); the old topic-only title was
         // shared by up to 35 pages (494 duplicate-title URLs, 23 Dec audit).
-        title: practiceQuestionTitle(meta, q),
-        description: `${truncateMetaDescription(q.stem || '', 155 - ` — ${meta.shortTitle} practice question with answer and explanation.`.length)} — ${meta.shortTitle} practice question with answer and explanation.`,
+        title,
+        description,
+        breadcrumbs,
+        schema: [
+          questionSchema(meta, topic, q, title, description),
+          breadcrumbListSchema(breadcrumbs),
+        ],
         content: `
-      <h1>${escapeHtml(practiceQuestionTitle(meta, q))}</h1>
-      ${q.source?.startsWith('ai-') && !q.reviewedAt ? '<p><strong>AI-assisted · pending human review</strong> — validator-checked against official docs; report errors via Contact.</p>' : ''}
-      <p>${escapeHtml(q.stem || '')}</p>
+      <p>${escapeHtml(questionContextLine(meta, topic, q, questionPosition(topicQuestions, q)))}</p>
+      <h1>${escapeHtml(q.stem || '')}</h1>
+      ${aiLabelHtml(q)}
+      ${q.type === 'multi' ? '<p>Select every option that applies.</p>' : ''}
       <ol>
 ${options}
       </ol>
       <details><summary>Reveal answer &amp; explanation</summary>
-      ${answer ? `<p><strong>Answer:</strong> ${escapeHtml(answer)}</p>` : ''}
-      <h2>Explanation</h2>
-      <p>${escapeHtml(String(q.explanation || '').replace(/\*\*/g, ''))}</p>
+      ${answer ? `<p><strong>Answer: ${escapeHtml(answer)}</strong></p>` : ''}
+      ${explanationHtml(q.explanation)}
       </details>
-      <p>Topic: <a href="/practice/${slug}/topics/${q.topicSlug}">${escapeHtml(topicName(q.topicSlug))}</a> · <a href="/practice/${slug}">${escapeHtml(meta.shortTitle)} practice test</a> · <a href="/practice/${slug}/mock-exam">timed mock exam</a></p>
+${referencesHtml(q)}
+${GLOSSARY_COLLISION_SLUGS.has(q.slug) ? `      <p>Definition: <a href="/glossary/${escapeHtml(q.slug)}/">${escapeHtml(humanizeQuestionSlug(q.slug))} (glossary)</a> — what the term means, versus this question testing it.</p>` : ''}
+${studyRailHtml(topic)}
+${neighboursHtml(slug, topicQuestions, q)}
+      <p>Topic: <a href="/practice/${slug}/topics/${q.topicSlug}/">${escapeHtml(topic?.name || q.topicSlug)}</a> · <a href="/practice/${slug}/">${escapeHtml(meta.shortTitle)} practice test</a> · <a href="/practice/${slug}/mock-exam/">timed mock exam</a></p>
     `,
       });
     }

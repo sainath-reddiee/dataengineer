@@ -10,18 +10,20 @@
 // Transformation" x35 in the 23 Dec audit).
 
 const ACRONYMS = new Map(Object.entries({
-  ai: 'AI', api: 'API', aws: 'AWS', azure: 'Azure', bi: 'BI', cdc: 'CDC',
-  ci: 'CI', cd: 'CD', cli: 'CLI', cortex: 'Cortex', csv: 'CSV', dag: 'DAG',
-  dags: 'DAGs', databricks: 'Databricks', db: 'DB', dbt: 'dbt', ddl: 'DDL',
-  dlt: 'DLT', dml: 'DML', elt: 'ELT', emr: 'EMR', etl: 'ETL', fabric: 'Fabric',
-  gcp: 'GCP', glue: 'Glue', iceberg: 'Iceberg', id: 'ID', ids: 'IDs',
-  io: 'I/O', jdbc: 'JDBC', json: 'JSON', kafka: 'Kafka', kds: 'KDS',
-  kql: 'KQL', kinesis: 'Kinesis', lakehouse: 'Lakehouse', llm: 'LLM',
-  llms: 'LLMs', ml: 'ML', msk: 'MSK', null: 'NULL', nulls: 'NULLs',
-  parquet: 'Parquet', pk: 'PK', pyspark: 'PySpark', python: 'Python',
-  rag: 'RAG', redshift: 'Redshift', scd: 'SCD', scd1: 'SCD1', scd2: 'SCD2',
-  sdk: 'SDK', sla: 'SLA', snowflake: 'Snowflake', spark: 'Spark',
-  sql: 'SQL', ttl: 'TTL', udf: 'UDF', udfs: 'UDFs', ui: 'UI', vs: 'vs',
+  '3nf': '3NF', ai: 'AI', api: 'API', autoloader: 'AutoLoader', aws: 'AWS',
+  azure: 'Azure', bi: 'BI', cdc: 'CDC', cdk: 'CDK', ci: 'CI', cd: 'CD',
+  cli: 'CLI', cortex: 'Cortex', csv: 'CSV', dag: 'DAG', dags: 'DAGs',
+  databricks: 'Databricks', db: 'DB', dbt: 'dbt', ddl: 'DDL', dlt: 'DLT',
+  dml: 'DML', elt: 'ELT', emr: 'EMR', etl: 'ETL', fabric: 'Fabric',
+  gcp: 'GCP', glue: 'Glue', htap: 'HTAP', iceberg: 'Iceberg', id: 'ID',
+  ids: 'IDs', io: 'I/O', jdbc: 'JDBC', json: 'JSON', kafka: 'Kafka',
+  kds: 'KDS', kql: 'KQL', kinesis: 'Kinesis', lakehouse: 'Lakehouse',
+  llm: 'LLM', llms: 'LLMs', lookml: 'LookML', ml: 'ML', msk: 'MSK',
+  null: 'NULL', nulls: 'NULLs', parquet: 'Parquet', pk: 'PK',
+  pyspark: 'PySpark', python: 'Python', rag: 'RAG', redshift: 'Redshift',
+  scd: 'SCD', scd1: 'SCD1', scd2: 'SCD2', sdk: 'SDK', sla: 'SLA',
+  snowflake: 'Snowflake', spark: 'Spark', sql: 'SQL', ttl: 'TTL',
+  udf: 'UDF', udfs: 'UDFs', ui: 'UI', versus: 'vs', vs: 'vs',
   xml: 'XML', yaml: 'YAML',
 }));
 
@@ -40,14 +42,16 @@ export function humanizeQuestionSlug(slug) {
     .join(' ');
 }
 
-/** e.g. "Kinesis Firehose vs KDS Exactly Once — AWS DE Associate Practice" */
+/** e.g. "Kinesis Firehose vs KDS Exactly Once — AWS DE Associate Practice Question" */
 export function practiceQuestionTitle(meta, question) {
   const name = humanizeQuestionSlug(question?.slug);
   const track = meta?.shortTitle || 'Data Engineering';
   if (!name) return `${track} Practice Question`;
   // Fit <=70 by shedding suffix words, never the question name or the
   // track identity first (11 titles ran 71-84 chars, 24 Dec 2026).
+  // "Question" carries the search intent (28 Dec 2026 indexing fix).
   const variants = [
+    `${name} — ${track} Practice Question`,
     `${name} — ${track} Practice`,
     `${name} — ${track}`,
     ...(meta?.provider ? [`${name} — ${meta.provider} Practice`] : []),

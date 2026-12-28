@@ -3,6 +3,7 @@
 // Keeps schema building + breadcrumbs for /practice/* in one place.
 
 import { SITE_CONFIG, getCanonicalUrl } from '@/lib/seoConfig';
+import { questionBreadcrumbTrail, questionSchema } from '@/lib/practice/questionPageData';
 
 /**
  * Build breadcrumbs for the practice hub page.
@@ -35,13 +36,12 @@ export function topicBreadcrumbs(quizMeta, topic) {
 }
 
 /**
- * Breadcrumbs for a single question deep link.
+ * Breadcrumbs for a single question deep link: Home › Practice Tests ›
+ * Track › Topic › Question name (28 Dec 2026 indexing fix; was a generic
+ * "Question" leaf with no topic level).
  */
-export function questionBreadcrumbs(quizMeta, question) {
-  return [
-    ...quizBreadcrumbs(quizMeta),
-    { name: 'Question', url: getCanonicalUrl(`/practice/${quizMeta.slug}/q/${question.slug}`) },
-  ];
+export function questionBreadcrumbs(quizMeta, topic, question, questionName) {
+  return questionBreadcrumbTrail(quizMeta, topic, question, questionName);
 }
 
 /**
@@ -104,40 +104,20 @@ export function getHubSchema(quizzes) {
 }
 
 /**
- * Question schema for a deep-linked single question page.
- * https://schema.org/Question
+ * LearningResource schema for a deep-linked single question page.
+ * Replaces the old Question+FAQPage markup (28 Dec 2026): Google only
+ * consumes Question from QAPage pages, QAPage requires user-submitted
+ * answers, and the explanation it described was not visible pre-click.
+ * LearningResource matches the visible page; entity clarity, not a
+ * rich-result claim. Identical object is emitted by the SSG shell.
  */
-export function getQuestionSchema(question, quizMeta) {
-  const correctOptions = (question.options || [])
-    .filter((o) => question.correctIds.includes(o.id))
-    .map((o) => o.text)
-    .join('; ');
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Question',
-    name: question.stem,
-    url: getCanonicalUrl(`/practice/${quizMeta.slug}/q/${question.slug}`),
-    text: question.stem,
-    answerCount: 1,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: `${correctOptions}. ${question.explanation}`,
-    },
-    suggestedAnswer: (question.options || []).map((o) => ({
-      '@type': 'Answer',
-      text: o.text,
-      position: o.id,
-    })),
-    isPartOf: {
-      '@type': 'Quiz',
-      name: quizMeta.title,
-      url: getCanonicalUrl(`/practice/${quizMeta.slug}`),
-    },
-  };
+export function getQuestionLearningResourceSchema(quizMeta, topic, question, title, description) {
+  return questionSchema(quizMeta, topic, question, title, description);
 }
 
 /**
- * FAQPage schema for the hub / quiz page (helps Google show rich snippets).
+ * FAQPage schema for the practice hub only (its FAQs are visible on the
+ * page). Question/topic pages must not use it (28 Dec 2026 indexing fix).
  */
 export function getFaqSchema(faqs) {
   return {

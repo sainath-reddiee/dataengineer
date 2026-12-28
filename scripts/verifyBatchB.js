@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { BATCH_B_LINKS, BATCH_B_HELD_ROWS } from '../src/data/batchBInboundLinks.js';
 import { loadSiteCatalog } from './lib/siteCatalog.js';
 import {
-  buildInterviewPages, buildMockExamPages, buildPracticeTopicPages,
+  buildInterviewPages, buildMockExamPages, buildPracticeTopicPages, buildPracticeQuestionPages,
 } from './lib/communityPages.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -78,6 +78,38 @@ check(buildMockExamPages().every((p) => p.noindex), 'mock shells noindex');
 const topicQLinks = buildPracticeTopicPages()
   .reduce((a, t) => a + (t.content.match(/\/q\//g) || []).length, 0);
 check(topicQLinks === 1995, `topic SSG links every question page (${topicQLinks}/1995)`);
+
+// --- Practice sole-home (28 Dec 2026 indexing fix) ---
+// Question page is the only carrier of answer/explanation/references;
+// topic pages are link hubs. Guards the self-inflicted non-indexing
+// causes: hidden explanation, superset duplication, single inbound,
+// schema describing non-visible content.
+const questionPages = buildPracticeQuestionPages();
+check(questionPages.length === 1995, `practice SSG question pages (${questionPages.length}/1995)`);
+check(new Set(questionPages.map((q) => q.title)).size === questionPages.length, 'practice question titles unique');
+check(questionPages.every((q) => q.content.includes('<details><summary>Reveal answer')
+  && q.content.includes('<strong>Answer:')
+  && (q.content.includes('<h2>Explanation</h2>') || q.content.includes('<h3>Why'))),
+  'every question SSG page carries answer+explanation in DOM details');
+check(questionPages.every((q) => (q.content.match(/\/q\//g) || []).length >= 6),
+  'every question SSG page links >=6 sibling questions (related + prev/next)');
+check(questionPages.filter((q) => q.content.includes('<h2>References</h2>')).length === 1877,
+  'references rendered on the 1,877 questions that store them');
+check(questionPages.every((q) => Array.isArray(q.schema)
+  && q.schema.map((x) => x['@type']).join(',') === 'LearningResource,BreadcrumbList'
+  && q.breadcrumbs.length === 5),
+  'question schema is LearningResource+BreadcrumbList only, 5-level trail');
+const topicPages = buildPracticeTopicPages();
+check(topicPages.every((t) => !t.content.includes('Reveal answer') && !t.content.includes('<strong>Answer:')),
+  'topic SSG pages republish no answers/explanations (link hubs only)');
+const reactQ = fs.readFileSync(path.join(root, 'src/pages/PracticeQuestionPage.jsx'), 'utf8');
+check(reactQ.includes('<details') && !reactQ.includes('getFaqSchema') && !reactQ.includes('getQuestionSchema'),
+  'React question page: details always in DOM, no Question/FAQ schema');
+check(!/\{revealed && \(/.test(reactQ) && !reactQ.includes('{revealed && question.references'),
+  'React question page never conditional-renders answer/explanation/references away');
+const reactTopic = fs.readFileSync(path.join(root, 'src/pages/PracticeTopicPage.jsx'), 'utf8');
+check(!reactTopic.includes('q.explanation') && !reactTopic.includes('getFaqSchema'),
+  'React topic page republishes no explanations, no FAQ schema');
 
 if (failures) {
   console.error(`\n❌ Batch B: ${failures} check(s) failed`);

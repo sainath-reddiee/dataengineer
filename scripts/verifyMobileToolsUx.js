@@ -48,6 +48,10 @@ assert(footer.includes('Free tools'), 'Footer should list calculators, not only 
 // Owner 24 Dec 2026: Popular reading column removed from footer (it carried
 // the SQL Playground deep link); guard against it creeping back.
 assert(!footer.includes('title="Popular reading"'), 'Footer must not restore the Popular reading column (owner, 24 Dec 2026)');
+// Owner 28 Dec 2026: Interview tracks strip removed (duplicated the
+// Interview prep hub); guard against it creeping back.
+assert(!footer.includes('aria-label="Interview tracks"'), 'Footer must not restore the Interview tracks strip (owner, 28 Dec 2026)');
+assert(footer.includes("name: 'Interview prep'"), 'Footer Sections must keep the Interview prep entry');
 // UX fix C (24 Dec 2026): footer + breadcrumb tap targets >=44px, breadcrumb
 // separator and dark footer kicker contrast >=4.5:1; SSG shell mirrors it.
 const breadcrumbs = readFileSync(join(root, 'src/components/SEO/Breadcrumbs.jsx'), 'utf8');

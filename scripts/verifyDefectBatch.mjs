@@ -59,7 +59,10 @@ if (!fs.existsSync(dist)) {
         const html = fs.readFileSync(p, 'utf8');
         const kg = (html.match(/aria-label="Keep going"/g) || []).length;
         if (kg > 1) { dupKeepGoing += 1; if (examples.length < 5) examples.push(`${path.relative(dist, p)} kg=${kg}`); }
-        if (/interview-practice|practice/.test(p)) {
+        // Test the dist-relative path: an absolute path can contain
+        // "practice" in the checkout directory name and false-positive
+        // every page (28 Dec 2026 local clone).
+        if (/interview-practice|practice/.test(path.relative(dist, p))) {
           const outside = html.replace(/<details[\s\S]*?<\/details>/g, '');
           if (/\(correct\)|— correct|&mdash; correct/.test(outside)) {
             spoil += 1; if (examples.length < 5) examples.push(`${path.relative(dist, p)} spoil`);

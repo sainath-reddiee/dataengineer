@@ -10205,7 +10205,21 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
     : rawTitle.replace(/ Interview Prep Track.*$/, '');
   // Detail v3: tool detail pages get one breadcrumb line (kicker merged);
   // the tools hub and other essential pages keep Home > title.
-  const breadcrumbHTML = isInterviewPage
+  // Pages that declare their own trail (practice question/topic pages,
+  // 28 Dec 2026) render it visibly and as BreadcrumbList schema; the
+  // generic Home > title trail remains for everything else.
+  const declaredCrumbs = Array.isArray(pageData.breadcrumbs) && pageData.breadcrumbs.length > 1
+    ? pageData.breadcrumbs
+    : null;
+  const declaredBreadcrumbHTML = declaredCrumbs
+    ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><ol class="breadcrumb-list">'
+      + declaredCrumbs.map((crumb, i) => (i === declaredCrumbs.length - 1
+        ? '<li class="breadcrumb-item breadcrumb-current" aria-current="page"><span>' + escapeHtml(crumb.name) + '</span></li>'
+        : '<li class="breadcrumb-item"><a href="' + escapeHtml(crumb.url) + '" class="breadcrumb-link">' + escapeHtml(crumb.name) + '</a></li>'
+          + '<li class="breadcrumb-separator">›</li>')).join('')
+      + '</ol></nav>'
+    : null;
+  const breadcrumbHTML = declaredBreadcrumbHTML ?? (isInterviewPage
     ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><ol class="breadcrumb-list">'
       + '<li class="breadcrumb-item"><a href="https://dataengineerhub.blog/" class="breadcrumb-link">Home</a></li>'
       + '<li class="breadcrumb-separator">›</li>'
@@ -10217,7 +10231,7 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
       + '</ol></nav>'
     : isToolsPage && pagePath !== '/tools'
     ? '<nav aria-label="Breadcrumb" class="breadcrumb-nav"><p class="hybrid-breadcrumb" style="font-size:0.9rem;color:#5E584F;margin:-12px 0;"><a href="https://dataengineerhub.blog/tools/">&larr; Tools</a></p></nav>'
-    : null;
+    : null);
   const pageRobots = pageData.noindex
     ? 'noindex, follow'
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
@@ -10233,6 +10247,42 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
       : content)
       // Tier1 story-lite hero: the shell's own H1 (first in content).
       .replace(/<h1(?=[\s>])(?![^>]*\bdata-story=)/i, '<h1 data-story="hero"'));
+
+  // Declared schema (practice question pages: LearningResource +
+  // BreadcrumbList, 28 Dec 2026) replaces the generic WebPage +
+  // Home>title BreadcrumbList. Declared crumbs without declared schema
+  // (practice topic pages) keep WebPage but get their real trail.
+  const declaredSchema = Array.isArray(pageData.schema) && pageData.schema.length
+    ? pageData.schema
+    : null;
+  const breadcrumbSchemaItems = declaredCrumbs
+    ? declaredCrumbs.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, name: crumb.name, item: crumb.url }))
+    : [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://dataengineerhub.blog/' },
+      { '@type': 'ListItem', position: 2, name: rawTitle.split(/\s+[-|:]\s+/)[0].replace(/\s+20\d\d$/, ''), item: canonicalUrl(pagePath) },
+    ];
+  const schemaHTML = declaredSchema
+    ? declaredSchema.map((schema) => '    <script type="application/ld+json">' + escapeJsonForScript(schema) + '</script>').join('\n')
+    : `    <!-- Structured Data - WebPage -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "${pagePath === '/about' ? 'AboutPage' : 'WebPage'}",
+      "name": "${titleJsonLd}",
+      "description": "${descriptionJsonLd}",
+      "url": "${canonicalUrl(pagePath)}",
+      ${pagePath === '/about' ? '"mainEntity": { "@id": "https://dataengineerhub.blog/#author" },' : '"inLanguage": "en",'}
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://dataengineerhub.blog/#organization",
+        "name": "DataEngineer Hub",
+        "url": "https://dataengineerhub.blog"
+      }
+    }
+    </script>
+
+    <!-- Structured Data - BreadcrumbList -->
+    <script type="application/ld+json">${escapeJsonForScript({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbSchemaItems })}</script>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -10571,45 +10621,7 @@ ${CONSENT_MODE_V2_HTML}
       </footer>
     </div>
 
-    <!-- Structured Data - WebPage -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "${pagePath === '/about' ? 'AboutPage' : 'WebPage'}",
-      "name": "${titleJsonLd}",
-      "description": "${descriptionJsonLd}",
-      "url": "${canonicalUrl(pagePath)}",
-      ${pagePath === '/about' ? '"mainEntity": { "@id": "https://dataengineerhub.blog/#author" },' : '"inLanguage": "en",'}
-      "publisher": {
-        "@type": "Organization",
-        "@id": "https://dataengineerhub.blog/#organization",
-        "name": "DataEngineer Hub",
-        "url": "https://dataengineerhub.blog"
-      }
-    }
-    </script>
-
-    <!-- Structured Data - BreadcrumbList -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://dataengineerhub.blog/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "${titleJsonLd.split(/\s+[-|:]\s+/)[0].replace(/\s+20\d\d$/, '')}",
-          "item": "${canonicalUrl(pagePath)}"
-        }
-      ]
-    }
-    </script>
+${schemaHTML}
 
     <!-- Structured Data - Organization -->
     <script type="application/ld+json">
@@ -11066,27 +11078,20 @@ function buildPracticeQuestionPreview(quizSlug) {
     return '';
   }
   if (!Array.isArray(questions) || questions.length === 0) return '';
+  // Featured stems + links only (28 Dec 2026 indexing fix): options,
+  // answers and explanations live solely on each question page, so the
+  // track hub no longer republishes 8 questions in full.
   const sample = questions.slice(0, 8);
-  let html = '\n      <h2>Sample questions with explanations</h2>\n';
-  html += '      <p>The items below are from this bank so you can study real stems without running JavaScript. The interactive quiz on this page has the full set, a timed mock exam, and per-topic scoring.</p>\n';
+  let html = '\n      <h2>Sample questions</h2>\n';
+  html += '      <p>Real stems from this bank. Open a question for its options, answer, explanation and references; the interactive quiz on this page has the full set, a timed mock exam, and per-topic scoring.</p>\n';
   if (questions.some((q) => q.source?.startsWith('ai-') && !q.reviewedAt)) {
     html += '      <p><strong>AI-assisted · pending human review:</strong> some questions in this bank carry that label on the question itself; they are validator-checked against official docs and not presented as human-reviewed.</p>\n';
   }
-  sample.forEach((q, i) => {
-    html += `      <h3>${i + 1}. ${escapeHtml(q.stem || '')}</h3>\n${q.source?.startsWith('ai-') && !q.reviewedAt ? '      <p><em>AI-assisted · pending human review</em></p>\n' : ''}      <ul>\n`;
-    (q.options || []).forEach((o) => {
-      html += `        <li>${escapeHtml(o.text || '')}</li>\n`;
-    });
-    // No spoiler in the visible list: answer + explanation sit behind
-    // a native Reveal disclosure (works without JS; JSON-LD unchanged).
-    const answer = (q.options || [])
-      .filter((o) => (q.correctIds || []).includes(o.id))
-      .map((o) => o.text || '').filter(Boolean).join('; ');
-    const why = String(q.explanation || '').replace(/\*\*/g, '');
-    html += `      </ul>\n      <details><summary>Reveal answer &amp; explanation</summary>`
-      + (answer ? `<p><strong>Answer:</strong> ${escapeHtml(answer)}</p>` : '')
-      + `<p><strong>Why:</strong> ${escapeHtml(why)}</p></details>\n`;
+  html += '      <ol>\n';
+  sample.forEach((q) => {
+    html += `        <li><a href="/practice/${quizSlug}/q/${escapeHtml(q.slug)}/">${escapeHtml(q.stem || '')}</a>${q.difficulty ? ` <em>(${escapeHtml(q.difficulty)})</em>` : ''}${q.source?.startsWith('ai-') && !q.reviewedAt ? ' <em>AI-assisted · pending human review</em>' : ''}</li>\n`;
   });
+  html += '      </ol>\n';
   html += `      <p>This preview is ${sample.length} of ${questions.length} questions. Use the quiz UI on this page to attempt the rest.</p>\n`;
   return html;
 }
@@ -11146,6 +11151,10 @@ function buildTagIndexLinks() {
       path: pagePath,
       content: practiceMatch ? page.content + buildPracticeTrackLinks(practiceMatch[1]) + buildPracticeQuestionPreview(practiceMatch[1]) : pagePath === '/tag' ? page.content + buildTagIndexLinks() : page.content + announcementListHtml,
       noindex: !!page.noindex || isAdSenseNoindexPath(pagePath),
+      // Declared breadcrumb trail / schema (practice question + topic
+      // pages, 28 Dec 2026) flow through to generateEssentialPageHTML.
+      ...(page.breadcrumbs ? { breadcrumbs: page.breadcrumbs } : {}),
+      ...(page.schema ? { schema: page.schema } : {}),
     };
 
     const contentHash = hashContent({ pageData, templateVersion: PSEO_TEMPLATE_VERSION });

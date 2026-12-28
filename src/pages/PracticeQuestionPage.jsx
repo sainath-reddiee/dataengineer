@@ -1,5 +1,12 @@
 // src/pages/PracticeQuestionPage.jsx
 // Deep-linkable single question page - optimized for SEO and LinkedIn shares.
+//
+// Sole-home rule (28 Dec 2026 indexing fix): this page is the only carrier
+// of its answer/explanation/references. The answer block is always in the
+// DOM inside a closed native <details> (Check/Reveal opens it) — never
+// conditional-rendered away, which is what deleted the explanation from
+// the rendered page Google indexes. Topic/track pages link here and do
+// not republish the question. SSG shell renders identical content.
 
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
@@ -8,18 +15,27 @@ import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import BookmarkButton from '@/components/practice/BookmarkButton';
 import InlineBold from '@/components/practice/InlineBold';
-import { getQuiz, getQuestionBySlug, getTopicBySlug } from '@/data/practice';
+import { getQuiz, getQuestionBySlug, getTopicBySlug, getQuestionsForTopic } from '@/data/practice';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
-import { questionBreadcrumbs, getQuestionSchema, getFaqSchema } from '@/lib/practiceSeo';
-import { practiceQuestionTitle } from '@/lib/practice/questionTitle';
+import { questionBreadcrumbs, getQuestionLearningResourceSchema } from '@/lib/practiceSeo';
+import { practiceQuestionTitle, humanizeQuestionSlug } from '@/lib/practice/questionTitle';
+import { questionNeighbours } from '@/lib/practice/relatedQuestions';
+import {
+  GLOSSARY_COLLISION_SLUGS,
+  questionPosition,
+  questionContextLine,
+  questionMetaDescription,
+  explanationSegments,
+  referenceLabel,
+} from '@/lib/practice/questionPageData';
 
 const PracticeQuestionPage = () => {
   const { slug, questionSlug } = useParams();
   const quiz = getQuiz(slug);
   const question = getQuestionBySlug(slug, questionSlug);
-  // Closed-book first: the answer and explanation stay out of the page
-  // until the reader checks a selection or explicitly reveals them.
+  // Closed-book first: the answer sits in a closed disclosure until the
+  // reader checks a selection or explicitly reveals it.
   const [selectedIds, setSelectedIds] = useState([]);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
@@ -29,29 +45,36 @@ const PracticeQuestionPage = () => {
 
   if (!quiz || !question) return <Navigate to={`/practice/${slug || ''}`} replace />;
 
+  const topic = getTopicBySlug(slug, question.topicSlug);
+  const topicQuestions = getQuestionsForTopic(slug, question.topicSlug);
+  const { prev, next, related } = questionNeighbours(topicQuestions, question);
+  const title = practiceQuestionTitle(quiz.meta, question);
+  const description = questionMetaDescription(quiz.meta, topic, question);
+  const crumbs = questionBreadcrumbs(quiz.meta, topic, question, humanizeQuestionSlug(question.slug));
+  const qSchema = getQuestionLearningResourceSchema(quiz.meta, topic, question, title, description);
+  const answerText = question.options
+    .filter((o) => question.correctIds.includes(o.id))
+    .map((o) => `${o.id.toUpperCase()}. ${o.text}`)
+    .join('; ');
+
   const isMulti = question.type === 'multi';
   const toggleOption = (id) => {
     if (revealed) return;
-    setSelectedIds((prev) => (isMulti
-      ? (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])
+    setSelectedIds((prevIds) => (isMulti
+      ? (prevIds.includes(id) ? prevIds.filter((x) => x !== id) : [...prevIds, id])
       : [id]));
   };
   const answeredCorrectly = revealed
     && selectedIds.length === question.correctIds.length
     && question.correctIds.every((id) => selectedIds.includes(id));
 
-  const crumbs = questionBreadcrumbs(quiz.meta, question);
-  const qSchema = getQuestionSchema(question, quiz.meta);
-  const faqSchema = getFaqSchema([{ q: question.stem, a: question.explanation }]);
-
   return (
     <>
       <MetaTags
-        title={practiceQuestionTitle(quiz.meta, question)}
-        description={question.explanation.slice(0, 160)}
+        title={title}
+        description={description}
         url={`/practice/${slug}/q/${questionSlug}`}
         breadcrumbs={crumbs}
-        faqSchema={faqSchema}
       />
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(qSchema)}</script>
@@ -62,6 +85,10 @@ const PracticeQuestionPage = () => {
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
           </div>
+
+          <p className="text-sm text-slate-400 mb-3">
+            {questionContextLine(quiz.meta, topic, question, questionPosition(topicQuestions, question))}
+          </p>
 
           <div className="flex items-center justify-between gap-3 text-xs uppercase tracking-wider text-slate-400 mb-3">
             <div className="flex gap-2">
@@ -74,6 +101,11 @@ const PracticeQuestionPage = () => {
               {question.source?.startsWith('ai-') && !question.reviewedAt && (
                 <span className="px-2 py-0.5 rounded bg-amber-900/40 border border-amber-700/60 text-amber-200 normal-case tracking-normal" title="AI-assisted question, validator-checked against official docs; human review pending. Report errors via Contact.">
                   AI-assisted · pending human review
+                </span>
+              )}
+              {question.reviewedAt && (
+                <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 normal-case tracking-normal">
+                  Human-reviewed {String(question.reviewedAt).slice(0, 10)}
                 </span>
               )}
             </div>
@@ -161,37 +193,99 @@ const PracticeQuestionPage = () => {
               </div>
             )}
 
-            {revealed && (
-            <section>
-              <h2 className="text-sm uppercase tracking-wider text-slate-400 mb-2">Explanation</h2>
-              <div className="text-slate-200 leading-relaxed whitespace-pre-wrap">
-                <InlineBold text={question.explanation} />
-              </div>
-            </section>
-            )}
+            {/* Always in the DOM; the disclosure only controls visibility.
+                Toggling the summary syncs the revealed state. */}
+            <details
+              open={revealed}
+              onToggle={(e) => setRevealed(e.currentTarget.open)}
+              className="border-t border-slate-800 pt-4"
+            >
+              <summary className="cursor-pointer text-sm font-medium text-blue-300 hover:text-blue-200">
+                Reveal answer &amp; explanation
+              </summary>
+              <section className="mt-4">
+                <p className="text-slate-100 font-semibold mb-4">Answer: {answerText}</p>
+                {explanationSegments(question.explanation).map((segment, i) => (
+                  <div key={i} className="mb-4">
+                    {segment.heading
+                      ? <h3 className="text-sm uppercase tracking-wider text-slate-400 mb-2">{segment.heading}</h3>
+                      : (i === 0 && <h2 className="text-sm uppercase tracking-wider text-slate-400 mb-2">Explanation</h2>)}
+                    {segment.paragraphs.map((p, j) => (
+                      <p key={j} className="text-slate-200 leading-relaxed mb-3">
+                        <InlineBold text={p} />
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </section>
+            </details>
 
-            {revealed && question.references?.length > 0 && (
+            {question.references?.length > 0 && (
               <section className="mt-6 pt-6 border-t border-slate-800">
                 <h2 className="text-sm uppercase tracking-wider text-slate-400 mb-2">References</h2>
                 <ul className="space-y-1 text-sm">
-                  {question.references.map((r) => (
-                    <li key={r}>
-                      <a
-                        href={r}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-300 hover:text-blue-200 underline break-all"
-                      >
-                        {r}
-                      </a>
-                    </li>
-                  ))}
+                  {question.references.map((r) => {
+                    const { label, internal, href } = referenceLabel(r, humanizeQuestionSlug);
+                    return (
+                      <li key={r}>
+                        {internal ? (
+                          <Link to={href} className="text-blue-300 hover:text-blue-200 underline">{label}</Link>
+                        ) : (
+                          <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-300 hover:text-blue-200 underline">{label}</a>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             )}
+
+            {GLOSSARY_COLLISION_SLUGS.has(question.slug) && (
+              <p className="mt-6 text-sm text-slate-400">
+                Definition:{' '}
+                <Link to={`/glossary/${question.slug}/`} className="text-blue-300 hover:text-blue-200 underline">
+                  {humanizeQuestionSlug(question.slug)} (glossary)
+                </Link>
+                {' '}— what the term means, versus this question testing it.
+              </p>
+            )}
           </article>
 
-          <RelatedRail related={topicRelated(getTopicBySlug(slug, question.topicSlug))} variant="dark" heading="Study this topic" />
+          <RelatedRail related={topicRelated(topic)} variant="dark" heading="Study this topic" />
+
+          {related.length > 0 && (
+            <nav aria-label="Related practice questions" className="mt-6">
+              <h2 className="text-sm uppercase tracking-wider text-slate-400 mb-2">Related practice questions</h2>
+              <ul className="space-y-1.5 text-sm">
+                {related.map((q) => (
+                  <li key={q.slug}>
+                    <Link to={`/practice/${slug}/q/${q.slug}/`} className="text-blue-300 hover:text-blue-200 underline">
+                      {humanizeQuestionSlug(q.slug)}{q.difficulty ? ` (${q.difficulty})` : ''}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {(prev || next) && (
+                <p className="mt-3 text-sm text-slate-400">
+                  {prev && (
+                    <>Previous:{' '}
+                      <Link to={`/practice/${slug}/q/${prev.slug}/`} className="text-blue-300 hover:text-blue-200 underline">
+                        {humanizeQuestionSlug(prev.slug)}{prev.difficulty ? ` (${prev.difficulty})` : ''}
+                      </Link>
+                    </>
+                  )}
+                  {prev && next && ' · '}
+                  {next && (
+                    <>Next:{' '}
+                      <Link to={`/practice/${slug}/q/${next.slug}/`} className="text-blue-300 hover:text-blue-200 underline">
+                        {humanizeQuestionSlug(next.slug)}{next.difficulty ? ` (${next.difficulty})` : ''}
+                      </Link>
+                    </>
+                  )}
+                </p>
+              )}
+            </nav>
+          )}
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -204,7 +298,7 @@ const PracticeQuestionPage = () => {
               to={`/practice/${slug}/topics/${question.topicSlug}`}
               className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
             >
-              More {question.topicSlug.replace(/-/g, ' ')} questions
+              More {topic?.name || question.topicSlug.replace(/-/g, ' ')} questions
             </Link>
           </div>
         </div>

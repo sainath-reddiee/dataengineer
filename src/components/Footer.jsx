@@ -5,6 +5,9 @@
 // Mobile v2 (19 Dec 2026): brand row with rust coffee top-right,
 // Sections+Company 2-col grid, centred legal. Popular reading column
 // removed at owner request (24 Dec 2026) — SSG shell footer never had it.
+// Interview tracks strip removed at owner request (28 Dec 2026): it
+// duplicated the Interview prep hub, which links every track; the
+// Sections column keeps the single Interview prep entry. Do not restore.
 // No counts in footer copy (owner rule). Articles first in Sections.
 import { Link } from 'react-router-dom';
 import { Linkedin, Mail, ArrowUpRight } from 'lucide-react';
@@ -178,16 +181,6 @@ const Footer = () => (
             ))}
           </Column>
         </div>
-
-
-        <nav aria-label="Interview tracks" className="mt-4 border-t border-paper-500 pt-4 lg:mt-10 lg:pt-8">
-          <p className={`${kicker} mb-1.5 lg:mb-3`}>Interview tracks</p>
-          <p className="flex flex-wrap gap-x-4 gap-y-0 text-[14.5px] lg:text-[15px]">
-            {[['Snowflake', '/interview-prep/snowflake'], ['dbt', '/interview-prep/dbt'], ['SQL', '/interview-prep/sql'], ['Airflow', '/interview-prep/airflow'], ['Python', '/interview-prep/python'], ['Modelling & DQ', '/interview-prep/modelling-dq'], ['AWS', '/interview-prep/aws'], ['Spark & Kafka', '/interview-prep/spark-kafka'], ['System design', '/interview-prep/system-design'], ['Behavioural', '/interview-prep/behavioural'], ['India hiring', '/interview-prep/india'], ['Question bank', '/interview-prep/questions'], ['Drill', '/interview-prep/drill']].map(([name, href]) => (
-              <Link key={href} to={href} className="inline-flex min-h-11 items-center text-ink-body underline-offset-4 hover:text-rust-600 hover:underline">{name}</Link>
-            ))}
-          </p>
-        </nav>
 
         {/* Ask-AI + agents strip — adapted from Stackpile footer */}
         <div className="mt-4 grid gap-4 border-t border-paper-500 pt-4 lg:mt-10 lg:grid-cols-[1.5fr_1fr] lg:gap-8 lg:pt-8">
