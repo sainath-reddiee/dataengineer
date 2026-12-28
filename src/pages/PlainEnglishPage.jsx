@@ -35,9 +35,20 @@ const CREAM_BG = {
   color: '#3b2314',
 };
 const INK_BORDER = '2.5px solid #3b2314';
+// Image sizes = actual rendered slot (28 Dec 2026 perf audit): the old
+// 90vw/45vw/400px (hub) and 92vw/720px (hero) overstated the slot by
+// 20-43%, so retina phones downloaded the 960w/1200w hero for a ~285px
+// thumbnail. Bands cover BOTH the SSG shell geometry (.pe-wrap 1120px,
+// grid 700/1024) and the React geometry (deh-frame 1400px, grid 640/1024),
+// taking the wider of the two so the variant picked on SSG paint is the
+// one React reuses after mount. Keep identical to the SSG constants in
+// scripts/generateStaticPagesIncremental.js — preload imagesizes must
+// match the hero img sizes exactly or the browser downloads twice.
+const HUB_IMG_SIZES = '(max-width: 699px) calc(100vw - 100px), (max-width: 1023px) calc(50vw - 100px), (max-width: 1120px) calc(33.333vw - 98px), (max-width: 1399px) calc(33.333vw - 112px), 356px';
+const HERO_IMG_SIZES = '(max-width: 639px) calc(100vw - 92px), (max-width: 807px) calc(100vw - 108px), 700px';
 const HARD_SHADOW = '5px 5px 0 #3b2314';
 
-function Meta({ title, description, path, ogImage }) {
+function Meta({ title, description, path, ogImage, preloadImageSrcSet }) {
   const canonical = `${SITE_CONFIG.url}${path}`;
   // Per-term 1200w hero (technicalDictionaryOgImage); generic site card
   // when a term has no verified hero. SSG shell emits the identical tags.
@@ -66,6 +77,10 @@ function Meta({ title, description, path, ogImage }) {
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
       <meta name="twitter:image:alt" content={imageAlt} />
+      {preloadImageSrcSet ? (
+        <link rel="preload" as="image" imagesrcset={preloadImageSrcSet}
+          imagesizes={HERO_IMG_SIZES} fetchPriority="high" />
+      ) : null}
     </Helmet>
   );
 }
@@ -184,10 +199,13 @@ export function TechnicalDictionaryHubPage() {
                   style={{ background: pastel(i), border: INK_BORDER, boxShadow: HARD_SHADOW }}>
                   {t.illustration ? (
                     <div className="overflow-hidden rounded-[20px] p-3" style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}>
-                      <img src={t.illustration} srcSet={t.illustrationSrcSet || undefined}
-                        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 400px"
+                      <img src={t.illustration.replace(/-1200\.webp$/, '-640.webp')}
+                        srcSet={t.illustrationSrcSet || undefined}
+                        sizes={HUB_IMG_SIZES}
                         width={t.illustrationSrcSet ? 1200 : 640} height={t.illustrationSrcSet ? 800 : 440}
-                        alt="" loading="lazy" decoding="async" className="h-auto w-full" />
+                        alt="" loading={i === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={i === 0 ? 'high' : undefined}
+                        decoding="async" className="h-auto w-full" />
                     </div>
                   ) : (
                     <div aria-hidden="true" className="grid h-24 w-24 place-items-center rounded-[24px]  text-4xl font-extrabold text-[#c4532a]"
@@ -316,7 +334,8 @@ export function TechnicalDictionaryTermPage() {
     <>
       <Meta title={`${term.title} — Technical Dictionary`}
         description={technicalDictionaryText(term.tldr).slice(0, 155)} path={`/technical-dictionary/${term.slug}/`}
-        ogImage={technicalDictionaryOgImage(term)} />
+        ogImage={technicalDictionaryOgImage(term)}
+        preloadImageSrcSet={term.illustrationSrcSet || undefined} />
       <Helmet><script type="application/ld+json">{JSON.stringify(schema)}</script></Helmet>
       <div className="min-h-screen" style={CREAM_BG}>
         <div className="mx-auto deh-frame px-4 pt-4 sm:px-6"><Breadcrumb current={term.title} /></div>
@@ -337,8 +356,9 @@ export function TechnicalDictionaryTermPage() {
             <figure className="mt-8 overflow-hidden rounded-[28px] p-4 sm:p-6"
               style={{ background: pastel(index), border: INK_BORDER, boxShadow: HARD_SHADOW }}>
               <div className="overflow-hidden rounded-[20px] p-3" style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}>
-                <img src={term.illustration} srcSet={term.illustrationSrcSet || undefined}
-                  sizes="(max-width: 768px) 92vw, 720px"
+                <img src={term.illustration.replace(/-1200\.webp$/, '-640.webp')}
+                  srcSet={term.illustrationSrcSet || undefined}
+                  sizes={HERO_IMG_SIZES}
                   width={term.illustrationSrcSet ? 1200 : 640} height={term.illustrationSrcSet ? 800 : 440}
                   alt={term.illustrationAlt || `Illustration for ${term.title}`}
                   loading="eager" fetchPriority="high" decoding="async" className="h-auto w-full" />

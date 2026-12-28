@@ -28,6 +28,16 @@
 /*.webp
   Cache-Control: public, max-age=86400
 
+# Technical Dictionary heroes are version-named (-hero-real-v1-640/960/1200),
+# so they can cache immutably for a year like the hashed /assets/* bundles.
+# Any image change MUST bump the version in the filename (-v2-): a same-name
+# re-encode is invisible to returning visitors until max-age expires.
+# Pages merges every matching rule (/* and /*.webp also match this path),
+# so the live header is the merged result — verify after deploy.
+# Rule count stays well under the 100-rule Pages limit (verifyCloudflarePages).
+/technical-dictionary/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+
 /*.png
   Cache-Control: public, max-age=86400
 
