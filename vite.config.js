@@ -275,6 +275,12 @@ export default defineConfig({
           !dep.includes('framer-motion') &&
           !dep.includes('cheatsheetData') &&
           !dep.includes('practiceSeo') &&
+          // Practice bank split (29 Dec 2026): per-track question/topic
+          // chunks + loader must never modulepreload — they download
+          // only for the track being opened.
+          !dep.includes('/questions-') &&
+          !dep.includes('/topics-') &&
+          !dep.includes('loadTrack') &&
           !dep.includes('seoOverrides') &&
           !dep.includes('articlesCatalog') &&
           !dep.includes('dompurify') &&

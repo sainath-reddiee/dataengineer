@@ -15,7 +15,10 @@ import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
 import BookmarkButton from '@/components/practice/BookmarkButton';
 import InlineBold from '@/components/practice/InlineBold';
-import { getQuiz, getQuestionBySlug, getTopicBySlug, getQuestionsForTopic } from '@/data/practice';
+import { getQuizMeta } from '@/data/practice';
+import { findQuestion, findTopic, questionsForTopic } from '@/data/practice/loadTrack';
+import { useLoadedQuiz } from '@/hooks/useLoadedQuiz';
+import { TrackLoading, TrackLoadError } from '@/components/practice/TrackLoading';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
 import { questionBreadcrumbs, getQuestionLearningResourceSchema } from '@/lib/practiceSeo';
@@ -32,8 +35,12 @@ import {
 
 const PracticeQuestionPage = () => {
   const { slug, questionSlug } = useParams();
-  const quiz = getQuiz(slug);
-  const question = getQuestionBySlug(slug, questionSlug);
+  const meta = getQuizMeta(slug);
+  // Only this track's chunk downloads (25-93 KB gzip), not the full bank.
+  // The SSG shell already carries the sole-home answer/explanation for
+  // crawlers; this loading state is the brief client-side gap.
+  const { quiz, status, retry } = useLoadedQuiz(slug);
+  const question = quiz ? findQuestion(quiz, questionSlug) : null;
   // Closed-book first: the answer sits in a closed disclosure until the
   // reader checks a selection or explicitly reveals it.
   const [selectedIds, setSelectedIds] = useState([]);
@@ -43,15 +50,28 @@ const PracticeQuestionPage = () => {
     setRevealed(false);
   }, [slug, questionSlug]);
 
-  if (!quiz || !question) return <Navigate to={`/practice/${slug || ''}`} replace />;
+  if (!meta) return <Navigate to="/practice" replace />;
+  if (quiz && !question) return <Navigate to={`/practice/${slug}`} replace />;
+  if (!quiz || !question) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+          <p className="text-sm uppercase tracking-wider text-slate-400 mb-4">{meta.shortTitle} practice question</p>
+          {status === 'error'
+            ? <TrackLoadError onRetry={() => retry().catch(() => {})} />
+            : <TrackLoading label="Loading this question…" />}
+        </div>
+      </div>
+    );
+  }
 
-  const topic = getTopicBySlug(slug, question.topicSlug);
-  const topicQuestions = getQuestionsForTopic(slug, question.topicSlug);
+  const topic = findTopic(quiz, question.topicSlug);
+  const topicQuestions = questionsForTopic(quiz, question.topicSlug);
   const { prev, next, related } = questionNeighbours(topicQuestions, question);
-  const title = practiceQuestionTitle(quiz.meta, question);
-  const description = questionMetaDescription(quiz.meta, topic, question);
-  const crumbs = questionBreadcrumbs(quiz.meta, topic, question, humanizeQuestionSlug(question.slug));
-  const qSchema = getQuestionLearningResourceSchema(quiz.meta, topic, question, title, description);
+  const title = practiceQuestionTitle(meta, question);
+  const description = questionMetaDescription(meta, topic, question);
+  const crumbs = questionBreadcrumbs(meta, topic, question, humanizeQuestionSlug(question.slug));
+  const qSchema = getQuestionLearningResourceSchema(meta, topic, question, title, description);
   const answerText = question.options
     .filter((o) => question.correctIds.includes(o.id))
     .map((o) => `${o.id.toUpperCase()}. ${o.text}`)
@@ -87,13 +107,13 @@ const PracticeQuestionPage = () => {
           </div>
 
           <p className="text-sm text-slate-400 mb-3">
-            {questionContextLine(quiz.meta, topic, question, questionPosition(topicQuestions, question))}
+            {questionContextLine(meta, topic, question, questionPosition(topicQuestions, question))}
           </p>
 
           <div className="flex items-center justify-between gap-3 text-xs uppercase tracking-wider text-slate-400 mb-3">
             <div className="flex gap-2">
               <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
-                {quiz.meta.shortTitle}
+                {meta.shortTitle}
               </span>
               <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">
                 {question.difficulty}
@@ -292,7 +312,7 @@ const PracticeQuestionPage = () => {
               to={`/practice/${slug}`}
               className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium"
             >
-              Take the full {quiz.meta.shortTitle} quiz →
+              Take the full {meta.shortTitle} quiz →
             </Link>
             <Link
               to={`/practice/${slug}/topics/${question.topicSlug}`}

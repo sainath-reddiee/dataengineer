@@ -14,7 +14,9 @@ import ProgressBar from '@/components/practice/ProgressBar';
 import Timer from '@/components/practice/Timer';
 import WeaknessHeatmap from '@/components/practice/WeaknessHeatmap';
 import ShareScoreCard from '@/components/practice/ShareScoreCard';
-import { getQuiz } from '@/data/practice';
+import { getQuizMeta, getTrackStats } from '@/data/practice';
+import { useLoadedQuiz } from '@/hooks/useLoadedQuiz';
+import { TrackLoading, TrackLoadError } from '@/components/practice/TrackLoading';
 import { useQuiz } from '@/hooks/useQuiz';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { quizBreadcrumbs, getQuizSchema } from '@/lib/practiceSeo';
@@ -55,7 +57,11 @@ const Icon = ({ name, className }) => {
 const PracticeQuizPage = () => {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
-  const quiz = getQuiz(slug);
+  // Landing renders instantly from the manifest (meta + stats); the
+  // track's question chunk downloads on mode select / deep link only.
+  const meta = getQuizMeta(slug);
+  const stats = getTrackStats(slug);
+  const { quiz, status: loadStatus, ensure: ensureQuiz, retry: retryQuiz } = useLoadedQuiz(slug, { auto: false });
   const [mode, setMode] = useState(null); // 'practice' | 'topic' | 'review' | 'retry'
   const [topicSlug, setTopicSlug] = useState(null);
   const [retryIds, setRetryIds] = useState(null);
@@ -63,8 +69,8 @@ const PracticeQuizPage = () => {
   const store = useQuizStore();
   // Count only bookmarks that still exist in this bank: a stale id must
   // not enable Review Bookmarks and then start an empty quiz.
-  const bookmarkCount = quiz
-    ? quiz.questions.filter((qq) => (store.bookmarks[slug] || []).includes(qq.id)).length
+  const bookmarkCount = stats
+    ? stats.questionIds.filter((id) => (store.bookmarks[slug] || []).includes(id)).length
     : 0;
 
   // Deep link from mock/topic restudy rails: ?mode=topic&topic=<slug>
@@ -96,20 +102,31 @@ const PracticeQuizPage = () => {
   });
 
   useEffect(() => {
-    if (deepTopic && quiz && !deepStarted.current && quiz.topics.some((t) => t.slug === deepTopic)) {
+    if (deepTopic && stats && !deepStarted.current && stats.topics.some((t) => t.slug === deepTopic)) {
       deepStarted.current = true;
       setMode('topic');
       setTopicSlug(deepTopic);
-      setTimeout(() => q.start(), 0);
+      ensureQuiz().then(() => setTimeout(() => q.start(), 0)).catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deepTopic, quiz]);
+  }, [deepTopic, stats]);
+
+  // Download this track's chunk (once, cached), then start. Loading and
+  // error states render below while mode is set but questions are absent.
+  const startAfterLoad = () => {
+    ensureQuiz().then(() => setTimeout(() => q.start(), 0)).catch(() => {});
+  };
 
   const wrongIds = q.orderedQuestions
     .filter((qq) => q.answers[qq.id]?.submitted && !q.answers[qq.id]?.correct)
     .map((qq) => qq.id);
   const reviewList = q.orderedQuestions.filter((qq) =>
     reviewFilter === 'all' ? true : wrongIds.includes(qq.id));
+
+  // Land at the top of each new question (mobile: timer/count visible).
+  useEffect(() => {
+    if (q.status === 'inProgress') window.scrollTo({ top: 0 });
+  }, [q.currentIdx, q.status]);
 
   // Persist attempt when quiz completes
   const persistedSeed = useRef(-1);
@@ -141,19 +158,17 @@ const PracticeQuizPage = () => {
     return () => document.documentElement.classList.remove('quiz-in-progress');
   }, [showNextStep]);
 
-  if (!quiz) return <Navigate to="/practice" replace />;
-
-  const meta = quiz.meta;
+  if (!meta || !stats) return <Navigate to="/practice" replace />;
   const isSkill = meta.kind === 'skill-drill';
-  const bankSmaller = !isSkill && quiz.questions.length < meta.totalOfficialQuestions;
+  const bankSmaller = !isSkill && stats.questionCount < meta.totalOfficialQuestions;
   const crumbs = quizBreadcrumbs(meta);
-  const schema = getQuizSchema(meta, quiz.questions);
+  const schema = getQuizSchema(meta, stats.questionCount);
 
   // Next-step ladder (no counts): interview track for this quiz — the
   // track link when one exists, else the first topic's mapped interview
   // unit (topic -> interview mapping), else the interview hub — then
   // concepts, cheatsheets, and the next practice track.
-  const firstInterviewUnit = quiz.topics.flatMap((t) => t.interviewUnits || [])[0];
+  const firstInterviewUnit = stats.firstInterviewUnit;
   const ladderRungs = [
     TRACK_LINKS[slug]?.interview
       ? {
@@ -235,7 +250,7 @@ const PracticeQuizPage = () => {
                 <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                   {isSkill ? (
                     <>
-                      <Stat label="Questions in our bank" value={quiz.questions.length} />
+                      <Stat label="Questions in our bank" value={stats.questionCount} />
                       <Stat label="Suggested time" value={`${meta.durationMinutes} min`} />
                       <Stat label="Format" value="Skill drill" />
                       <Stat label="Level" value={meta.difficulty} />
@@ -248,7 +263,7 @@ const PracticeQuizPage = () => {
                         label={meta.passingScoreKind === 'official' ? 'Exam pass mark' : 'Study-guide line'}
                         value={`${meta.passingScore}%`}
                       />
-                      <Stat label="Questions in our bank" value={quiz.questions.length} />
+                      <Stat label="Questions in our bank" value={stats.questionCount} />
                     </>
                   )}
                 </div>
@@ -257,7 +272,7 @@ const PracticeQuizPage = () => {
                     No vendor exam behind this track — the time is our suggested pace for the drill, and there is no pass mark.
                   </p>
                 )}
-                {quiz.questions.some((q) => q.source?.startsWith('ai-') && !q.reviewedAt) && (
+                {stats.aiPendingCount > 0 && (
                   <p className="mt-3 text-sm text-amber-200">
                     Some questions in this bank are AI-assisted · pending human review. Each one is labelled on the question.
                   </p>
@@ -286,7 +301,7 @@ const PracticeQuizPage = () => {
                     setRetryIds(null);
                     if (m !== 'topic') {
                       setTopicSlug(null);
-                      setTimeout(() => q.start(), 0);
+                      startAfterLoad();
                     }
                   }}
                 />
@@ -315,7 +330,7 @@ const PracticeQuizPage = () => {
               <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 mb-8">
                 <h2 className="text-white font-semibold mb-3">Study by topic</h2>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                  {quiz.topics.map((t) => (
+                  {stats.topics.map((t) => (
                     <li key={t.slug}>
                       <Link to={`/practice/${slug}/topics/${t.slug}`} className="text-blue-300 hover:text-blue-200 underline">
                         {t.name}
@@ -359,10 +374,22 @@ const PracticeQuizPage = () => {
             </>
           )}
 
+          {/* BANK DOWNLOAD (mode chosen, chunk in flight / failed) */}
+          {mode && mode !== 'topic' && !quiz && q.status === 'idle' && (
+            loadStatus === 'error'
+              ? <TrackLoadError onRetry={() => retryQuiz().then(() => setTimeout(() => q.start(), 0)).catch(() => {})} />
+              : <TrackLoading label="Loading this track's questions…" />
+          )}
+          {mode === 'topic' && topicSlug && !quiz && q.status === 'idle' && (
+            loadStatus === 'error'
+              ? <TrackLoadError onRetry={() => retryQuiz().then(() => setTimeout(() => q.start(), 0)).catch(() => {})} />
+              : <TrackLoading label="Loading this track's questions…" />
+          )}
+
           {/* REVIEW BOOKMARKS with nothing to review (e.g. every bookmark
               removed): explain and offer a way back instead of a dead,
               empty quiz screen. */}
-          {mode === 'review' && selectedQuestions.length === 0 && (
+          {mode === 'review' && quiz && selectedQuestions.length === 0 && (
             <section className="bg-slate-900/80 border border-slate-800 rounded-xl p-6 text-center">
               <h2 className="text-white font-semibold mb-2">No bookmarked questions yet</h2>
               <p className="text-sm text-slate-400 leading-relaxed max-w-md mx-auto">
@@ -380,12 +407,12 @@ const PracticeQuizPage = () => {
           )}
 
           {/* TOPIC SELECTION (when mode=topic but not started) */}
-          {mode === 'topic' && q.status === 'idle' && (
+          {mode === 'topic' && !topicSlug && q.status === 'idle' && (
             <section className="bg-slate-900/80 border border-slate-800 rounded-xl p-6">
               <h2 className="text-white font-semibold mb-4">Choose a topic</h2>
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {quiz.topics.map((t) => {
-                  const count = quiz.questions.filter((x) => x.topicSlug === t.slug).length;
+                {stats.topics.map((t) => {
+                  const count = t.questionCount;
                   return (
                     <li key={t.slug}>
                       <button
@@ -393,7 +420,7 @@ const PracticeQuizPage = () => {
                         disabled={count === 0}
                         onClick={() => {
                           setTopicSlug(t.slug);
-                          setTimeout(() => q.start(), 0);
+                          startAfterLoad();
                         }}
                         className="w-full text-left bg-slate-800/60 hover:bg-slate-800 border border-slate-700 hover:border-slate-500 disabled:opacity-50 disabled:hover:bg-slate-800/60 rounded-lg p-4 transition-colors"
                       >
@@ -506,14 +533,14 @@ const PracticeQuizPage = () => {
               </div>
 
               <WeaknessHeatmap
-                topics={quiz.topics}
+                topics={quiz?.topics || []}
                 breakdown={q.topicBreakdown}
                 quizSlug={slug}
                 onDrillTopic={(t) => {
                   setMode('topic');
                   setTopicSlug(t);
                   setRetryIds(null);
-                  setTimeout(() => q.start(), 0);
+                  startAfterLoad();
                 }}
               />
 
@@ -575,7 +602,7 @@ const PracticeQuizPage = () => {
                       setMode('retry');
                       setTopicSlug(null);
                       setReviewFilter('wrong');
-                      setTimeout(() => q.start(), 0);
+                      startAfterLoad();
                     }}
                     className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium"
                   >

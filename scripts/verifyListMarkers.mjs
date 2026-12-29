@@ -50,7 +50,7 @@ for (const sel of ['.article-toc li', '.deh-tool-deep-links li', '.deh-cheatshee
   '.deh-related-compare-reference li', '.deh-related-batch-b li']) {
   check(`index.css in-body li reset ${sel}`, css.includes(sel));
 }
-check('SSG template version >= 36', /PSEO_TEMPLATE_VERSION = (3[6-9]|[4-9]\d)/.test(ssg));
+check('SSG template version >= 36', /PSEO_TEMPLATE_VERSION = (3[6-9]|[4-9]\d|\d{3,})/.test(ssg));
 
 // Tools hub dead controls: real hrefs + scroll to results anchor
 check('tools results anchor', hub.includes('id="tools-results"'));

@@ -6,7 +6,10 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import Breadcrumbs from '@/components/SEO/Breadcrumbs';
-import { getQuiz, getTopicBySlug, getQuestionsForTopic } from '@/data/practice';
+import { getQuizMeta, getTrackStats } from '@/data/practice';
+import { findTopic, questionsForTopic } from '@/data/practice/loadTrack';
+import { useLoadedQuiz } from '@/hooks/useLoadedQuiz';
+import { TrackLoading, TrackLoadError } from '@/components/practice/TrackLoading';
 import { topicBreadcrumbs } from '@/lib/practiceSeo';
 import RelatedRail from '@/components/RelatedRail';
 import { topicRelated } from '@/lib/relatedLinks';
@@ -14,13 +17,19 @@ import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 
 const PracticeTopicPage = () => {
   const { slug, topicSlug } = useParams();
-  const quiz = getQuiz(slug);
-  const topic = getTopicBySlug(slug, topicSlug);
+  const meta = getQuizMeta(slug);
+  const stats = getTrackStats(slug);
+  const statsTopic = stats?.topics.find((t) => t.slug === topicSlug) || null;
+  // Only this track's chunk downloads; header renders instantly from the
+  // manifest stats, question stems arrive with the chunk.
+  const { quiz, status, retry } = useLoadedQuiz(slug);
+  const topic = quiz ? findTopic(quiz, topicSlug) : null;
 
-  if (!quiz || !topic) return <Navigate to="/practice" replace />;
+  if (!meta || !statsTopic) return <Navigate to="/practice" replace />;
+  if (quiz && !topic) return <Navigate to={`/practice/${slug}`} replace />;
 
-  const questions = getQuestionsForTopic(slug, topicSlug);
-  const crumbs = topicBreadcrumbs(quiz.meta, topic);
+  const questions = quiz ? questionsForTopic(quiz, topicSlug) : [];
+  const crumbs = topicBreadcrumbs(meta, topic || statsTopic);
   const difficultyMix = ['easy', 'medium', 'hard']
     .map((d) => [d, questions.filter((q) => q.difficulty === d).length])
     .filter(([, n]) => n > 0)
@@ -30,8 +39,8 @@ const PracticeTopicPage = () => {
   return (
     <>
       <MetaTags
-        title={`${topic.name} - ${quiz.meta.shortTitle} Study Guide`}
-        description={`${topic.description || topic.name} — ${questions.length} practice questions with answers and explanations for the ${quiz.meta.title}.`}
+        title={`${statsTopic.name} - ${meta.shortTitle} Study Guide`}
+        description={`${topic?.description || statsTopic.name} — ${statsTopic.questionCount} practice questions with answers and explanations for the ${meta.title}.`}
         url={`/practice/${slug}/topics/${topicSlug}`}
         breadcrumbs={crumbs}
       />
@@ -44,10 +53,10 @@ const PracticeTopicPage = () => {
 
           <header className="mb-8">
             <div className="text-xs uppercase tracking-wider text-slate-400 mb-2">
-              {quiz.meta.shortTitle} · Topic{topic.weight ? ` · ${topic.weight}% of ${quiz.meta.kind === 'skill-drill' ? 'this drill' : 'the exam blueprint'}` : ''}{difficultyMix ? ` · ${difficultyMix}` : ''}
+              {meta.shortTitle} · Topic{topic?.weight ? ` · ${topic.weight}% of ${meta.kind === 'skill-drill' ? 'this drill' : 'the exam blueprint'}` : ''}{difficultyMix ? ` · ${difficultyMix}` : ''}
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">{topic.name}</h1>
-            {topic.description && (
+            <h1 className="text-3xl md:text-4xl font-bold text-white mb-3">{statsTopic.name}</h1>
+            {topic?.description && (
               <p className="text-lg text-slate-300">{topic.description}</p>
             )}
             <div className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -55,17 +64,17 @@ const PracticeTopicPage = () => {
                 to={`/practice/${slug}`}
                 className="inline-flex items-center px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white"
               >
-                Start quiz on {quiz.meta.shortTitle}
+                Start quiz on {meta.shortTitle}
               </Link>
               <span className="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300">
-                {questions.length} question{questions.length === 1 ? '' : 's'}
+                {statsTopic.questionCount} question{statsTopic.questionCount === 1 ? '' : 's'}
               </span>
             </div>
           </header>
 
-          <div className="mb-8"><RelatedRail related={topicRelated(topic)} variant="paper" heading="Study this topic" /></div>
+          {topic && <div className="mb-8"><RelatedRail related={topicRelated(topic)} variant="paper" heading="Study this topic" /></div>}
 
-          {(topic.interviewUnits || []).length > 0 && (
+          {(topic?.interviewUnits || []).length > 0 && (
             <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 mb-8">
               <h2 className="text-white font-semibold mb-2">Say it in the interview</h2>
               <p className="text-sm text-slate-400 mb-3">
@@ -89,6 +98,9 @@ const PracticeTopicPage = () => {
           )}
 
           <h2 className="text-xl font-bold text-white mb-4">Questions in this topic</h2>
+          {!quiz && (status === 'error'
+            ? <TrackLoadError onRetry={() => retry().catch(() => {})} />
+            : <TrackLoading label="Loading questions in this topic…" />)}
           <ol className="space-y-3">
             {questions.map((q, i) => (
               <li
@@ -106,7 +118,7 @@ const PracticeTopicPage = () => {
             ))}
           </ol>
 
-          {questions.length === 0 && (
+          {quiz && questions.length === 0 && (
             <div className="text-center py-12 text-slate-400">
               No questions yet for this topic. Check back soon.
             </div>

@@ -11,6 +11,7 @@ import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { chipsFor, labelize, parseList, railGroups, railSearchInputClass, railSearchLabelClass, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
 import { PRACTICE_TRACK_FACETS } from '@/data/sectionsRevamp/batch4Facets';
 import { getAllQuizMeta, PRACTICE_TOTALS } from './practiceHubData';
+import { prefetchQuiz } from '@/data/practice/loadTrack';
 import { hubVisual } from '@/lib/hubVisuals';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { useStreak } from '@/hooks/useStreak';
@@ -427,6 +428,8 @@ const PracticeHubPage = () => {
                 <Link
                   key={q.slug}
                   to={`/practice/${q.slug}`}
+                  onMouseEnter={() => prefetchQuiz(q.slug)}
+                  onFocus={() => prefetchQuiz(q.slug)}
                   className="hub-card group relative"
                 >
                   <div className="hub-tile" style={{ '--hub-accent': hubVisual('practice', q.slug).accent, '--hub-tint': hubVisual('practice', q.slug).tint }} aria-hidden="true">
@@ -486,6 +489,8 @@ const PracticeHubPage = () => {
                 <li key={q.slug}>
                   <Link
                     to={`/practice/${q.slug}/mock-exam/`}
+                    onMouseEnter={() => prefetchQuiz(q.slug)}
+                    onFocus={() => prefetchQuiz(q.slug)}
                     className="inline-flex items-center px-4 py-2 rounded-lg border border-slate-700 hover:border-blue-400 bg-slate-800/60 text-sm text-slate-200"
                   >
                     {q.shortTitle} mock exam &rarr;

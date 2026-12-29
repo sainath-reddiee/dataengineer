@@ -58,9 +58,27 @@ function migrateIfNeeded() {
   }
 }
 
+// Shared across every hook instance in the tab: attempts/bookmarks live
+// in module state with subscribers, so bookmarking in a review list can
+// never overwrite a toggle made through another button's stale snapshot.
+let sharedAttempts = null;
+let sharedBookmarks = null;
+const listeners = new Set();
+function notifyStore() {
+  listeners.forEach((fn) => fn());
+}
+
 export function useQuizStore() {
-  const [attempts, setAttempts] = useState(() => readLS(KEYS.attempts, []));
-  const [bookmarks, setBookmarks] = useState(() => readLS(KEYS.bookmarks, {}));
+  if (sharedAttempts === null) sharedAttempts = readLS(KEYS.attempts, []);
+  if (sharedBookmarks === null) sharedBookmarks = readLS(KEYS.bookmarks, {});
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const fn = () => setTick((t) => t + 1);
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  }, []);
+  const attempts = sharedAttempts;
+  const bookmarks = sharedBookmarks;
   // Monotonic counter bumped whenever ratings or srs change, so consumers that
   // read those containers via the getters below can include it in memo deps
   // and re-evaluate when we write.
@@ -71,30 +89,24 @@ export function useQuizStore() {
   }, []);
 
   const addAttempt = useCallback((attempt) => {
-    setAttempts((prev) => {
-      const next = [...prev, attempt].slice(-200); // cap at 200 attempts
-      writeLS(KEYS.attempts, next);
-      return next;
-    });
+    sharedAttempts = [...sharedAttempts, attempt].slice(-200); // cap at 200
+    writeLS(KEYS.attempts, sharedAttempts);
+    notifyStore();
   }, []);
 
   const clearAttempts = useCallback((quizSlug) => {
-    setAttempts((prev) => {
-      const next = quizSlug ? prev.filter((a) => a.quizSlug !== quizSlug) : [];
-      writeLS(KEYS.attempts, next);
-      return next;
-    });
+    sharedAttempts = quizSlug ? sharedAttempts.filter((a) => a.quizSlug !== quizSlug) : [];
+    writeLS(KEYS.attempts, sharedAttempts);
+    notifyStore();
   }, []);
 
   const toggleBookmark = useCallback((quizSlug, questionId) => {
-    setBookmarks((prev) => {
-      const list = new Set(prev[quizSlug] || []);
-      if (list.has(questionId)) list.delete(questionId);
-      else list.add(questionId);
-      const next = { ...prev, [quizSlug]: Array.from(list) };
-      writeLS(KEYS.bookmarks, next);
-      return next;
-    });
+    const list = new Set(sharedBookmarks[quizSlug] || []);
+    if (list.has(questionId)) list.delete(questionId);
+    else list.add(questionId);
+    sharedBookmarks = { ...sharedBookmarks, [quizSlug]: Array.from(list) };
+    writeLS(KEYS.bookmarks, sharedBookmarks);
+    notifyStore();
   }, []);
 
   const isBookmarked = useCallback(

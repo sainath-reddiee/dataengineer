@@ -49,6 +49,9 @@ export function questionBreadcrumbs(quizMeta, topic, question, questionName) {
  * https://schema.org/Quiz
  */
 export function getQuizSchema(quizMeta, questions = []) {
+  // Accepts the questions array or just its count (manifest stats), so the
+  // track landing can emit schema before the bank chunk downloads.
+  const questionCount = Array.isArray(questions) ? questions.length : questions;
   return {
     '@context': 'https://schema.org',
     '@type': 'Quiz',
@@ -65,11 +68,11 @@ export function getQuizSchema(quizMeta, questions = []) {
       url: SITE_CONFIG.url,
     },
     url: getCanonicalUrl(`/practice/${quizMeta.slug}`),
-    numberOfQuestions: questions.length, // our bank size, not the exam spec
+    numberOfQuestions: questionCount, // our bank size, not the exam spec
     // Cert: exam pace for our bank. Skill drill: our suggested time as-is.
     timeRequired: `PT${quizMeta.kind === 'skill-drill'
       ? quizMeta.durationMinutes
-      : Math.round((quizMeta.durationMinutes * questions.length) / quizMeta.totalOfficialQuestions)}M`,
+      : Math.round((quizMeta.durationMinutes * questionCount) / quizMeta.totalOfficialQuestions)}M`,
     inLanguage: 'en-US',
     learningResourceType: 'Practice Test',
     typicalAgeRange: '18-',

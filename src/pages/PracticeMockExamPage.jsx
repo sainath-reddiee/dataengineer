@@ -1,7 +1,7 @@
 // src/pages/PracticeMockExamPage.jsx
 // Timed mock exam over a practice bank: pick a length, answer under a real
 // exam clock with no feedback, then review every answer with explanations.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { hubVisual } from '@/lib/hubVisuals';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Flag } from 'lucide-react';
@@ -13,7 +13,9 @@ import WeaknessHeatmap from '@/components/practice/WeaknessHeatmap';
 import ShareScoreCard from '@/components/practice/ShareScoreCard';
 import MockExamNavigator from '@/components/practice/MockExamNavigator';
 import MockLengthPicker from '@/components/practice/MockLengthPicker';
-import { getQuiz } from '@/data/practice';
+import { getQuizMeta, getTrackStats } from '@/data/practice';
+import { useLoadedQuiz } from '@/hooks/useLoadedQuiz';
+import { TrackLoading, TrackLoadError } from '@/components/practice/TrackLoading';
 import { useMockExam } from '@/hooks/useMockExam';
 import { isAnswerCorrect } from '@/lib/practice/mockExam';
 import { quizBreadcrumbs } from '@/lib/practiceSeo';
@@ -25,23 +27,47 @@ const noop = () => {};
 
 const PracticeMockExamPage = () => {
   const { slug } = useParams();
-  const quiz = getQuiz(slug);
+  // Setup renders instantly from the manifest; this track's question
+  // chunk downloads only when the exam starts or resumes.
+  const meta = getQuizMeta(slug);
+  const stats = getTrackStats(slug);
+  const { quiz, status: loadStatus, ensure: ensureQuiz } = useLoadedQuiz(slug, { auto: false });
   const m = useMockExam(slug, quiz);
+  const [starting, setStarting] = useState(false);
+  const [pendingLength, setPendingLength] = useState(null);
+  const startWithLoad = (lengthId, options) => {
+    setStarting(true);
+    ensureQuiz()
+      .then((loaded) => m.start(lengthId, options, loaded))
+      .catch(() => {})
+      .finally(() => setStarting(false));
+  };
+  const resumeWithLoad = () => {
+    setStarting(true);
+    ensureQuiz()
+      .then((loaded) => m.resume(loaded))
+      .catch(() => {})
+      .finally(() => setStarting(false));
+  };
   const [confirming, setConfirming] = useState(false);
   const [reviewFilter, setReviewFilter] = useState('wrong');
   // Count up to the real result % only in results phase (ends exactly on it).
   const shownPercent = useCountUp(m.phase === 'results' && m.result ? m.result.percent : 0);
+
+  // Question change on a phone must land at the top of the new question
+  // (timer/flag/count visible), not mid-card at the old scroll offset.
+  useEffect(() => {
+    if (m.phase === 'exam') window.scrollTo({ top: 0 });
+  }, [m.idx, m.phase]);
 
   const wrongIds = useMemo(() => {
     if (m.phase !== 'results' || !m.exam) return [];
     return m.exam.questions.filter((q) => !isAnswerCorrect(q, m.answers[q.id])).map((q) => q.id);
   }, [m.phase, m.exam, m.answers]);
 
-  if (!quiz) return <Navigate to="/practice" replace />;
-
-  const meta = quiz.meta;
+  if (!meta || !stats) return <Navigate to="/practice" replace />;
   const isSkill = meta.kind === 'skill-drill';
-  const bankSmaller = !isSkill && quiz.questions.length < meta.totalOfficialQuestions;
+  const bankSmaller = !isSkill && stats.questionCount < meta.totalOfficialQuestions;
   const crumbs = [...quizBreadcrumbs(meta), { name: 'Mock exam', url: getCanonicalUrl(`/practice/${slug}/mock-exam/`) }];
   const current = m.exam?.questions[m.idx];
   const answeredCount = m.exam ? m.exam.questions.filter((q) => (m.answers[q.id] || []).length > 0).length : 0;
@@ -102,7 +128,7 @@ const PracticeMockExamPage = () => {
                     {m.saved.expired ? ' Open it to see the score for what you answered.' : ' The clock kept running while you were away.'}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-3">
-                    <button type="button" onClick={m.resume} className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium">
+                    <button type="button" disabled={starting} onClick={resumeWithLoad} className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-medium">
                       {m.saved.expired ? 'See the result' : 'Resume'}
                     </button>
                     <button type="button" onClick={m.discardSaved} className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
@@ -114,8 +140,48 @@ const PracticeMockExamPage = () => {
 
               <section className="mb-8">
                 <h2 className="text-white font-semibold text-lg mb-3">Choose a length</h2>
-                <MockLengthPicker meta={meta} poolSize={quiz.questions.length} onPick={(len) => m.start(len)} />
+                <MockLengthPicker
+                meta={meta}
+                poolSize={stats.questionCount}
+                disabled={starting || stats.questionCount === 0}
+                onPick={(len) => (m.saved ? setPendingLength(len) : startWithLoad(len))}
+              />
+              {stats.questionCount === 0 && (
+                <p className="text-sm text-slate-400 mt-3">No questions in this bank yet — check back soon.</p>
+              )}
+              {pendingLength && (
+                <div className="mt-4 border border-amber-500/50 bg-amber-500/10 rounded-xl p-4" role="group" aria-label="Confirm discarding unfinished exam">
+                  <p className="text-slate-200 text-sm">
+                    Starting a new {isSkill ? 'drill' : 'exam'} discards your unfinished one. Continue?
+                  </p>
+                  <div className="mt-3 flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => { const len = pendingLength; setPendingLength(null); startWithLoad(len); }}
+                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium"
+                    >
+                      Discard and start new
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingLength(null)}
+                      className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+                    >
+                      Keep unfinished exam
+                    </button>
+                  </div>
+                </div>
+              )}
               </section>
+
+              {starting && loadStatus !== 'error' && (
+                <div className="mb-8"><TrackLoading label="Loading this track's questions…" /></div>
+              )}
+              {loadStatus === 'error' && (
+                <div className="mb-8">
+                  <TrackLoadError onRetry={() => ensureQuiz().catch(() => {})} />
+                </div>
+              )}
 
               <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 text-sm text-slate-300">
                 <h2 className="text-white font-semibold mb-3">How it works</h2>
@@ -266,7 +332,7 @@ const PracticeMockExamPage = () => {
                 </div>
               </div>
 
-              <WeaknessHeatmap topics={quiz.topics} breakdown={m.result.byTopic} quizSlug={slug} />
+              <WeaknessHeatmap topics={quiz?.topics || []} breakdown={m.result.byTopic} quizSlug={slug} />
 
               <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -320,12 +386,12 @@ const PracticeMockExamPage = () => {
 
               <div className="flex flex-wrap gap-3 justify-center pt-2">
                 {m.exam.lengthId !== 'retake' && (
-                  <button type="button" onClick={() => m.start(m.exam.lengthId)} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium">
+                  <button type="button" onClick={() => startWithLoad(m.exam.lengthId)} className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium">
                     Retake, same length
                   </button>
                 )}
                 {wrongIds.length > 0 && (
-                  <button type="button" onClick={() => m.start('retake', { onlyIds: wrongIds })} className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium">
+                  <button type="button" onClick={() => startWithLoad('retake', { onlyIds: wrongIds })} className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium">
                     Retake the {wrongIds.length} wrong
                   </button>
                 )}

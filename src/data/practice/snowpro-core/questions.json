@@ -3569,7 +3569,7 @@
       },
       {
         "id": "d",
-        "text": "Both b and c"
+        "text": "Both v:user.id::INT and GET_PATH(v, 'user.id')::INT"
       }
     ],
     "correctIds": [

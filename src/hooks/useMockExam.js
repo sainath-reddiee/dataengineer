@@ -20,11 +20,11 @@ export function useMockExam(slug, quiz) {
   const [savedVersion, setSavedVersion] = useState(0);
 
   const saved = useMemo(() => {
-    if (!quiz || phase !== 'setup') return null;
+    if (phase !== 'setup') return null;
     const s = loadInProgress(saveKey(slug));
     return s?.ids?.length ? s : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quiz, slug, phase, savedVersion]);
+  }, [slug, phase, savedVersion]);
 
   const begin = useCallback((questions, timeLimitSec, lengthId, restored = null) => {
     submittedRef.current = false;
@@ -44,16 +44,18 @@ export function useMockExam(slug, quiz) {
     setPhase('exam');
   }, []);
 
-  const start = useCallback((lengthId, options) => {
-    const built = buildMockExam(quiz, lengthId, options);
+  // quizOverride: the lazily-loaded track, passed by the page after its
+  // chunk downloads (setup renders from the manifest without the bank).
+  const start = useCallback((lengthId, options, quizOverride) => {
+    const built = buildMockExam(quizOverride || quiz, lengthId, options);
     if (!built.questions.length) return;
     clearInProgress(saveKey(slug));
     begin(built.questions, built.timeLimitSec, options?.onlyIds ? 'retake' : lengthId);
   }, [quiz, slug, clearInProgress, begin]);
 
-  const resume = useCallback(() => {
+  const resume = useCallback((quizOverride) => {
     if (!saved) return;
-    const questions = restoreQuestions(quiz, saved);
+    const questions = restoreQuestions(quizOverride || quiz, saved);
     if (!questions.length) {
       clearInProgress(saveKey(slug));
       return;

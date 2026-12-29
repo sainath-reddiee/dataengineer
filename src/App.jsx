@@ -569,10 +569,25 @@ function App() {
       [/^\/compare(\/|$)/, () => import('./pages/ComparisonHubPage')],
       [/^\/cheatsheets(\/|$)/, () => import('./pages/CheatSheetHubPage')],
       [/^\/interview-prep(\/|$)/, () => import('./pages/InterviewPrepHubPage')],
-      [/^\/practice\/[^/]+\/mock-exam\/?$/, () => import('./pages/PracticeMockExamPage')],
-      [/^\/practice\/[^/]+\/topics\//, () => import('./pages/PracticeTopicPage')],
-      [/^\/practice\/[^/]+\/q\//, () => import('./pages/PracticeQuestionPage')],
-      [/^\/practice\/[^/]+\/?$/, () => import('./pages/PracticeQuizPage')],
+      // Practice subroutes prefetch their own page chunk (not the hub)
+      // and warm that track's question chunk; the hub itself ships only
+      // the manifest, never the bank (29 Dec 2026 bank split).
+      [/^\/practice\/[^/]+\/mock-exam\/?$/, (path) => Promise.all([
+        import('./pages/PracticeMockExamPage'),
+        import('./data/practice/loadTrack').then((m) => m.prefetchQuiz(path.split('/')[2])),
+      ])],
+      [/^\/practice\/[^/]+\/q\//, (path) => Promise.all([
+        import('./pages/PracticeQuestionPage'),
+        import('./data/practice/loadTrack').then((m) => m.prefetchQuiz(path.split('/')[2])),
+      ])],
+      [/^\/practice\/[^/]+\/topics\//, (path) => Promise.all([
+        import('./pages/PracticeTopicPage'),
+        import('./data/practice/loadTrack').then((m) => m.prefetchQuiz(path.split('/')[2])),
+      ])],
+      [/^\/practice\/[^/]+\/?$/, (path) => Promise.all([
+        import('./pages/PracticeQuizPage'),
+        import('./data/practice/loadTrack').then((m) => m.prefetchQuiz(path.split('/')[2])),
+      ])],
       [/^\/practice\/?$/, () => import('./pages/PracticeHubPage')],
       [/^\/support\/?$/, () => import('./pages/SupportPage')],
       [/^\/about\/?$/, () => import('./pages/AboutPage')],
@@ -587,7 +602,7 @@ function App() {
       const hit = loaders.find(([re]) => re.test(path));
       if (!hit) return;
       seen.add(path);
-      hit[1]().catch(() => { seen.delete(path); });
+      hit[1](path).catch(() => { seen.delete(path); });
     };
     document.addEventListener('pointerdown', onIntent, { passive: true, capture: true });
     document.addEventListener('touchstart', onIntent, { passive: true, capture: true });
