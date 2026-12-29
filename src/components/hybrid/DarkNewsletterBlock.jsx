@@ -28,7 +28,6 @@ import { AlertCircle, CheckCircle, Clock, Loader2, Rss, Send } from 'lucide-reac
 import { useNewsletter } from '@/hooks/useWordPress';
 import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
 import { trackNewsletterSignup } from '@/utils/analytics';
-import { CURRENT_NEWSLETTER_FORM_CONFIG } from '@/newsletter/newsletterFormConfig';
 
 const DarkNewsletterBlock = ({
   variant = 'full',
@@ -43,8 +42,6 @@ const DarkNewsletterBlock = ({
   const inputId = useId();
   const [email, setEmail] = useState('');
   const { subscribe, loading, error, success, pending, reset } = useNewsletter();
-  // E+D+G mix flag OFF: provider resolves to 'custom', i.e. this existing flow.
-  const newsletterProvider = CURRENT_NEWSLETTER_FORM_CONFIG.provider;
   const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
   const [spamBlock, setSpamBlock] = useState(null); // null | { reason, message }
   const [formatError, setFormatError] = useState(null);
@@ -154,7 +151,6 @@ const DarkNewsletterBlock = ({
   return (
     <section
       id={id}
-      data-newsletter-provider={newsletterProvider}
       aria-label="Newsletter signup"
       className={`deh-newsletter rounded-[20px] bg-[#1B1A17] text-[#FAF8F4] ${compact ? 'p-5' : 'p-7 sm:p-10 lg:p-12'} ${className}`}
     >

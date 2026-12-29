@@ -12,12 +12,12 @@
   FLAG OFF / NO SEND until owner enables. Split from G-welcome mock; preview chrome stripped.
   Subject: Confirm your subscription \u2014 one click
   Preheader: One click to confirm. Ignore this if it was not you.
-  From: Sainath \u00b7 DataEngineer Hub <{{from_email}}> · Reply-To monitored, never noreply.
-  NO sponsor. NO UTM / tracking params on {{confirm_url}} (token link) or footer token links.
+  From: Sainath \u00b7 DataEngineer Hub <{ {from_email} }> · Reply-To monitored, never noreply.
+  NO sponsor. NO UTM / tracking params on { {confirm_url} } (token link) or footer token links.
   OWNER DECISION PENDING: confirm expiry 48 hours (Round 1 rules) vs 7 days (G mock).
-    Copy uses {{confirm_expiry_label}} so code + copy cannot drift; set ONE value
+    Copy uses { {confirm_expiry_label} } so code + copy cannot drift; set ONE value
     ("48 hours" or "7 days") matching the provider token lifetime before any send.
-  Variables: see variables.md. Unresolved {{...}} at send time = block the send.
+  Variables: see variables.md. Unresolved { {...} } at send time = block the send.
 -->
 <!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
 <style>

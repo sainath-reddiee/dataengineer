@@ -98,7 +98,7 @@ assert(!/sitemap/i.test(advertisePage), 'advertise public copy must not mention 
 for (const href of ['/articles/','/practice/','/tools/','/technical-dictionary/','/concepts/','https://stackpile.dev/skills','/weekly/']) {
   assert(advertisePage.includes(href), `advertise linked tile/line missing ${href}`);
 }
-assert(advertisePage.includes('314') && advertisePage.includes('Counts verified Dec 2026')
+assert(advertisePage.includes('316') && advertisePage.includes('Counts verified Dec 2026')
   && advertisePage.includes('locked for 12 months'), 'advertise revision copy/counts missing');
 const ssg = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'generateStaticPagesIncremental.js'), 'utf8');
 const advSsg = ssg.slice(ssg.indexOf("path: '/advertise'"), ssg.indexOf("path: '/support'"));

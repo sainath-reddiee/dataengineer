@@ -1955,7 +1955,7 @@ const ESSENTIAL_PAGES = [
       <p><a href="/weekly/">Data Stack Weekly</a> lands every Friday. Founding-sponsor rates are locked for 12 months — <a href="#options">see placements</a>.</p>
       <p>This is a small, specialist site written by one working data engineer. The prices below are founding-sponsor rates that match the current audience; verified audience numbers are shared with sponsors directly before booking, and a current analytics screenshot is available on request.</p>
       <ul>
-        <li><a href="/articles/"><strong>314</strong> in-depth guides ›</a></li>
+        <li><a href="/articles/"><strong>316</strong> in-depth guides ›</a></li>
         <li><a href="/practice/"><strong>1,995</strong> practice questions across 15 tracks ›</a></li>
         <li><a href="/tools/"><strong>120</strong> free DE tools in 12 categories ›</a></li>
         <li><a href="/technical-dictionary/"><strong>311</strong> Technical Dictionary terms ›</a></li>
@@ -1964,7 +1964,7 @@ const ESSENTIAL_PAGES = [
       </ul>
       <p>Counts verified Dec 2026.</p>
 
-      <h2>What you can sponsor (USD)</h2>
+      <h2 id="options">What you can sponsor (USD)</h2>
       <ul>
         <li><strong>Sponsored card in matching guides:</strong> $39 per month or $349 per year. One labeled card on the tutorials, cheat sheets and calculators that match your product.</li>
         <li><strong>Tools Hub listing:</strong> $79 for 12 months. A labeled card in the sponsored row of the free-tools page.</li>

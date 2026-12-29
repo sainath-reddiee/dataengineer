@@ -189,11 +189,11 @@ const AdvertisePage = () => {
   };
 
   // Library counts, labelled by kind; verified Dec 2026 against the site
-  // registries (articles 314 in homeCounts). No subscriber count is claimed:
+  // registries (articles 316 indexable (wp-seed 323 - 7 excluded; homeCounts floor 314)). No subscriber count is claimed:
   // sponsors see verified audience numbers directly before paying.
   // Every tile is a real crawlable link to its section.
   const facts = [
-    ['314', 'in-depth guides', '', '/articles/'],
+    ['316', 'in-depth guides', '', '/articles/'],
     ['1,995', 'practice questions', '15 tracks', '/practice/'],
     ['120', 'free DE tools', '12 categories', '/tools/'],
     ['311', 'Technical Dictionary terms', '', '/technical-dictionary/'],
