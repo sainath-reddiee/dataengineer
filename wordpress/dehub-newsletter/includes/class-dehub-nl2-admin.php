@@ -15,6 +15,7 @@ class Dehub_NL2_Admin
         add_action('add_meta_boxes', array(__CLASS__, 'meta_box'));
         add_action('save_post_post', array(__CLASS__, 'save_meta_box'));
         add_action('admin_menu', array(__CLASS__, 'menu'));
+        add_action('admin_notices', array(__CLASS__, 'legacy_page_notice'));
         add_action('admin_post_dehub_nl2_settings', array(__CLASS__, 'save_settings'));
         add_action('admin_post_dehub_nl2_gate', array(__CLASS__, 'gate_action'));
     }
@@ -71,6 +72,33 @@ class Dehub_NL2_Admin
             'dehub-nl2-newsletter',
             array(__CLASS__, 'page')
         );
+    }
+
+    /**
+     * Correction banner on the legacy subscribers page only. That page is
+     * theme code and still prints "Sending is live..." from the old
+     * DEHUB_NEWSLETTER_MODE constant; the plugin superseded legacy
+     * auto-send, so state the real mode here, above the stale line.
+     * Legacy list/delete/export stay untouched.
+     */
+    public static function legacy_page_notice()
+    {
+        $screen = get_current_screen();
+        if (!$screen || $screen->id !== 'tools_page_dehub-newsletter-subscribers') {
+            return;
+        }
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+        $live = Dehub_NL2_Settings::is_live();
+        echo '<div class="notice ' . ($live ? 'notice-warning' : 'notice-success') . '"><p><strong>'
+            . esc_html($live
+                ? 'Legacy auto-send superseded by DataEngineer Hub Newsletter plugin — mode LIVE, subscribers receive approved mail only.'
+                : 'Legacy auto-send superseded by DataEngineer Hub Newsletter plugin — mode TEST, subscribers receive nothing.')
+            . '</strong> The "Sending is live" line below is stale legacy wording and does not '
+            . 'reflect the current mode. Manage mode and approvals in '
+            . '<a href="' . esc_url(admin_url('tools.php?page=dehub-nl2-newsletter')) . '">Tools → Newsletter gate</a>.'
+            . ' This page remains for subscriber list/delete/export.</p></div>';
     }
 
     public static function save_settings()

@@ -24,10 +24,27 @@ class Dehub_NL2_Portability
 {
     public static function register_hooks()
     {
-        // Theme functions.php loads after plugins, so supersede late on init:
-        // remove ONLY legacy theme auto-send callbacks, never plugin hooks.
+        // Theme functions.php loads after plugins, before init. Supersede at
+        // after_setup_theme:999 (first hook after theme load) and again at
+        // init:999: remove ONLY legacy theme auto-send callbacks, never
+        // plugin hooks.
+        add_action('after_setup_theme', array(__CLASS__, 'supersede_legacy_autosend'), 999);
         add_action('init', array(__CLASS__, 'supersede_legacy_autosend'), 999);
+        // Refuse legacy cron scheduling at the source, any caller, any
+        // timing (registered on plugins_loaded, before theme load).
+        add_filter('pre_schedule_event', array(__CLASS__, 'block_legacy_schedule'), 10, 2);
+        add_filter('pre_reschedule_event', array(__CLASS__, 'block_legacy_schedule'), 10, 2);
         add_action('admin_post_dehub_nl2_export', array(__CLASS__, 'handle_export'));
+    }
+
+    public static function block_legacy_schedule($pre, $event = null)
+    {
+        $hook = is_object($event) && isset($event->hook) ? $event->hook : '';
+        if ($hook === 'dehub_newsletter_send_batch'
+            || $hook === 'dehub_newsletter_retry_forwards') {
+            return false;
+        }
+        return $pre;
     }
 
     public static function supersede_legacy_autosend()
@@ -52,6 +69,9 @@ class Dehub_NL2_Portability
         }
         if (function_exists('dehub_newsletter_send_batch')) {
             remove_action('dehub_newsletter_send_batch', 'dehub_newsletter_send_batch', 10);
+        }
+        if (function_exists('dehub_newsletter_process_forward_queue')) {
+            remove_action('dehub_newsletter_retry_forwards', 'dehub_newsletter_process_forward_queue', 10);
         }
         // Clear any legacy queued batch/forward cron so activation cannot
         // double-send. Plugin cron hook is dehub_nl2_dispatch (different).
