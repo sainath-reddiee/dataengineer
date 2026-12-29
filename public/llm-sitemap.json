@@ -12,7 +12,7 @@
     "ETL/ELT"
   ],
   "lastUpdated": "2026-12-29",
-  "totalPages": 4310,
+  "totalPages": 4340,
   "totalArticles": 316,
   "countsBySection": {
     "home": 1,
@@ -23,7 +23,7 @@
     "errors": 220,
     "reference": 122,
     "glossary": 239,
-    "technical-dictionary": 282,
+    "technical-dictionary": 312,
     "compare": 170,
     "tools": 121,
     "concepts": 102,
@@ -26026,6 +26026,216 @@
       "section": "technical-dictionary",
       "title": "Root cause analysis (RCA) in Technical Dictionary",
       "summary": "The structured investigation after an incident that finds why it really happened — past the immediate trigger — and produces fixes that stop the same class of failure recurring.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/quarantine-table/",
+      "section": "technical-dictionary",
+      "title": "Quarantine table in Technical Dictionary",
+      "summary": "A holding table where a pipeline parks rows that fail validation — with the reason attached — so the good rows load on time and the bad ones wait for inspection instead of vanishing or blocking everything.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/data-retention-policy/",
+      "section": "technical-dictionary",
+      "title": "Data retention policy in Technical Dictionary",
+      "summary": "The agreed rule for how long each kind of data is kept before it is deleted or archived — set by law, business need, and cost, not by how much storage happens to be free. Not to be confused with Retention in BI, which…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/idle-compute/",
+      "section": "technical-dictionary",
+      "title": "Idle compute in Technical Dictionary",
+      "summary": "Warehouse or cluster capacity that is switched on and billing while running no queries — the meter running on an empty taxi with the engine on.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/micro-partition/",
+      "section": "technical-dictionary",
+      "title": "Micro-partition in Technical Dictionary",
+      "summary": "Snowflake's automatic storage unit: contiguous chunks of a table, roughly 50–500 MB compressed, each with min/max metadata per column so queries can skip chunks that cannot match.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/schema-registry/",
+      "section": "technical-dictionary",
+      "title": "Schema registry in Technical Dictionary",
+      "summary": "A central library where event schemas are registered and versioned, so producers and consumers of a Kafka topic agree on the shape of messages — and incompatible changes are rejected before they break anyone.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/exponential-backoff-and-jitter/",
+      "section": "technical-dictionary",
+      "title": "Exponential backoff and jitter in Technical Dictionary",
+      "summary": "When a request fails, wait before retrying — and double the wait each time (1s, 2s, 4s, 8s), with a random jitter added so thousands of clients do not all retry in the same instant.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/date-spine/",
+      "section": "technical-dictionary",
+      "title": "Date spine (calendar table) in Technical Dictionary",
+      "summary": "A table with one row per date — every single day in a range, no gaps — that you join against so days with zero activity still appear in reports instead of silently disappearing.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/cost-attribution/",
+      "section": "technical-dictionary",
+      "title": "Cost attribution in Technical Dictionary",
+      "summary": "Working out which team, model, dashboard, or customer actually caused each chunk of the cloud and warehouse bill, instead of staring at one large total that belongs to everyone and therefore no one.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/resource-monitor/",
+      "section": "technical-dictionary",
+      "title": "Resource monitor (Snowflake) in Technical Dictionary",
+      "summary": "A Snowflake credit budget attached to warehouses (or the whole account) that sends alerts at chosen thresholds and can suspend compute when the budget is exhausted — a spending cap with a kill switch.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/delivery-semantics/",
+      "section": "technical-dictionary",
+      "title": "Delivery semantics (at-least vs at-most-once) in Technical Dictionary",
+      "summary": "The guarantee a messaging system makes about duplicates and loss: at-most-once may lose messages but never repeats them; at-least-once never loses them but may deliver some twice; exactly-once promises neither, at a…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/small-files-problem/",
+      "section": "technical-dictionary",
+      "title": "Small files problem in Technical Dictionary",
+      "summary": "A table stored as thousands or millions of tiny files instead of a reasonable number of large ones, so queries spend more time opening files and reading metadata than reading data.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/llm-as-judge/",
+      "section": "technical-dictionary",
+      "title": "LLM-as-judge in Technical Dictionary",
+      "summary": "Using a language model to grade another model's answers — scoring correctness, faithfulness, or tone against a rubric — so evaluation can run on thousands of cases that humans could never review by hand.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/red-teaming/",
+      "section": "technical-dictionary",
+      "title": "Red teaming in Technical Dictionary",
+      "summary": "Deliberately attacking your own system — trying to make an AI assistant leak data, break its rules, or produce unsafe output — before real attackers do it for you.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/model-drift/",
+      "section": "technical-dictionary",
+      "title": "Model drift in Technical Dictionary",
+      "summary": "A model quietly getting worse over time because the real world moved away from the data it was trained or tuned on — no code changed, no error fired, the answers just slowly stop matching reality.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/llmops/",
+      "section": "technical-dictionary",
+      "title": "LLMOps in Technical Dictionary",
+      "summary": "The operational discipline of running LLM applications in production: versioning prompts, evaluating quality, tracing requests, controlling cost, and catching regressions — DevOps habits applied to a component that…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/byok/",
+      "section": "technical-dictionary",
+      "title": "BYOK (bring your own key) in Technical Dictionary",
+      "summary": "An app lets you plug in your own API key for a service like an LLM provider, so usage runs on your account and your bill — instead of the app developer paying for everyone's usage and metering it back to you.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/context-engineering/",
+      "section": "technical-dictionary",
+      "title": "Context engineering in Technical Dictionary",
+      "summary": "Deliberately curating everything that goes into a model's context window — instructions, retrieved documents, tool results, history, examples — so the right information is present, in the right order, at the moment of…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/feature-store/",
+      "section": "technical-dictionary",
+      "title": "Feature store in Technical Dictionary",
+      "summary": "A shared system that defines, computes, and serves machine-learning features — like \"orders in the last 30 days\" — consistently for both training models and making live predictions.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/semantic-search/",
+      "section": "technical-dictionary",
+      "title": "Semantic search in Technical Dictionary",
+      "summary": "Search that matches meaning rather than exact words, so \"how do I stop the warehouse billing overnight\" finds the page about auto-suspend even though none of those words appear in it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/scope-creep/",
+      "section": "technical-dictionary",
+      "title": "Scope creep in Technical Dictionary",
+      "summary": "Requirements quietly growing beyond what was agreed and estimated — one small \"while you're at it\" at a time — until the deadline, budget, or quality gives way.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/acceptance-criteria/",
+      "section": "technical-dictionary",
+      "title": "Acceptance criteria in Technical Dictionary",
+      "summary": "The specific, testable conditions a piece of work must satisfy to count as done — agreed before building, so \"finished\" is a checklist, not an argument.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/uat-and-sign-off/",
+      "section": "technical-dictionary",
+      "title": "UAT and sign-off in Technical Dictionary",
+      "summary": "User acceptance testing is the business users checking the finished work against real scenarios before go-live; sign-off is their formal approval that it is fit to release — the moment responsibility formally changes…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/postmortem/",
+      "section": "technical-dictionary",
+      "title": "Postmortem in Technical Dictionary",
+      "summary": "The blameless review after an incident: what happened, in what order, what the impact was, why the system allowed it, and which concrete changes will prevent or soften the next one.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/on-call/",
+      "section": "technical-dictionary",
+      "title": "On-call in Technical Dictionary",
+      "summary": "A rotation where one named person is responsible, for a set period, for responding when production systems break — including at 2 a.m. — so failures have an owner instead of an audience.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/runbook/",
+      "section": "technical-dictionary",
+      "title": "Runbook in Technical Dictionary",
+      "summary": "A step-by-step document for handling a known operational situation — a failed pipeline, a stale dashboard, a full disk — written so a tired human at 2 a.m. can execute it without inventing the procedure under pressure.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/incident-severity/",
+      "section": "technical-dictionary",
+      "title": "Incident severity (Sev1, Sev2) in Technical Dictionary",
+      "summary": "A shared scale for how bad an incident is — Sev1 worst, higher numbers milder — that decides who gets paged, how fast, and how widely status is communicated, without debating it fresh each time.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/mvp-vs-poc-vs-pilot/",
+      "section": "technical-dictionary",
+      "title": "MVP vs POC vs pilot in Technical Dictionary",
+      "summary": "Three different kinds of \"small first version\": a POC proves something can work at all, an MVP is the smallest real product users can actually use, and a pilot runs the real thing with a limited group before full…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/build-vs-buy/",
+      "section": "technical-dictionary",
+      "title": "Build vs buy in Technical Dictionary",
+      "summary": "The decision between building a capability in-house and buying a vendor product for it — judged on total cost over years, including maintenance and opportunity cost, not just the licence price versus this quarter's…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/stakeholder/",
+      "section": "technical-dictionary",
+      "title": "Stakeholder in Technical Dictionary",
+      "summary": "Anyone who is affected by a piece of work or can affect it — the users, the budget holder, the team whose data you depend on, the compliance officer who can stop the launch — not just the person who asked for it.",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/technical-dictionary/ad-hoc-request/",
+      "section": "technical-dictionary",
+      "title": "Ad-hoc request in Technical Dictionary",
+      "summary": "An unplanned, one-off ask — usually \"can you quickly pull this number\" — that arrives outside the roadmap and sprint, and quietly consumes the capacity meant for planned work.",
       "author": "Sainath Reddy"
     },
     {
