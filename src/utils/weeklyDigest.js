@@ -1,6 +1,6 @@
 /**
  * Draft the weekly email and a LinkedIn post from recent articles.
- * Sending stays in Buttondown / Brevo / LinkedIn — this only writes the copy.
+ * Sending stays native (WordPress DB + dehub-newsletter plugin gate) — this only writes the copy.
  */
 
 export function selectRecentPosts(posts, days = 7, limit = 6) {
