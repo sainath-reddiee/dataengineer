@@ -98,26 +98,7 @@ class Dehub_NL2_Candidates
             'sponsor_cta' => 'Browse the tools', 'sponsor_link_text' => 'Browse the tools',
             'sponsor_url' => $site . '/tools/',
         );
-        if ($type === 'weekly') {
-            return array_merge($house, array(
-                'tools_url' => $site . '/tools/',
-                'dictionary_url' => $site . '/technical-dictionary/',
-                'skills_url' => 'https://stackpile.dev/skills',
-                'practice_url' => $site . '/practice/',
-                'practice_question_url' => $site . '/practice/',
-                'archive_url' => $site . '/weekly/',
-                'forward_url' => $site . '/newsletter/',
-            ));
-        }
-        return array_merge($house, array(
-            'tool_title' => 'DE tools that run in your browser',
-            'tool_description' => 'Calculators and playgrounds for the stack in this guide, client-side and free.',
-            'tool_url' => $site . '/tools/',
-            'skill_title' => 'DE agent skills',
-            'skill_url' => 'https://stackpile.dev/skills',
-            'practice_url' => $site . '/practice/',
-            'practice_track_url' => $site . '/practice/',
-        ));
+        return $house;
     }
 
     /** Reading time from real word count (~200 wpm, minimum 1). */
@@ -143,13 +124,14 @@ class Dehub_NL2_Candidates
         $vars = array_merge(self::payload_defaults('article'), array(
             'article_title' => $title,
             'article_title_short' => $title,
+            'article_why' => wp_trim_words($summary, 40),
             'article_intro' => $summary,
-            'article_tldr' => $summary,
             'article_url' => Dehub_NL2_Settings::public_site() . '/articles/' . $slug . '/', // SSG canonical
             'article_label' => 'New guide',
             'campaign' => 'article-' . $slug,
             'publish_date' => Dehub_NL2_Settings::now_ist()->format('D j M Y'),
             'version_tag' => 'v' . Dehub_NL2_Settings::now_ist()->format('Y.m.d'),
+            'topic' => isset($topics[0]) ? ucfirst($topics[0]) : 'Data engineering',
             'topic_1' => isset($topics[0]) ? ucfirst($topics[0]) : 'Data engineering',
             'topic_2' => isset($topics[1]) ? ucfirst($topics[1]) : 'Guide',
             'reading_time' => self::reading_time($post),
@@ -157,11 +139,11 @@ class Dehub_NL2_Candidates
             'practice_topic' => isset($topics[1]) ? ucfirst($topics[1]) : 'Guide',
         ));
         // Related guides from real recent posts (never invented): title,
-        // canonical URL, excerpt and reading time per post. Fewer than 3
+        // canonical URL, excerpt and reading time per post. Fewer than 2
         // available leaves the rest unresolved and scan-blocked.
         $related = get_posts(array(
             'post_type' => 'post', 'post_status' => 'publish',
-            'posts_per_page' => 3, 'post__not_in' => array((int) $post->ID),
+            'posts_per_page' => 2, 'post__not_in' => array((int) $post->ID),
             'orderby' => 'date', 'order' => 'DESC',
         ));
         foreach ((array) $related as $i => $rel) {
@@ -547,7 +529,7 @@ class Dehub_NL2_Candidates
 
     /**
      * Assemble this Friday's Weekly candidate from the week's friday_only
-     * items plus opted-in published posts (max 6, min 3 — below 3 the week
+     * items plus opted-in published posts (lead + 3 = 4 editorial items + sponsor; below 4 the week
      * is skipped, per the E template rules). Assembly only CREATES a
      * pending_approval candidate; the gate still applies, editorial
      * variables (cover, takes, counts, sponsor) still must be supplied.
@@ -565,7 +547,7 @@ class Dehub_NL2_Candidates
         $rolled = $wpdb->get_results($wpdb->prepare(
             'SELECT * FROM ' . Dehub_NL2_Schema::candidates_table() . "
              WHERE type = 'article' AND status = 'friday_only' AND created_at >= %s
-             ORDER BY created_at ASC LIMIT 6",
+             ORDER BY created_at ASC LIMIT 4",
             $week_start
         ));
         $items = array();
@@ -573,11 +555,11 @@ class Dehub_NL2_Candidates
             $vars = self::payload_of($row);
             $items[] = array('title' => $row->title, 'url' => $vars['article_url'] ?? '', 'item_key' => $row->item_key);
         }
-        if (count($items) < 6) {
+        if (count($items) < 4) {
             $posts = get_posts(array(
                 'post_type' => 'post',
                 'post_status' => 'publish',
-                'posts_per_page' => 6 - count($items),
+                'posts_per_page' => 4 - count($items),
                 'date_query' => array(array('after' => $week_start, 'inclusive' => true)),
                 'meta_query' => array(array('key' => self::OPT_IN_META, 'value' => '1')),
                 'tag__not_in' => array(),
@@ -595,8 +577,8 @@ class Dehub_NL2_Candidates
                 );
             }
         }
-        if (count($items) < 3) {
-            return new WP_Error('dehub_nl2_friday_skip', 'Only ' . count($items) . ' items this week; below the 3-item minimum, week skipped');
+        if (count($items) < 4) {
+            return new WP_Error('dehub_nl2_friday_skip', 'Only ' . count($items) . ' items this week; below the 4-item minimum, week skipped');
         }
         $issue = (int) Dehub_NL2_Settings::get('issue_number') + 1;
         $vars = array_merge(self::payload_defaults('weekly'), array(
@@ -605,8 +587,9 @@ class Dehub_NL2_Candidates
             'campaign' => 'weekly-' . $date_key,
             '_items' => $items,
         ));
-        foreach (array_slice($items, 0, 6) as $i => $item) {
+        foreach (array_slice($items, 0, 4) as $i => $item) {
             $vars['item_' . ($i + 1) . '_url'] = $item['url'];
+            $vars['item_' . ($i + 1) . '_title'] = $item['title'];
         }
         $candidate = self::create(array(
             'type' => 'weekly',

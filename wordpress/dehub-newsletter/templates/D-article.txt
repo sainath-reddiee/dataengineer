@@ -1,123 +1,27 @@
-DataEngineer Hub — New guide
-Changelog {{version_tag}} · {{publish_date}}
-========================================================================
-
-[{{article_label}}] {{topic_1}} · {{topic_2}} · {{reading_time}} read
+NEW GUIDE - {{publish_date}}
 
 {{article_title}}
+{{topic}} - {{reading_time}} read
 
-Hi {{first_name}},
-
-{{article_intro}}
+{{article_why}}
 
 Read the guide:
 {{article_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=article-primary
 
-Save for later:
-{{article_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=article-save
+READ NEXT
 
-------------------------------------------------------------------------
-TL;DR
-
-{{article_tldr}}
-------------------------------------------------------------------------
-
-01 · WHAT CHANGED IN YOUR MENTAL MODEL (3 takeaways)
-
-Takeaway 1 — {{takeaway_1_title}}
-{{takeaway_1_body}}
-
-Takeaway 2 — {{takeaway_2_title}}
-{{takeaway_2_body}}
-
-Takeaway 3 — {{takeaway_3_title}}
-{{takeaway_3_body}}
-
-{{fig_title}}
-- {{fig_label_1}}: {{fig_1_before_label}} -> {{fig_1_after_label}}
-- {{fig_label_2}}: {{fig_2_before_label}} -> {{fig_2_after_label}}
-{{fig_caption}}
-Illustrative shape only — your table decides the numbers.
-
-02 · READ NEXT
-
-[{{related_1_label}}] {{related_1_reading_time}} read
-{{related_1_title}}
-{{related_1_description}}
+{{related_1_title}} ({{related_1_reading_time}} read)
 {{related_1_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=related-1
 
-[{{related_2_label}}] {{related_2_reading_time}} read
-{{related_2_title}}
-{{related_2_description}}
+{{related_2_title}} ({{related_2_reading_time}} read)
 {{related_2_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=related-2
 
-[{{related_3_label}}] {{related_3_reading_time}} read
-{{related_3_title}}
-{{related_3_description}}
-{{related_3_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=related-3
-
-03 · USE IT TODAY
-
-[TOOL] Stackpile · runs in your browser
-{{tool_title}}
-{{tool_description}}
-Open the tool:
-{{tool_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=tool-card
-
-{{skill_title}} — 1 of {{count_skills}} DE skills:
-{{skill_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=skill-card
-
-{{count_tools}} tools across {{count_tool_categories}} categories ·
-{{count_skills}} data-engineering skills · free
-
-04 · ONE QUESTION
-
-[PRACTICE] {{practice_track}} track · {{practice_topic}}
-{{practice_question}}
-
-A. {{practice_option_a}}
-   {{practice_url}}?choice=a&utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=practice-a
-B. {{practice_option_b}}
-   {{practice_url}}?choice=b&utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=practice-b
-C. {{practice_option_c}}
-   {{practice_url}}?choice=c&utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=practice-c
-D. {{practice_option_d}}
-   {{practice_url}}?choice=d&utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=practice-d
-
-Tap an option to answer on the site — the explanation lives with the
-question, not hidden in this email. One of {{count_practice_questions}}
-practice questions across {{count_practice_tracks}} tracks.
-Open practice track:
-{{practice_track_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=practice-track
-
-------------------------------------------------------------------------
-SPONSORED
-
-{{sponsor_headline}}
-{{sponsor_body}}
-{{sponsor_link_text}}:
-{{sponsor_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=sponsored
-------------------------------------------------------------------------
-
-— Sainath
-DataEngineer Hub. Reply if your table disagrees; I read every one.
-
-Too many emails? Keep the guides, drop the interruptions.
-Add to Friday digest instead:
-{{friday_digest_url}}&utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=friday-digest
-Friday-digest readers get one email a week and never get article
-emails like this one.
-
-========================================================================
+----------------------------------------------------------------
 DataEngineer Hub
-Explained the way they behave on a real pipeline, not in vendor
-documentation.
 
 Manage preferences: {{preferences_url}}
 Unsubscribe: {{unsubscribe_url}}
 View in browser: {{view_in_browser_url}}
 
-DataEngineer Hub · {{postal_address}}
-You are receiving this because you subscribed at
-dataengineerhub.blog. One person writes this; replies go to a
-monitored inbox.
+{{postal_address}}
+You subscribed at dataengineerhub.blog.

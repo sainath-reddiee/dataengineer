@@ -152,6 +152,8 @@ class Dehub_NL2_Renderer
         if (empty($vars['forward_url'])) {
             $vars['forward_url'] = Dehub_NL2_Settings::public_site() . '/newsletter/';
         }
+        if (empty($vars['article_why']) && !empty($vars['article_intro'])) { $vars['article_why'] = $vars['article_intro']; }
+        if (empty($vars['topic']) && !empty($vars['topic_1'])) { $vars['topic'] = $vars['topic_1']; }
         $merged = array_merge($vars, self::base_vars($subscriber, $type, $vars, $view_context));
         if (isset($merged['preheader']) && $preheader === '') {
             $preheader = (string) $merged['preheader'];
@@ -338,6 +340,9 @@ class Dehub_NL2_Renderer
             . 'font-family:Georgia,serif;color:#1B1A17;">'
             . '<h2 style="font-size:18px;margin:24px 0 10px;">Also published</h2>'
             . '<ul style="margin:0;padding-left:20px;">' . $lis . '</ul></div>';
+        if (strpos($html, '<div class="footer">') !== false) {
+            return str_replace('<div class="footer">', $block . '<div class="footer">', $html);
+        }
         if (strpos($html, '</body>') !== false) {
             return str_replace('</body>', $block . '</body>', $html);
         }
@@ -346,10 +351,14 @@ class Dehub_NL2_Renderer
 
     private static function inject_also_published_text($text, array $items)
     {
-        $out = rtrim($text) . "\n\nAlso published:\n";
+        $marker = "----------------------------------------------------------------\nDataEngineer Hub";
+        $pos = strpos($text, $marker);
+        $head = $pos === false ? rtrim($text) : rtrim(substr($text, 0, $pos));
+        $tail = $pos === false ? '' : "\n\n" . substr($text, $pos);
+        $out = $head . "\n\nAlso published:\n";
         foreach ($items as $item) {
             $out .= '- ' . $item['title'] . "\n  " . $item['url'] . "\n";
         }
-        return $out;
+        return $out . $tail;
     }
 }

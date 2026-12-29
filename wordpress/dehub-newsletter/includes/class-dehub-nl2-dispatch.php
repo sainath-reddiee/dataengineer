@@ -405,16 +405,8 @@ class Dehub_NL2_Dispatch
      */
     public static function welcome_vars()
     {
-        $site = Dehub_NL2_Settings::public_site();
-        $defaults = array(
-            'count_pages' => '4,340', 'count_tools' => '120', 'count_tool_categories' => '12',
-            'count_dictionary_terms' => '311', 'count_skills' => '60',
-            'count_practice_questions' => '1,995', 'count_practice_tracks' => '15',
-            'guides_url' => $site . '/articles/', 'tools_url' => $site . '/tools/',
-            'practice_url' => $site . '/practice/',
-        );
         $saved = get_option('dehub_nl2_welcome_vars', array());
-        return array_merge($defaults, is_array($saved) ? $saved : array());
+        return is_array($saved) ? $saved : array();
     }
 
     /**
@@ -560,67 +552,49 @@ class Dehub_NL2_Dispatch
         return $data;
     }
 
-    /** Seed sample vars/subject/preheader; also renders the seed /view copy. */
     public static function seed_sample($type)
     {
         $site = Dehub_NL2_Settings::public_site();
-        $counts = array(
-            'count_pages' => '4,340', 'count_tools' => '120', 'count_tool_categories' => '12',
-            'count_dictionary_terms' => '311', 'count_skills' => '60',
-            'count_practice_questions' => '1,995', 'count_practice_tracks' => '15',
-        );
         $house = array(
             'sponsor_headline' => 'From the Hub: tools that run in your browser',
             'sponsor_body' => 'House note, not a paid sponsor. The DE tools run client-side, free.',
-            'sponsor_cta' => 'Browse the tools', 'sponsor_link_text' => 'Browse the tools',
+            'sponsor_cta' => 'Browse the tools',
             'sponsor_url' => $site . '/tools/',
         );
         if ($type === 'weekly') {
-            return array(array_merge($counts, $house, array(
+            return array(array_merge($house, array(
                 'campaign' => 'seed-test-weekly', 'issue_number' => '3',
-                'issue_date' => 'Friday', 'preheader' => 'Seed test of the Friday Weekly design.',
-                'item_1_url' => $site . '/articles/', 'item_2_url' => $site . '/tools/',
-                'item_3_url' => $site . '/technical-dictionary/', 'item_4_url' => $site . '/practice/',
-                'item_5_url' => $site . '/concepts/', 'item_6_url' => $site . '/weekly/',
-                'dictionary_url' => $site . '/technical-dictionary/',
-                'practice_url' => $site . '/practice/', 'practice_question_url' => $site . '/practice/',
-                'skills_url' => 'https://stackpile.dev/skills', 'tools_url' => $site . '/tools/',
+                'issue_date' => 'Friday 1 Jan 2027',
+                'item_1_kicker' => 'Cover story · Snowflake',
+                'item_1_title' => 'Check the bill before you cluster.',
+                'item_1_body' => 'Clustering pays when pruning savings beat reclustering credits, week after week. Prove the predicate, watch both meters, revisit after churn.',
+                'item_1_url' => $site . '/articles/',
+                'item_2_kicker' => 'dbt', 'item_2_title' => 'Contracts other teams can trust',
+                'item_2_body' => 'Pin names and types on shared models, so a breaking rename fails in the pull request, not in a dashboard at 2 a.m.',
+                'item_2_url' => $site . '/articles/',
+                'item_3_kicker' => 'Airflow', 'item_3_title' => 'Count the workers that are only waiting',
+                'item_3_body' => 'Poke-mode sensors hold slots while waiting. Deferrable operators hand the wait to the triggerer and free real capacity.',
+                'item_3_url' => $site . '/articles/',
+                'item_4_kicker' => 'Interview', 'item_4_title' => '"Design a backfill" tests trust',
+                'item_4_body' => 'Lead with grain, partitions and idempotent writes. Then prove reruns are bounded, observable and safe to stop.',
+                'item_4_url' => $site . '/articles/',
             )), 'Data Stack Weekly No. {{issue_number}}', 'Seed test of the Friday Weekly design.');
         }
         if ($type === 'article') {
-            $vars = array_merge($counts, $house, array(
-                'campaign' => 'seed-test-article', 'version_tag' => 'seed-test',
-                'publish_date' => 'Seed test', 'article_label' => 'New guide',
-                'topic_1' => 'Snowflake', 'topic_2' => 'Cost', 'reading_time' => '9 min',
+            return array(array(
+                'campaign' => 'seed-test-article', 'publish_date' => 'Seed test',
+                'topic' => 'Snowflake', 'reading_time' => '9 min',
                 'article_title' => 'Seed test article title',
-                'article_intro' => 'Seed test intro. This mail proves the D Article design, headers and footer.',
-                'article_url' => $site . '/articles/', 'article_tldr' => 'Seed test TL;DR paragraph.',
-                'fig_title' => 'Seed figure', 'fig_label_1' => 'Before', 'fig_label_2' => 'After',
-                'fig_1_before_label' => 'Before one', 'fig_1_after_label' => 'After one',
-                'fig_2_before_label' => 'Before two', 'fig_2_after_label' => 'After two',
-                'fig_caption' => 'Seed figure caption.', 'fig_aria_label' => 'Seed figure description',
-                'practice_track' => 'SnowPro', 'practice_topic' => 'Clustering',
-                'practice_question' => 'Seed practice question?',
-                'practice_option_a' => 'Option A', 'practice_option_b' => 'Option B',
-                'practice_option_c' => 'Option C', 'practice_option_d' => 'Option D',
-                'practice_url' => $site . '/practice/', 'practice_track_url' => $site . '/practice/',
-                'skill_title' => 'Seed skill', 'skill_url' => 'https://stackpile.dev/skills',
-                'tool_title' => 'Seed tool', 'tool_description' => 'Seed tool description.',
-                'tool_url' => $site . '/tools/',
-            ));
-            foreach (range(1, 3) as $i) {
-                $vars['takeaway_' . $i . '_title'] = 'Seed takeaway ' . $i . '.';
-                $vars['takeaway_' . $i . '_body'] = 'Seed takeaway body ' . $i . '.';
-                $vars['related_' . $i . '_label'] = 'Guide';
-                $vars['related_' . $i . '_reading_time'] = '7 min';
-                $vars['related_' . $i . '_title'] = 'Seed related guide ' . $i;
-                $vars['related_' . $i . '_description'] = 'Seed related description ' . $i . '.';
-                $vars['related_' . $i . '_url'] = $site . '/articles/';
-            }
-            return array($vars, 'New guide: {{article_title}}', 'Seed test of the article email design.');
+                'article_why' => 'Seed test: this mail proves the lean D Article design, headers and footer in one short read.',
+                'article_url' => $site . '/articles/',
+                'related_1_title' => 'Seed related guide one', 'related_1_reading_time' => '7 min',
+                'related_1_url' => $site . '/articles/',
+                'related_2_title' => 'Seed related guide two', 'related_2_reading_time' => '6 min',
+                'related_2_url' => $site . '/articles/',
+            ), 'New guide: {{article_title}}', 'Seed test of the article email design.');
         }
         if ($type === 'welcome') {
-            return array(self::welcome_vars(), "You're in — here's what happens next", 'Friday Weekly by default. Set your topics in a minute.');
+            return array(array(), "You're in — see you Friday", 'Friday Weekly by default. Set your topics in a minute.');
         }
         return array(array(), 'Confirm your subscription — one click', 'One click to confirm. Ignore this if it was not you.');
     }
