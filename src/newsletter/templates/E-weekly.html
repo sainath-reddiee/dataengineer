@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="x-apple-disable-message-reformatting">
+<title>Data Stack Weekly &mdash; Issue {{issue_number}}</title>
+<!--
+  Data Stack Weekly (E) - PRODUCTION TEMPLATE, flag OFF, not sent.
+  Rendered per issue: substitute every merge variable (see variables.md).
+  Any unresolved merge tag in the final HTML or text part BLOCKS the send.
+  Subject/preheader/from are send-level fields, not body copy (variables.md).
+  Sponsor CTA rel="sponsored nofollow" is hard-coded here - never sponsor HTML.
+  Anchors (#item-n) are progressive; p. numbers carry the TOC where stripped.
+-->
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+<style>
+  /* Progressive only: every critical rule is inline. */
+  @media only screen and (max-width:620px){
+    .email{width:100% !important;}
+    .pad{padding-left:22px !important;padding-right:22px !important;}
+    .cover-pad{padding-left:22px !important;padding-right:22px !important;}
+    .masthead{font-size:42px !important;}
+    .cover-h{font-size:38px !important;}
+    .stack{display:block !important;width:100% !important;box-sizing:border-box;}
+    .hide-mobile{display:none !important;}
+  }
+  @media only screen and (max-width:400px){
+    .pad{padding-left:18px !important;padding-right:18px !important;}
+    .cover-pad{padding-left:18px !important;padding-right:18px !important;}
+    .masthead{font-size:36px !important;}
+    .cover-h{font-size:32px !important;}
+    .tile-cell{width:48px !important;}
+    .tile-wrap{width:48px !important;}
+    .tile{width:48px !important;height:48px !important;font-size:20px !important;}
+    .item-body{padding-left:12px !important;}
+  }
+  /* Dark: classed text only - never blanket-descendant (would flip shelf/button cards). */
+  @media (prefers-color-scheme:dark){
+    body,.dm-page{background-color:#171310 !important;}
+    .dm-paper{background-color:#221C15 !important;}
+    .dm-card{background-color:#2A2118 !important;border-color:#4A4034 !important;}
+    .dm-card-sponsor{background-color:#2A2118 !important;}
+    .t-ink{color:#FAF6EF !important;}
+    .t-body{color:#EDE3D0 !important;}
+    .t-muted{color:#C4B59C !important;}
+    .t-rust,.t-rustdark{color:#F0A37E !important;}
+    .t-petrol{color:#8FC1C7 !important;}
+    .dm-rule{background-color:#4A4034 !important;}
+    .dm-rule-strong{background-color:#FAF6EF !important;}
+    .dm-border{border-color:#4A4034 !important;}
+    .dm-tile-dark,.dm-edge-dark{border:1px solid #C4B59C !important;}
+  }
+  /* Outlook.com / Outlook app forced dark: mirror of the block above. */
+  [data-ogsb] .dm-page{background-color:#171310 !important;}
+  [data-ogsb] .dm-paper{background-color:#221C15 !important;}
+  [data-ogsb] .dm-card{background-color:#2A2118 !important;border-color:#4A4034 !important;}
+  [data-ogsb] .dm-card-sponsor{background-color:#2A2118 !important;}
+  [data-ogsc] .t-ink{color:#FAF6EF !important;}
+  [data-ogsc] .t-body{color:#EDE3D0 !important;}
+  [data-ogsc] .t-muted{color:#C4B59C !important;}
+  [data-ogsc] .t-rust,[data-ogsc] .t-rustdark{color:#F0A37E !important;}
+  [data-ogsc] .t-petrol{color:#8FC1C7 !important;}
+  [data-ogsb] .dm-rule{background-color:#4A4034 !important;}
+  [data-ogsb] .dm-rule-strong{background-color:#FAF6EF !important;}
+  [data-ogsc] .dm-border{border-color:#4A4034 !important;}
+  [data-ogsc] .dm-tile-dark,[data-ogsc] .dm-edge-dark{border:1px solid #C4B59C !important;}
+</style>
+</head>
+<body class="dm-page" style="margin:0;padding:0;background-color:#FAF6EF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+
+
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#FAF6EF;">{{preheader}}&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
+
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table class="email" role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;width:600px;max-width:100%;margin:0 auto;background-color:#FFFDF8;">
+
+  <!-- ============ COVER PLATE (petrol, rust band) ============ -->
+  <tr><td bgcolor="#17494D" style="background-color:#17494D;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+      <tr><td class="cover-pad" style="padding:30px 36px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr><td><div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#E8B45A;text-align:left;">DataEngineer Hub</div></td><td><div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#D8C9AE;text-align:right;">Every Friday</div></td></tr></table>
+        <div class="masthead" style="font-family:Georgia,'Times New Roman',serif;font-size:54px;line-height:1.02;font-weight:700;color:#FAF6EF;margin-top:14px;">Data Stack <span style="font-style:italic;color:#C98A2D;">Weekly</span></div>
+        <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.5;color:#D8C9AE;margin:10px 0 0;">DataEngineer Hub &middot; the Friday magazine for working data engineers</p>
+      </td></tr>
+      <tr><td class="cover-pad" style="padding:20px 36px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>
+          <td bgcolor="#B5502A" style="background-color:#B5502A;padding:10px 14px;">
+            <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FAF6EF;">Issue {{issue_number}}</span>
+            <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#FAF6EF;">&nbsp;&nbsp;&middot;&nbsp;&nbsp;{{issue_date}}&nbsp;&nbsp;&middot;&nbsp;&nbsp;6 reads</span>
+          </td></tr></table>
+      </td></tr>
+      <tr><td class="cover-pad" style="padding:30px 36px 0;">
+        <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#E8B45A;text-align:left;">Cover story &middot; p.01</div>
+        <div class="cover-h" style="font-family:Georgia,'Times New Roman',serif;font-size:46px;line-height:1.08;font-weight:700;color:#FAF6EF;margin-top:12px;">Check the bill<br>before you <span style="font-style:italic;color:#C98A2D;">cluster.</span></div>
+        <p style="font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.55;font-style:italic;color:#EDE3D0;margin:16px 0 0;">When Snowflake clustering earns its keep, when automatic reclustering quietly rents you the same table every day &mdash; and the three tests to run first.</p>
+      </td></tr>
+      <tr><td class="cover-pad" style="padding:26px 36px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr><td width="34" align="center" valign="middle" bgcolor="#B5502A" style="width:34px;height:34px;background-color:#B5502A;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#FAF6EF;">01</td><td style="height:3px;background-color:#C98A2D;font-size:1px;line-height:1px;">&nbsp;</td><td width="34" align="center" valign="middle" bgcolor="#C98A2D" style="width:34px;height:34px;background-color:#C98A2D;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#221C15;">02</td><td style="height:3px;background-color:#C98A2D;font-size:1px;line-height:1px;">&nbsp;</td><td width="34" align="center" valign="middle" bgcolor="#FAF6EF" style="width:34px;height:34px;background-color:#FAF6EF;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#221C15;">03</td><td style="height:3px;background-color:#C98A2D;font-size:1px;line-height:1px;">&nbsp;</td><td width="34" align="center" valign="middle" bgcolor="#17494D" style="width:34px;height:34px;background-color:#17494D;border:1px solid #FAF6EF;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#FAF6EF;">04</td><td style="height:3px;background-color:#C98A2D;font-size:1px;line-height:1px;">&nbsp;</td><td width="34" align="center" valign="middle" bgcolor="#17494D" style="width:34px;height:34px;background-color:#17494D;border:1px solid #FAF6EF;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#FAF6EF;">05</td><td style="height:3px;background-color:#C98A2D;font-size:1px;line-height:1px;">&nbsp;</td><td width="34" align="center" valign="middle" bgcolor="#17494D" style="width:34px;height:34px;background-color:#17494D;border:1px solid #FAF6EF;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;font-weight:700;color:#FAF6EF;">06</td></tr></table>
+        <p style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#D8C9AE;margin:10px 0 0;">One pipeline &middot; six stops &middot; no filler</p>
+      </td></tr>
+      <tr><td class="cover-pad" style="padding:24px 36px 6px;">
+        <div style="height:1px;background-color:#C98A2D;font-size:1px;line-height:1px;">&nbsp;</div>
+        <p style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#E8B45A;margin:16px 0 14px;">Inside this issue</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr><td class="stack" width="50%" valign="top" style="width:50%;padding:0 18px 18px 0;">
+          <a href="#item-1" style="display:block;padding:10px 0;text-decoration:none;">
+          <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#E8B45A;">Cover story &middot; p.01</span><br>
+          <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.35;font-weight:700;color:#FAF6EF;">Check the bill before you cluster</span></a></td><td class="stack" width="50%" valign="top" style="width:50%;padding:0 18px 18px 0;">
+          <a href="#item-2" style="display:block;padding:10px 0;text-decoration:none;">
+          <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#E8B45A;">dbt &middot; p.02</span><br>
+          <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.35;font-weight:700;color:#FAF6EF;">Contracts other teams can trust</span></a></td></tr><tr><td class="stack" width="50%" valign="top" style="width:50%;padding:0 18px 18px 0;">
+          <a href="#item-3" style="display:block;padding:10px 0;text-decoration:none;">
+          <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#E8B45A;">Airflow &middot; p.03</span><br>
+          <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.35;font-weight:700;color:#FAF6EF;">Workers that are only waiting</span></a></td><td class="stack" width="50%" valign="top" style="width:50%;padding:0 18px 18px 0;">
+          <a href="#item-6" style="display:block;padding:10px 0;text-decoration:none;">
+          <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#E8B45A;">Interview &middot; p.06</span><br>
+          <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.35;font-weight:700;color:#FAF6EF;">Design a backfill, earn trust</span></a></td></tr></table>
+      </td></tr>
+      <tr><td class="cover-pad" style="padding:8px 36px 32px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr>
+          <td valign="bottom"><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#FAF6EF" align="center" style="background-color:#FAF6EF;white-space:nowrap;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="#item-1" style="width:212px;height:44px;v-text-anchor:middle;" arcsize="0%" fillcolor="#FAF6EF" strokecolor="#FAF6EF"><v:textbox inset="0,0,0,0"><center style="font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:1px;color:#17494D;">OPEN THIS ISSUE &#8594;</center></v:textbox></v:roundrect><![endif]--><a href="#item-1" style="display:inline-block;padding:14px 18px;mso-hide:all;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#17494D;text-decoration:none;">Open this issue &rarr;</a></td></tr></table></td>
+          <td class="hide-mobile" align="right" valign="bottom"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right" style="border-collapse:collapse;background-color:#FAF6EF;padding:5px;"><tr><td width="5" bgcolor="#221C15" style="width:5px;height:28px;background-color:#221C15;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" bgcolor="#FAF6EF" style="width:2px;height:28px;background-color:#FAF6EF;font-size:1px;line-height:1px;">&nbsp;</td><td width="3" bgcolor="#221C15" style="width:3px;height:28px;background-color:#221C15;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" bgcolor="#FAF6EF" style="width:2px;height:28px;background-color:#FAF6EF;font-size:1px;line-height:1px;">&nbsp;</td><td width="7" bgcolor="#221C15" style="width:7px;height:28px;background-color:#221C15;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" bgcolor="#FAF6EF" style="width:2px;height:28px;background-color:#FAF6EF;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" bgcolor="#221C15" style="width:2px;height:28px;background-color:#221C15;font-size:1px;line-height:1px;">&nbsp;</td><td width="4" bgcolor="#FAF6EF" style="width:4px;height:28px;background-color:#FAF6EF;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" bgcolor="#221C15" style="width:2px;height:28px;background-color:#221C15;font-size:1px;line-height:1px;">&nbsp;</td><td width="6" bgcolor="#FAF6EF" style="width:6px;height:28px;background-color:#FAF6EF;font-size:1px;line-height:1px;">&nbsp;</td><td width="3" bgcolor="#221C15" style="width:3px;height:28px;background-color:#221C15;font-size:1px;line-height:1px;">&nbsp;</td><td width="2" bgcolor="#FAF6EF" style="width:2px;height:28px;background-color:#FAF6EF;font-size:1px;line-height:1px;">&nbsp;</td></tr></table>
+          <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#D8C9AE;margin-top:6px;">{{issue_number}} &middot; Weekly</div></td>
+        </tr></table>
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <!-- ============ EDITOR NOTE ============ -->
+  <tr><td class="pad dm-paper" style="padding:34px 36px 0;background-color:#FFFDF8;">
+    <div class="t-rust" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#B5502A;text-align:left;">From the editor</div>
+    <p class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.62;color:#221C15;margin:14px 0 0;">Hi {{first_name|default:"there"}},</p>
+    <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#4A4034;margin:10px 0 0;">This issue is about bills that arrive disguised as good engineering: reclustering credits, worker slots spent waiting, contracts nobody enforced. Each item is short, each ends with my take, and the shelf at the end collects what is new on the Hub. Reply and tell me which bill surprised you most &mdash; I read every reply.</p>
+    <p class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:16px;font-style:italic;color:#221C15;margin:14px 0 0;">&mdash; Sainath</p>
+    <div class="t-ink dm-rule-strong" style="height:3px;background-color:#221C15;margin-top:26px;font-size:1px;line-height:1px;">&nbsp;</div>
+  </td></tr>
+
+  <!-- ============ 01 TOP STORY ============ -->
+  <tr><td id="item-1" class="pad dm-paper" style="padding:28px 36px 0;background-color:#FFFDF8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr><td><div class="t-rust" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#B5502A;text-align:left;">01 &middot; Snowflake &middot; Cover story</div></td><td><div class="t-muted" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#6F6455;text-align:right;">Top story</div></td></tr></table>
+    <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.18;font-weight:700;color:#221C15;margin-top:12px;">Your clustering key is a subscription. <span class="t-rustdark" style="font-style:italic;color:#8F3C1E;">Check the bill.</span></div>
+    <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#4A4034;margin:14px 0 0;">Clustering helps when queries repeatedly filter on the same columns and pruning can skip most micro-partitions. It hurts when the table churns, the key has poor selectivity for real predicates, or automatic reclustering spends background credits maintaining order nobody queries. The decision is not &lsquo;cluster or not&rsquo; &mdash; it is whether measured pruning savings beat measured maintenance cost, week after week.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;margin-top:18px;">
+      <tr><td class="dm-border" width="40" valign="top" style="padding:14px 0;border-top:1px solid #E7DCC9;"><span class="t-rust" style="font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#B5502A;">1</span></td>
+          <td class="dm-border" style="padding:14px 0;border-top:1px solid #E7DCC9;"><span class="t-ink" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#221C15;"><strong>Prove the predicate.</strong> Pull the filters your expensive queries actually use; cluster for those, not for the column that feels important.</span></td></tr>
+      <tr><td class="dm-border" width="40" valign="top" style="padding:14px 0;border-top:1px solid #E7DCC9;"><span class="t-rust" style="font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#B5502A;">2</span></td>
+          <td class="dm-border" style="padding:14px 0;border-top:1px solid #E7DCC9;"><span class="t-ink" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#221C15;"><strong>Watch both meters.</strong> Compare partitions scanned before and after, and track reclustering credits separately from query credits.</span></td></tr>
+      <tr><td class="dm-border" width="40" valign="top" style="padding:14px 0;border-top:1px solid #E7DCC9;border-bottom:1px solid #E7DCC9;"><span class="t-rust" style="font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:#B5502A;">3</span></td>
+          <td class="dm-border" style="padding:14px 0;border-top:1px solid #E7DCC9;border-bottom:1px solid #E7DCC9;"><span class="t-ink" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#221C15;"><strong>Revisit after churn.</strong> Heavy updates and deletes can turn a good key into rent. If the bill rises and pruning does not, drop or change the key.</span></td></tr>
+    </table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;margin-top:13px;"><tr><td style="border-left:4px solid #C98A2D;padding:2px 0 2px 14px;"><span class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8F3C1E;">My take&nbsp;&nbsp;</span><span class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55;font-style:italic;color:#221C15;">Treat every clustering key like a subscription with a renewal date. If nobody can show the saving, cancel it and see what actually breaks.</span></td></tr></table>
+    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;margin:14px 0 0;"><a class="t-rustdark" href="{{item_1_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-1-read" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">Read the full clustering guide &rarr;</a></p>
+    <div class="dm-rule" style="height:1px;background-color:#E7DCC9;margin-top:28px;font-size:1px;line-height:1px;">&nbsp;</div>
+  </td></tr>
+
+  <!-- ============ 02-06 ITEMS ============ -->
+  
+    <tr><td id="item-2" class="pad dm-paper" style="padding:30px 36px 0;background-color:#FFFDF8;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr>
+        <td class="tile-cell" width="64" valign="top" style="width:64px;"><table class="tile-wrap" role="presentation" width="64" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td class="tile" bgcolor="#B5502A" align="center" valign="middle" style="width:64px;height:64px;background-color:#B5502A;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:#FAF6EF;">02</td></tr></table></td>
+        <td class="item-body" valign="top" style="padding-left:18px;">
+          <div class="t-rust" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#B5502A;text-align:left;">dbt &middot; Modelling</div>
+          <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.3;font-weight:700;color:#221C15;margin-top:7px;"><a class="t-ink" href="{{item_2_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-2" style="color:#221C15;text-decoration:none;">Contracts belong on the models other teams build on</a></div>
+          <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.62;color:#4A4034;margin:9px 0 0;">An enforced dbt contract pins column names and data types so a breaking rename fails in the pull request that caused it, not in a downstream dashboard at 2 a.m. The useful discipline is selective: contract the shared, stable models first, version deliberately when the promise must change, and leave fast-moving staging models loose enough to iterate.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;margin-top:13px;"><tr><td style="border-left:4px solid #C98A2D;padding:2px 0 2px 14px;"><span class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8F3C1E;">My take&nbsp;&nbsp;</span><span class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55;font-style:italic;color:#221C15;">Contracting every model on day one turns governance into a queue. Start with the three tables everyone else depends on and let the pattern earn its spread.</span></td></tr></table>
+          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;margin:13px 0 0;"><a class="t-rustdark" href="{{item_2_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-2-read" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">Read the dbt contract guide &rarr;</a></p>
+        </td></tr></table>
+      <div class="dm-rule" style="height:1px;background-color:#E7DCC9;margin-top:28px;font-size:1px;line-height:1px;">&nbsp;</div>
+    </td></tr>
+    <tr><td id="item-3" class="pad dm-paper" style="padding:30px 36px 0;background-color:#FFFDF8;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr>
+        <td class="tile-cell" width="64" valign="top" style="width:64px;"><table class="tile-wrap" role="presentation" width="64" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td class="tile" bgcolor="#17494D" align="center" valign="middle" style="width:64px;height:64px;background-color:#17494D;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:#FAF6EF;">03</td></tr></table></td>
+        <td class="item-body" valign="top" style="padding-left:18px;">
+          <div class="t-petrol" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#17494D;text-align:left;">Airflow &middot; Orchestration</div>
+          <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.3;font-weight:700;color:#221C15;margin-top:7px;"><a class="t-ink" href="{{item_3_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-3" style="color:#221C15;text-decoration:none;">Count the workers that are only waiting</a></div>
+          <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.62;color:#4A4034;margin:9px 0 0;">A sensor in poke mode holds a worker slot while it waits for a file, partition, or external job. Deferrable operators move that wait to the triggerer and release the slot, which can recover real capacity before anyone buys a bigger deployment. Audit long-running sensors first, check triggerer health, and keep timeouts explicit so deferred work cannot wait forever.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;margin-top:13px;"><tr><td style="border-left:4px solid #C98A2D;padding:2px 0 2px 14px;"><span class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8F3C1E;">My take&nbsp;&nbsp;</span><span class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55;font-style:italic;color:#221C15;">Before scaling workers, graph how many are idle-but-occupied. That gap is often the cheapest capacity you already own.</span></td></tr></table>
+          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;margin:13px 0 0;"><a class="t-rustdark" href="{{item_3_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-3-read" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">Read the Airflow deferral guide &rarr;</a></p>
+        </td></tr></table>
+      <div class="dm-rule" style="height:1px;background-color:#E7DCC9;margin-top:28px;font-size:1px;line-height:1px;">&nbsp;</div>
+    </td></tr>
+    <tr><td id="item-4" class="pad dm-paper" style="padding:30px 36px 0;background-color:#FFFDF8;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr>
+        <td class="tile-cell" width="64" valign="top" style="width:64px;"><table class="tile-wrap" role="presentation" width="64" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td class="tile" bgcolor="#C98A2D" align="center" valign="middle" style="width:64px;height:64px;background-color:#C98A2D;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:#221C15;">04</td></tr></table></td>
+        <td class="item-body" valign="top" style="padding-left:18px;">
+          <div class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#8F3C1E;text-align:left;">SQL &middot; Craft</div>
+          <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.3;font-weight:700;color:#221C15;margin-top:7px;"><a class="t-ink" href="{{item_4_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-4" style="color:#221C15;text-decoration:none;">Write the window frame you actually mean</a></div>
+          <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.62;color:#4A4034;margin:9px 0 0;">Running totals and rolling averages change quietly when ties appear in the ORDER BY or when RANGE and ROWS frames are treated as interchangeable. State the frame explicitly, add a deterministic tie-breaker, and test with duplicate timestamps before the query reaches a finance report. Three small examples &mdash; running total, seven-day average, first value per group &mdash; make the distinction hard to forget.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;margin-top:13px;"><tr><td style="border-left:4px solid #C98A2D;padding:2px 0 2px 14px;"><span class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8F3C1E;">My take&nbsp;&nbsp;</span><span class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55;font-style:italic;color:#221C15;">Explicit frames read like documentation. The default may be correct today and still be the wrong thing to leave unsaid.</span></td></tr></table>
+          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;margin:13px 0 0;"><a class="t-rustdark" href="{{item_4_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-4-read" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">Read the window-frame guide &rarr;</a></p>
+        </td></tr></table>
+      <div class="dm-rule" style="height:1px;background-color:#E7DCC9;margin-top:28px;font-size:1px;line-height:1px;">&nbsp;</div>
+    </td></tr>
+    <tr><td id="item-5" class="pad dm-paper" style="padding:30px 36px 0;background-color:#FFFDF8;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr>
+        <td class="tile-cell" width="64" valign="top" style="width:64px;"><table class="tile-wrap" role="presentation" width="64" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td class="tile" bgcolor="#8F3C1E" align="center" valign="middle" style="width:64px;height:64px;background-color:#8F3C1E;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:#FAF6EF;">05</td></tr></table></td>
+        <td class="item-body" valign="top" style="padding-left:18px;">
+          <div class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#8F3C1E;text-align:left;">Pipelines &middot; Reliability</div>
+          <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.3;font-weight:700;color:#221C15;margin-top:7px;"><a class="t-ink" href="{{item_5_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-5" style="color:#221C15;text-decoration:none;">Idempotency is a design property, not a retry setting</a></div>
+          <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.62;color:#4A4034;margin:9px 0 0;">Retries only help when re-running a partition produces the same result without duplicates, partial overwrites, or double-counted revenue. That means deterministic keys, partition-scoped writes, a clear late-data rule, and a backfill path tested before an incident demands it. If a rerun needs a human to delete rows first, the pipeline is not yet recoverable.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;margin-top:13px;"><tr><td style="border-left:4px solid #C98A2D;padding:2px 0 2px 14px;"><span class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8F3C1E;">My take&nbsp;&nbsp;</span><span class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55;font-style:italic;color:#221C15;">Ask one question in design review: &lsquo;Can we rerun last March safely?&rsquo; The hesitation tells you where the work is.</span></td></tr></table>
+          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;margin:13px 0 0;"><a class="t-rustdark" href="{{item_5_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-5-read" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">Read the idempotent-pipeline guide &rarr;</a></p>
+        </td></tr></table>
+      <div class="dm-rule" style="height:1px;background-color:#E7DCC9;margin-top:28px;font-size:1px;line-height:1px;">&nbsp;</div>
+    </td></tr>
+    <tr><td id="item-6" class="pad dm-paper" style="padding:30px 36px 0;background-color:#FFFDF8;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr>
+        <td class="tile-cell" width="64" valign="top" style="width:64px;"><table class="tile-wrap" role="presentation" width="64" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td class="dm-tile-dark tile" bgcolor="#221C15" align="center" valign="middle" style="width:64px;height:64px;background-color:#221C15;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:#FAF6EF;">06</td></tr></table></td>
+        <td class="item-body" valign="top" style="padding-left:18px;">
+          <div class="t-ink" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#221C15;text-align:left;">Interview &middot; System design</div>
+          <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:21px;line-height:1.3;font-weight:700;color:#221C15;margin-top:7px;"><a class="t-ink" href="{{item_6_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-6" style="color:#221C15;text-decoration:none;">&lsquo;Design a backfill&rsquo; is really a question about trust</a></div>
+          <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.62;color:#4A4034;margin:9px 0 0;">Strong answers do not start with cron syntax. They clarify grain and partitions, define idempotent writes, explain how late and corrected data are handled, and show how progress, failures, and reconciliation are observed during a long rerun. Finish with cost and blast-radius controls: bounded concurrency, dry runs, and a way to stop safely.</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;margin-top:13px;"><tr><td style="border-left:4px solid #C98A2D;padding:2px 0 2px 14px;"><span class="t-rustdark" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8F3C1E;">My take&nbsp;&nbsp;</span><span class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.55;font-style:italic;color:#221C15;">Say &lsquo;idempotent&rsquo; and &lsquo;partition&rsquo; in the first two minutes, then prove both with the write path. The rest of the answer gets easier.</span></td></tr></table>
+          <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;margin:13px 0 0;"><a class="t-rustdark" href="{{item_6_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-6-read" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">Read the backfill interview guide &rarr;</a></p>
+        </td></tr></table>
+      <div class="dm-rule" style="height:1px;background-color:#E7DCC9;margin-top:28px;font-size:1px;line-height:1px;">&nbsp;</div>
+    </td></tr>
+
+  <!-- ============ NEW ON HUB ============ -->
+  <tr><td id="shelf" class="pad dm-paper" style="padding:34px 36px 0;background-color:#FFFDF8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr><td><div class="t-rust" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#B5502A;text-align:left;">07 &middot; New on the Hub</div></td><td><div class="t-muted" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#6F6455;text-align:right;">The shelf</div></td></tr></table>
+    <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;font-weight:700;color:#221C15;margin-top:12px;">Fresh on the shelf</div>
+    <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#4A4034;margin:10px 0 18px;">Tools, definitions, skills and practice &mdash; counts labelled by kind, updated as the Hub grows.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr><td class="stack" width="50%" valign="top" style="width:50%;padding:0 6px 12px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#B5502A" style="background-color:#B5502A;padding:20px 18px;">
+        <a href="{{tools_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=shelf-tools" style="display:block;text-decoration:none;">
+        <span style="font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;font-weight:700;color:#FAF6EF;">{{count_tools}}</span><br>
+        <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FAF6EF;">tools</span><br>
+        <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;color:#FAF6EF;">{{count_tool_categories}} categories &rarr;</span></a>
+        </td></tr></table></td><td class="stack" width="50%" valign="top" style="width:50%;padding:0 6px 12px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#17494D" style="background-color:#17494D;padding:20px 18px;">
+        <a href="{{dictionary_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=shelf-dictionary" style="display:block;text-decoration:none;">
+        <span style="font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;font-weight:700;color:#FAF6EF;">{{count_dictionary_terms}}</span><br>
+        <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FAF6EF;">dictionary terms</span><br>
+        <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;color:#FAF6EF;">plain-English definitions &rarr;</span></a>
+        </td></tr></table></td></tr><tr><td class="stack" width="50%" valign="top" style="width:50%;padding:0 6px 12px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#8F3C1E" style="background-color:#8F3C1E;padding:20px 18px;">
+        <a href="{{skills_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=shelf-skills" style="display:block;text-decoration:none;">
+        <span style="font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;font-weight:700;color:#FAF6EF;">{{count_skills}}</span><br>
+        <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FAF6EF;">DE skills</span><br>
+        <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;color:#FAF6EF;">production-depth playbooks &rarr;</span></a>
+        </td></tr></table></td><td class="stack" width="50%" valign="top" style="width:50%;padding:0 6px 12px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td class="dm-edge-dark" bgcolor="#221C15" style="background-color:#221C15;padding:20px 18px;">
+        <a href="{{practice_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=shelf-practice" style="display:block;text-decoration:none;">
+        <span style="font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:1;font-weight:700;color:#FAF6EF;">{{count_practice_questions}}</span><br>
+        <span style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FAF6EF;">practice questions</span><br>
+        <span style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;color:#FAF6EF;">{{count_practice_tracks}} tracks &rarr;</span></a>
+        </td></tr></table></td></tr></table>
+  </td></tr>
+
+  <!-- ============ PRACTICE QUESTION ============ -->
+  <tr><td class="pad dm-paper" style="padding:26px 36px 0;background-color:#FFFDF8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-card" style="border-collapse:collapse;border:1px solid #E7DCC9;background-color:#FAF6EF;"><tr><td style="padding:24px 24px 22px;">
+      <div class="t-rust" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.5;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#B5502A;text-align:left;">Practice &middot; One question</div>
+      <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.35;font-weight:700;color:#221C15;margin-top:10px;">A clustered Snowflake table shows excellent pruning, but total credits keep rising. What do you check first?</div>
+      <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.7;color:#4A4034;margin:14px 0 0;">
+        <strong>A.</strong> Warehouse size on every query<br>
+        <strong>B.</strong> Automatic reclustering credits vs. query savings<br>
+        <strong>C.</strong> The number of named stages<br>
+        <strong>D.</strong> Whether the table has a comment</p>
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;margin:16px 0 0;"><a class="t-rustdark" href="{{practice_question_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=practice-question" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">Check the answer &amp; explanation &rarr;</a>
+      <span class="t-muted" style="color:#6F6455;">&nbsp;&middot;&nbsp;{{count_practice_questions}} practice questions / {{count_practice_tracks}} tracks</span></p>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- ============ SPONSORED (rel sponsored nofollow on CTA) ============ -->
+  <tr><td class="pad dm-paper" style="padding:26px 36px 0;background-color:#FFFDF8;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-card-sponsor" style="border-collapse:collapse;border:1px dashed #C98A2D;background-color:#FAF6EF;"><tr><td style="padding:22px 24px;">
+      <div class="t-muted" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#6F6455;">Sponsored</div>
+      <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.35;font-weight:700;color:#221C15;margin-top:10px;">{{sponsor_headline}}</div>
+      <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#4A4034;margin:9px 0 0;">{{sponsor_body}}</p>
+      <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;margin:14px 0 0;"><a class="t-rustdark" href="{{sponsor_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=sponsor" rel="sponsored nofollow" style="color:#8F3C1E;font-weight:700;display:inline-block;padding:6px 0;text-decoration:underline;">{{sponsor_cta}} &rarr;</a></p>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- ============ CLOSING ACTIONS ============ -->
+  <tr><td class="pad dm-paper" style="padding:34px 36px 36px;background-color:#FFFDF8;">
+    <div class="t-ink dm-rule-strong" style="height:3px;background-color:#221C15;font-size:1px;line-height:1px;">&nbsp;</div>
+    <div class="t-ink" style="font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.3;font-weight:700;color:#221C15;margin-top:22px;">That is the issue. <span class="t-rustdark" style="font-style:italic;color:#8F3C1E;">Your move.</span></div>
+    <p class="t-body" style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.62;color:#4A4034;margin:10px 0 20px;">Reply with the bill you are checking this week, forward this to one engineer who clusters on instinct, or browse the shelf before Friday standup.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"  style="border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;"><tr>
+      <td class="stack" width="33%" style="width:33%;padding:0 6px 10px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#B5502A" align="center" style="background-color:#B5502A;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="mailto:{{reply_address}}?subject=Re%3A%20Data%20Stack%20Weekly%20{{issue_number}}" style="width:168px;height:44px;v-text-anchor:middle;" arcsize="0%" fillcolor="#B5502A" strokecolor="#B5502A"><v:textbox inset="0,0,0,0"><center style="font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:1px;color:#FAF6EF;">REPLY</center></v:textbox></v:roundrect><![endif]--><a href="mailto:{{reply_address}}?subject=Re%3A%20Data%20Stack%20Weekly%20{{issue_number}}" style="display:block;padding:14px 10px;mso-hide:all;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FAF6EF;text-decoration:none;">Reply</a></td></tr></table></td>
+      <td class="stack" width="33%" style="width:33%;padding:0 6px 10px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td bgcolor="#17494D" align="center" style="background-color:#17494D;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{forward_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=forward" style="width:168px;height:44px;v-text-anchor:middle;" arcsize="0%" fillcolor="#17494D" strokecolor="#17494D"><v:textbox inset="0,0,0,0"><center style="font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:1px;color:#FAF6EF;">FORWARD</center></v:textbox></v:roundrect><![endif]--><a href="{{forward_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=forward" style="display:block;padding:14px 10px;mso-hide:all;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FAF6EF;text-decoration:none;">Forward</a></td></tr></table></td>
+      <td class="stack" width="34%" style="width:34%;padding:0 0 10px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr><td class="dm-edge-dark" bgcolor="#221C15" align="center" style="background-color:#221C15;"><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{archive_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=archive" style="width:168px;height:44px;v-text-anchor:middle;" arcsize="0%" fillcolor="#221C15" strokecolor="#221C15"><v:textbox inset="0,0,0,0"><center style="font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:1px;color:#FAF6EF;">PAST ISSUES</center></v:textbox></v:roundrect><![endif]--><a href="{{archive_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=archive" style="display:block;padding:14px 10px;mso-hide:all;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FAF6EF;text-decoration:none;">Past issues</a></td></tr></table></td>
+    </tr></table>
+  </td></tr>
+
+  <!-- ============ SHARED FOOTER (identical across E/D/G) ============ -->
+  <tr><td bgcolor="#17494D" class="pad" style="background-color:#17494D;padding:30px 36px 34px;">
+    <div style="font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;color:#FAF6EF;">DataEngineer Hub</div>
+    <p style="font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.55;font-style:italic;color:#EDE3D0;margin:8px 0 0;">explained the way they behave on a real pipeline, not in vendor documentation</p>
+    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.9;color:#D8C9AE;margin:14px 0 0;">
+      <a href="{{preferences_url}}" style="color:#FAF6EF;display:inline-block;padding:8px 6px;text-decoration:underline;">Manage preferences</a> &middot;
+      <a href="{{unsubscribe_url}}" style="color:#FAF6EF;display:inline-block;padding:8px 6px;text-decoration:underline;">Unsubscribe</a> &middot;
+      <a href="{{view_in_browser_url}}" style="color:#FAF6EF;display:inline-block;padding:8px 6px;text-decoration:underline;">View in browser</a></p>
+    <p style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#D8C9AE;margin:12px 0 0;">DataEngineer Hub &middot; {{postal_address}}<br>You are receiving Data Stack Weekly because you subscribed on dataengineerhub.blog.</p>
+  </td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+<div class="dm-page" style="height:36px;background-color:#FAF6EF;font-size:1px;line-height:1px;">&nbsp;</div>
+</body>
+</html>

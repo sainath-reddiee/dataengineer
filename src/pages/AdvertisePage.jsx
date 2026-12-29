@@ -188,16 +188,17 @@ const AdvertisePage = () => {
     }
   };
 
-  // Library counts, labelled by kind and dated; re-verified against the
-  // live sitemap/site on 29 Dec 2026. No subscriber count is claimed here:
+  // Library counts, labelled by kind; verified Dec 2026 against the site
+  // registries (articles 314 in homeCounts). No subscriber count is claimed:
   // sponsors see verified audience numbers directly before paying.
+  // Every tile is a real crawlable link to its section.
   const facts = [
-    ['4,340', 'pages in the sitemap', '29 Dec 2026'],
-    ['1,995', 'practice questions', '15 tracks'],
-    ['120', 'free DE tools', '12 categories'],
-    ['311', 'Technical Dictionary terms', 'live 29 Dec 2026'],
-    ['60', 'DE agent skills', 'cross-linked from guides'],
-    ['101', 'production-depth concept pages', ''],
+    ['314', 'in-depth guides', '', '/articles/'],
+    ['1,995', 'practice questions', '15 tracks', '/practice/'],
+    ['120', 'free DE tools', '12 categories', '/tools/'],
+    ['311', 'Technical Dictionary terms', '', '/technical-dictionary/'],
+    ['101', 'production-depth concepts', '', '/concepts/'],
+    ['60', 'DE agent skills', 'on Stackpile', 'https://stackpile.dev/skills'],
   ];
 
   return (
@@ -219,10 +220,15 @@ const AdvertisePage = () => {
             </h1>
             <div className="mt-5 space-y-4 font-serif text-[19px] leading-relaxed text-ink-body">
               <p>
-                A working library data engineers actually open mid-task. DataEngineer Hub is where data engineers
-                land when a pipeline breaks, a Snowflake bill spikes, or an interview is on Friday — guides,
-                tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern
-                data stack, explained the way they behave on a real pipeline, not in vendor documentation.
+                DataEngineer Hub is the working library engineers open when a pipeline breaks, a Snowflake
+                bill spikes, or an interview is on Friday — guides, tools, concepts and practice across
+                Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack, explained the way it
+                behaves on a real pipeline, not in vendor documentation.
+              </p>
+              <p>
+                <Link to="/weekly/" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700">Data Stack Weekly</Link>{' '}
+                lands every Friday. Founding-sponsor rates are locked for 12 months —{' '}
+                <a href="#options" className="font-semibold text-rust-600 underline underline-offset-2 hover:text-rust-700">see placements</a>.
               </p>
               <p>
                 This is a small, specialist site run by one working data engineer, and the prices below are
@@ -234,18 +240,31 @@ const AdvertisePage = () => {
               <a href="#options" className="inline-flex min-h-11 items-center text-rust-600 underline decoration-rust-200 underline-offset-4 hover:decoration-rust-500">See options and prices</a>
               <a href="#inquiry" className="inline-flex min-h-11 items-center text-rust-600 underline decoration-rust-200 underline-offset-4 hover:decoration-rust-500">Send an inquiry</a>
             </p>
-            <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {facts.map(([value, label, note]) => (
-                <div key={label} className="rounded-xl border border-paper-500 bg-paper-50 p-4">
-                  <dt className="sr-only">{label}</dt>
-                  <dd className="font-serif text-3xl font-semibold text-ink">{value}</dd>
-                  <dd className="mt-1 text-sm text-ink-faint">{label}{note ? <><br />{note}</> : null}</dd>
-                </div>
-              ))}
-            </dl>
+            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {facts.map(([value, label, note, href]) => {
+                const tile = (
+                  <>
+                    <span className="block font-serif text-3xl font-semibold text-ink">{value}</span>
+                    <span className="mt-1 block text-sm text-ink-faint">
+                      {label}{note ? <><br />{note}</> : null} <span aria-hidden="true">›</span>
+                    </span>
+                  </>
+                );
+                const cls = 'block min-h-11 rounded-xl border border-paper-500 bg-paper-50 p-4 transition hover:border-rust-400 hover:bg-paper-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500';
+                return (
+                  <li key={label}>
+                    {href.startsWith('http') ? (
+                      <a href={href} className={cls} aria-label={`${value} ${label}${note ? ` ${note}` : ''}`}>{tile}</a>
+                    ) : (
+                      <Link to={href} className={cls} aria-label={`${value} ${label}${note ? ` ${note}` : ''}`}>{tile}</Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
             <p className="mt-3 text-sm text-ink-faint">
-              Counts labelled by kind and dated; updated as the library grows. Verified audience numbers are
-              shared with sponsors directly before booking — a library is not rounded into a mailing list.
+              Counts verified Dec 2026. Verified audience numbers are shared with sponsors directly before
+              booking — a library is not rounded into a mailing list.
             </p>
             <p className="mt-3 text-sm text-ink-faint">
               Topics covered: {TECH_STACK.join(', ')}.

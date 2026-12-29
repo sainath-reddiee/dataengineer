@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="x-apple-disable-message-reformatting">
+<title>{{article_title}} — DataEngineer Hub</title>
+<!--
+  D ARTICLE · production template · DataEngineer Hub · 29 Dec 2026
+  Approved E+D+G mix. FLAG OFF — no send until the approval gate + provider
+  wiring in variables.md are live. Preview chrome stripped; this file is the
+  email only. Subject/preheader pair: see variables.md (preheader below).
+  Sponsor link rel (sponsored nofollow) is HARD-CODED in this template and
+  must never be sponsor-supplied. Counts are variables — re-verify live at
+  send time, never hard-code. Any unresolved placeholder after rendering blocks the send
+  (placeholder scan rule, variables.md).
+  Timeline rail: dot cell + 1px border-right cell (no gradient/SVG/flex).
+  The border is on a real table cell, so it stretches the full row height in
+  Outlook's Word engine too — that cell border IS the Outlook fallback.
+-->
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<style>
+  html,body{margin:0!important;padding:0!important;height:100%!important;width:100%!important}
+  *{-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%}
+  table,td{mso-table-lspace:0pt!important;mso-table-rspace:0pt!important;border-collapse:collapse!important}
+  a{text-decoration:none}
+  /* Fluid: 600px desktop, 100% phone. Fixes the 390px overflow P0. */
+  @media only screen and (max-width:620px){
+    .paper{width:100%!important;max-width:100%!important}
+    .pad{padding-left:20px!important;padding-right:20px!important}
+    .h-title{font-size:27px!important;line-height:1.18!important}
+    .opt-cell{display:block!important;width:auto!important}
+    .opt-gap{display:none!important}
+    .hide-m{display:none!important}
+    .bar-label{width:112px!important}
+    .sponsor-cell{display:block!important;width:auto!important;text-align:left!important}
+    .sponsor-btn-cell{padding:0 18px 17px!important}
+    .freq-cell{display:block!important;width:auto!important;text-align:left!important}
+    .freq-btn-cell{padding-top:10px!important;white-space:normal!important}
+    .tool-link{display:block!important;padding-left:0!important}
+  }
+  @media only screen and (max-width:480px){
+    /* Fig. labels stack above bars and wrap — labels wrap. */
+    .bar-label{display:block!important;width:auto!important;padding:0 0 6px!important;border-top:none!important}
+    .bar-cell{display:block!important;width:auto!important}
+    .bar-row2-label{padding-top:12px!important}
+  }
+  @media only screen and (max-width:400px){
+    .pad{padding-left:16px!important;padding-right:16px!important}
+    .h-title{font-size:24px!important}
+    .mast-cell{display:block!important;width:auto!important;text-align:left!important}
+    .mast-right{padding-top:10px!important}
+    .btn-cell{display:block!important;width:auto!important}
+    .btn-gap{display:none!important}
+    .btn-link{display:block!important;text-align:center!important}
+    .btn-table{width:100%!important}
+  }
+  /* Dark mode — complete: every text node carries .ink/.muted/.rust-text/
+     .rust-dark/.petrol-text; every surface .paper/.cream-card/.card-surface.
+     Inline CSS carries the light design; this block is progressive. */
+  @media (prefers-color-scheme:dark){
+    .page-bg{background:#171310!important}
+    .paper{background:#211B14!important}
+    .cream-card{background:#2B2318!important}
+    .card-surface{background:#2B2318!important}
+    .ink{color:#F3EAD9!important}
+    .muted{color:#C4B59C!important}
+    .rust-text{color:#F0A37E!important}
+    .rust-dark{color:#F0A37E!important}
+    .petrol-text{color:#8FD0D6!important}
+    .line-border{border-color:#453A2A!important}
+    .hairline{border-top-color:#453A2A!important}
+    .rail-line{border-right-color:#453A2A!important}
+    .rule-ink{border-top-color:#F3EAD9!important}
+    .bar-petrol{background:#2E7D84!important}
+    .bar-sand{background:#8A7A5C!important}
+  }
+  /* Outlook.com / Outlook app dark inversion mirrors.
+     [data-ogsc] = original colour changed, [data-ogsb] = background changed.
+     Both selector forms: attribute on ancestor and on the element itself. */
+  [data-ogsb] .page-bg,.page-bg[data-ogsb]{background:#171310!important}
+  [data-ogsb] .paper,.paper[data-ogsb]{background:#211B14!important}
+  [data-ogsb] .cream-card,.cream-card[data-ogsb]{background:#2B2318!important}
+  [data-ogsb] .card-surface,.card-surface[data-ogsb]{background:#2B2318!important}
+  [data-ogsb] .bar-petrol,.bar-petrol[data-ogsb]{background:#2E7D84!important}
+  [data-ogsb] .bar-sand,.bar-sand[data-ogsb]{background:#8A7A5C!important}
+  [data-ogsc] .ink,.ink[data-ogsc]{color:#F3EAD9!important}
+  [data-ogsc] .muted,.muted[data-ogsc]{color:#C4B59C!important}
+  [data-ogsc] .rust-text,.rust-text[data-ogsc]{color:#F0A37E!important}
+  [data-ogsc] .rust-dark,.rust-dark[data-ogsc]{color:#F0A37E!important}
+  [data-ogsc] .petrol-text,.petrol-text[data-ogsc]{color:#8FD0D6!important}
+  [data-ogsc] .line-border,.line-border[data-ogsc]{border-color:#453A2A!important}
+  [data-ogsc] .hairline,.hairline[data-ogsc]{border-top-color:#453A2A!important}
+  [data-ogsc] .rail-line,.rail-line[data-ogsc]{border-right-color:#453A2A!important}
+  [data-ogsc] .rule-ink,.rule-ink[data-ogsc]{border-top-color:#F3EAD9!important}
+</style>
+<!--[if mso]><style>.rail-line{border-right:1px solid #E7DCC9!important}</style><![endif]-->
+</head>
+<body class="page-bg" style="margin:0;padding:0;word-spacing:normal;background:#FAF6EF">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#FAF6EF">{{preheader}}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="page-bg" bgcolor="#FAF6EF" style="background:#FAF6EF;margin:0;padding:0">
+<tr><td align="center" style="padding:0">
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="paper" bgcolor="#FFFDF8" style="width:100%;max-width:600px;background:#FFFDF8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<tr><td style="height:4px;background:#B5502A;font-size:0;line-height:0">&nbsp;</td></tr>
+
+<!-- Masthead (shared E/D/G) -->
+<tr><td class="pad" style="padding:22px 36px 18px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td valign="middle" class="mast-cell">
+      <div class="rust-text" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#B5502A">New guide</div>
+      <div class="ink" style="font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:1.15;color:#221C15;margin-top:5px">DataEngineer Hub</div>
+    </td>
+    <td align="right" valign="middle" class="mast-cell mast-right muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10.5px;line-height:1.6;color:#6F6455;letter-spacing:.07em;text-transform:uppercase">
+      Changelog<br><span class="rust-text" style="color:#B5502A">{{version_tag}}</span><br>{{publish_date}}</td>
+  </tr></table>
+</td></tr>
+<tr><td class="pad" style="padding:0 36px"><div class="hairline" style="border-top:1px solid #E7DCC9;font-size:0;line-height:0">&nbsp;</div></td></tr>
+
+<!-- Changelog entry: labels/chips wrap as inline-blocks (320px safe) -->
+<tr><td class="pad" style="padding:26px 36px 4px;overflow-wrap:break-word;word-break:break-word">
+  <div style="line-height:2.1">
+    <span style="display:inline-block;background:#B5502A;border-radius:3px;padding:4px 8px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FFFDF8;line-height:1.4">{{article_label}}</span>
+    <span class="muted line-border" style="display:inline-block;border:1px solid #E7DCC9;border-radius:3px;padding:3px 7px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6F6455;line-height:1.4">{{topic_1}}</span>
+    <span class="muted line-border" style="display:inline-block;border:1px solid #E7DCC9;border-radius:3px;padding:3px 7px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6F6455;line-height:1.4">{{topic_2}}</span>
+    <span class="muted line-border" style="display:inline-block;border:1px solid #E7DCC9;border-radius:3px;padding:3px 7px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6F6455;line-height:1.4">{{reading_time}} read</span>
+  </div>
+
+  <h1 class="h-title ink" style="margin:14px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:1.16;font-weight:400;color:#221C15">{{article_title}}</h1>
+
+  <p class="muted" style="margin:0 0 10px;font-size:14px;line-height:1.6;color:#6F6455">Hi {{first_name|default:"there"}},</p>
+  <p class="ink" style="margin:0;font-size:15.5px;line-height:1.65;color:#221C15">{{article_intro}}</p>
+
+  <table role="presentation" class="btn-table" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px"><tr>
+    <td class="btn-cell" bgcolor="#B5502A" style="background:#B5502A;border-radius:6px">
+      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{article_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=article-primary" style="width:196px;height:46px;v-text-anchor:middle" arcsize="13%" fillcolor="#B5502A" strokecolor="#B5502A"><v:textbox inset="0,0,0,0"><center style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;font-weight:bold;color:#FFFDF8">Read the guide&nbsp;&nbsp;&#8594;</center></v:textbox></v:roundrect><![endif]-->
+      <!--[if !mso]><!--><a class="btn-link" href="{{article_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=article-primary" style="display:inline-block;padding:14px 22px;font-size:14px;font-weight:700;color:#FFFDF8;text-decoration:none">Read the guide&nbsp;&nbsp;&rarr;</a><!--<![endif]-->
+    </td>
+    <td class="btn-gap" style="width:10px;font-size:0">&nbsp;</td>
+    <td class="btn-cell card-surface line-border" style="border:1px solid #E7DCC9;border-radius:6px;background:#FFFDF8">
+      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{article_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=article-save" style="width:150px;height:46px;v-text-anchor:middle" arcsize="13%" fillcolor="#FFFDF8" strokecolor="#E7DCC9"><v:textbox inset="0,0,0,0"><center style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;font-weight:bold;color:#221C15">Save for later</center></v:textbox></v:roundrect><![endif]-->
+      <!--[if !mso]><!--><a class="btn-link ink" href="{{article_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=article-save" style="display:inline-block;padding:13px 18px;font-size:14px;font-weight:600;color:#221C15;text-decoration:none">Save for later</a><!--<![endif]-->
+    </td>
+  </tr></table>
+</td></tr>
+
+<!-- Standalone TL;DR — own plate, never merged with the intro -->
+<tr><td class="pad" style="padding:24px 36px 2px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="cream-card" bgcolor="#FAF6EF" style="background:#FAF6EF;border-left:3px solid #B5502A;border-radius:0 6px 6px 0"><tr>
+    <td style="padding:16px 18px;overflow-wrap:break-word;word-break:break-word">
+      <div class="rust-dark" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8F3C1E;margin-bottom:8px">TL;DR</div>
+      <p class="ink" style="margin:0;font-size:14.5px;line-height:1.68;color:#221C15">{{article_tldr}}</p>
+    </td></tr></table>
+</td></tr>
+
+<!-- 01 · Three takeaways on the timeline rail (cell-border rail, Outlook-safe) -->
+<tr><td class="pad" style="padding:30px 36px 2px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td class="ink" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#221C15;padding-bottom:10px"><span class="rust-text" style="color:#B5502A">01</span>&nbsp;&nbsp;What changed in your mental model</td>
+    <td align="right" class="hide-m muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#6F6455;padding-bottom:10px">3 takeaways</td>
+  </tr></table>
+  <div class="rule-ink" style="border-top:2px solid #221C15;font-size:0;line-height:0">&nbsp;</div>
+  <div style="height:18px;font-size:0">&nbsp;</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td colspan="2" width="23" valign="top" align="center" style="width:23px;padding-top:3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="9" bgcolor="#B5502A" style="width:9px;height:9px;background:#B5502A;border-radius:50%;font-size:0;line-height:0">&nbsp;</td></tr></table></td>
+      <td valign="top" style="padding-left:13px"><span class="rust-dark" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8F3C1E">Takeaway 1</span></td>
+    </tr>
+    <tr>
+      <td width="11" class="rail-line" style="width:11px;border-right:1px solid #E7DCC9;font-size:0;line-height:0">&nbsp;</td>
+      <td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>
+      <td valign="top" class="muted" style="padding:5px 0 22px 13px;font-size:14.5px;line-height:1.62;color:#6F6455;overflow-wrap:break-word;word-break:break-word"><strong class="ink" style="color:#221C15">{{takeaway_1_title}}</strong> {{takeaway_1_body}}</td>
+    </tr>
+  </table>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td colspan="2" width="23" valign="top" align="center" style="width:23px;padding-top:3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="9" bgcolor="#B5502A" style="width:9px;height:9px;background:#B5502A;border-radius:50%;font-size:0;line-height:0">&nbsp;</td></tr></table></td>
+      <td valign="top" style="padding-left:13px"><span class="rust-dark" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8F3C1E">Takeaway 2</span></td>
+    </tr>
+    <tr>
+      <td width="11" class="rail-line" style="width:11px;border-right:1px solid #E7DCC9;font-size:0;line-height:0">&nbsp;</td>
+      <td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>
+      <td valign="top" class="muted" style="padding:5px 0 22px 13px;font-size:14.5px;line-height:1.62;color:#6F6455;overflow-wrap:break-word;word-break:break-word"><strong class="ink" style="color:#221C15">{{takeaway_2_title}}</strong> {{takeaway_2_body}}</td>
+    </tr>
+  </table>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td colspan="2" width="23" valign="top" align="center" style="width:23px;padding-top:3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="9" bgcolor="#B5502A" style="width:9px;height:9px;background:#B5502A;border-radius:50%;font-size:0;line-height:0">&nbsp;</td></tr></table></td>
+      <td valign="top" style="padding-left:13px"><span class="rust-dark" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8F3C1E">Takeaway 3</span></td>
+    </tr>
+    <tr>
+      <td width="11" style="width:11px;font-size:0;line-height:0">&nbsp;</td>
+      <td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>
+      <td valign="top" class="muted" style="padding:5px 0 4px 13px;font-size:14.5px;line-height:1.62;color:#6F6455;overflow-wrap:break-word;word-break:break-word"><strong class="ink" style="color:#221C15">{{takeaway_3_title}}</strong> {{takeaway_3_body}}</td>
+    </tr>
+  </table>
+
+  <!-- Diagram plate: CSS/text bars only, zero images. Bar widths are the one
+       hand-set value per guide (edit the % widths); labels/caption are
+       variables. Caption + aria-label carry the full point images-off. -->
+  <div style="height:20px;font-size:0">&nbsp;</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="cream-card line-border" bgcolor="#FAF6EF" style="background:#FAF6EF;border:1px solid #E7DCC9;border-radius:6px"><tr><td style="padding:18px">
+    <div class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:#6F6455;margin-bottom:16px;overflow-wrap:break-word;word-break:break-word">{{fig_title}}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" role="img" aria-label="{{fig_aria_label}}">
+      <tr>
+        <td class="bar-label muted" width="150" valign="middle" style="width:150px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6F6455;padding:0 12px 8px 0;overflow-wrap:break-word;word-break:break-word">{{fig_label_1}}</td>
+        <td class="bar-cell" valign="middle" style="padding-bottom:8px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="bar-sand" width="82%" height="14" bgcolor="#D9C9A8" style="background:#D9C9A8;border-radius:2px;font-size:0;line-height:0">&nbsp;</td><td class="muted" style="padding-left:8px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;color:#6F6455;overflow-wrap:break-word;word-break:break-word">{{fig_1_before_label}}</td></tr></table>
+          <div style="height:5px;font-size:0">&nbsp;</div>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="17%" height="14" bgcolor="#B5502A" style="background:#B5502A;border-radius:2px;font-size:0;line-height:0">&nbsp;</td><td class="rust-dark" style="padding-left:8px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;color:#8F3C1E;overflow-wrap:break-word;word-break:break-word">{{fig_1_after_label}}</td></tr></table>
+        </td>
+      </tr>
+      <tr>
+        <td class="bar-label bar-row2-label muted hairline" width="150" valign="middle" style="width:150px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#6F6455;padding:10px 12px 0 0;border-top:1px solid #E7DCC9;overflow-wrap:break-word;word-break:break-word">{{fig_label_2}}</td>
+        <td class="bar-cell hairline" valign="middle" style="padding-top:10px;border-top:1px solid #E7DCC9">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="bar-sand" width="2%" height="14" bgcolor="#D9C9A8" style="background:#D9C9A8;border-radius:2px;font-size:0;line-height:0">&nbsp;</td><td class="muted" style="padding-left:8px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;color:#6F6455;overflow-wrap:break-word;word-break:break-word">{{fig_2_before_label}}</td></tr></table>
+          <div style="height:5px;font-size:0">&nbsp;</div>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="bar-petrol" width="34%" height="14" bgcolor="#17494D" style="background:#17494D;border-radius:2px;font-size:0;line-height:0">&nbsp;</td><td class="petrol-text" style="padding-left:8px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;color:#17494D;overflow-wrap:break-word;word-break:break-word">{{fig_2_after_label}}</td></tr></table>
+        </td>
+      </tr>
+    </table>
+    <p class="muted hairline" style="margin:16px 0 0;border-top:1px solid #E7DCC9;padding-top:11px;font-size:12.5px;line-height:1.6;color:#6F6455;overflow-wrap:break-word;word-break:break-word">{{fig_caption}} <span class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:#6F6455">Illustrative shape only — your table decides the numbers.</span></p>
+  </td></tr></table>
+</td></tr>
+
+<!-- 02 · Related guides x3 on the rail. Whole-row links: title + description
+     are one display:block anchor (tap height well over 44px).
+     Gold dot = UPDATED, decorative only; the UPDATED text label (rust-dark,
+     7.3:1) carries the meaning — gold never carries text (2.9:1 on paper). -->
+<tr><td class="pad" style="padding:30px 36px 2px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td class="ink" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#221C15;padding-bottom:10px"><span class="rust-text" style="color:#B5502A">02</span>&nbsp;&nbsp;Read next</td>
+    <td align="right" class="hide-m muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#6F6455;padding-bottom:10px">Related guides</td>
+  </tr></table>
+  <div class="rule-ink" style="border-top:2px solid #221C15;font-size:0;line-height:0">&nbsp;</div>
+  <div style="height:18px;font-size:0">&nbsp;</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td colspan="2" width="23" valign="top" align="center" style="width:23px;padding-top:3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="9" bgcolor="#C98A2D" style="width:9px;height:9px;background:#C98A2D;border-radius:50%;font-size:0;line-height:0">&nbsp;</td></tr></table></td>
+      <td valign="top" style="padding-left:13px;line-height:2"><span class="rust-dark line-border" style="display:inline-block;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8F3C1E;border:1px solid #E7DCC9;border-radius:3px;padding:3px 7px;line-height:1.4">{{related_1_label}}</span> <span class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#6F6455">{{related_1_reading_time}} read</span></td>
+    </tr>
+    <tr>
+      <td width="11" class="rail-line" style="width:11px;border-right:1px solid #E7DCC9;font-size:0;line-height:0">&nbsp;</td>
+      <td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>
+      <td valign="top" style="padding:0">
+        <a href="{{related_1_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=related-1" style="display:block;padding:7px 0 22px 13px;text-decoration:none;overflow-wrap:break-word;word-break:break-word">
+          <span class="ink" style="display:block;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.35;color:#221C15">{{related_1_title}}</span>
+          <span class="muted" style="display:block;font-size:13.5px;line-height:1.55;color:#6F6455;margin-top:3px">{{related_1_description}}</span>
+        </a></td>
+    </tr>
+  </table>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td colspan="2" width="23" valign="top" align="center" style="width:23px;padding-top:3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="9" bgcolor="#B5502A" style="width:9px;height:9px;background:#B5502A;border-radius:50%;font-size:0;line-height:0">&nbsp;</td></tr></table></td>
+      <td valign="top" style="padding-left:13px;line-height:2"><span style="display:inline-block;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FFFDF8;background:#B5502A;border-radius:3px;padding:4px 8px;line-height:1.4">{{related_2_label}}</span> <span class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#6F6455">{{related_2_reading_time}} read</span></td>
+    </tr>
+    <tr>
+      <td width="11" class="rail-line" style="width:11px;border-right:1px solid #E7DCC9;font-size:0;line-height:0">&nbsp;</td>
+      <td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>
+      <td valign="top" style="padding:0">
+        <a href="{{related_2_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=related-2" style="display:block;padding:7px 0 22px 13px;text-decoration:none;overflow-wrap:break-word;word-break:break-word">
+          <span class="ink" style="display:block;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.35;color:#221C15">{{related_2_title}}</span>
+          <span class="muted" style="display:block;font-size:13.5px;line-height:1.55;color:#6F6455;margin-top:3px">{{related_2_description}}</span>
+        </a></td>
+    </tr>
+  </table>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td colspan="2" width="23" valign="top" align="center" style="width:23px;padding-top:3px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="9" bgcolor="#C98A2D" style="width:9px;height:9px;background:#C98A2D;border-radius:50%;font-size:0;line-height:0">&nbsp;</td></tr></table></td>
+      <td valign="top" style="padding-left:13px;line-height:2"><span class="rust-dark line-border" style="display:inline-block;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8F3C1E;border:1px solid #E7DCC9;border-radius:3px;padding:3px 7px;line-height:1.4">{{related_3_label}}</span> <span class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#6F6455">{{related_3_reading_time}} read</span></td>
+    </tr>
+    <tr>
+      <td width="11" style="width:11px;font-size:0;line-height:0">&nbsp;</td>
+      <td width="12" style="width:12px;font-size:0;line-height:0">&nbsp;</td>
+      <td valign="top" style="padding:0">
+        <a href="{{related_3_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=related-3" style="display:block;padding:7px 0 4px 13px;text-decoration:none;overflow-wrap:break-word;word-break:break-word">
+          <span class="ink" style="display:block;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.35;color:#221C15">{{related_3_title}}</span>
+          <span class="muted" style="display:block;font-size:13.5px;line-height:1.55;color:#6F6455;margin-top:3px">{{related_3_description}}</span>
+        </a></td>
+    </tr>
+  </table>
+</td></tr>
+
+<!-- 03 · Tool / skill card (counts are variables, re-verify at send) -->
+<tr><td class="pad" style="padding:30px 36px 2px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td class="ink" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#221C15;padding-bottom:10px"><span class="rust-text" style="color:#B5502A">03</span>&nbsp;&nbsp;Use it today</td>
+    <td align="right" class="hide-m muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#6F6455;padding-bottom:10px">Tool + skill</td>
+  </tr></table>
+  <div class="rule-ink" style="border-top:2px solid #221C15;font-size:0;line-height:0">&nbsp;</div>
+  <div style="height:18px;font-size:0">&nbsp;</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="line-border" style="border:1px solid #E7DCC9;border-radius:6px"><tr><td style="padding:18px;overflow-wrap:break-word;word-break:break-word">
+    <div style="line-height:2">
+      <span style="display:inline-block;background:#17494D;border-radius:3px;padding:4px 8px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FAF6EF;line-height:1.4">Tool</span>
+      <span class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6F6455">&nbsp;Stackpile · runs in your browser</span>
+    </div>
+    <div class="ink" style="font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.35;color:#221C15;margin:11px 0 5px">{{tool_title}}</div>
+    <div class="muted" style="font-size:13.5px;line-height:1.6;color:#6F6455">{{tool_description}}</div>
+    <div style="margin-top:6px;font-size:13.5px;line-height:1.5">
+      <a class="petrol-text tool-link" href="{{tool_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=tool-card" style="display:inline-block;padding:10px 6px 10px 0;font-weight:700;color:#17494D;text-decoration:none">Open the tool&nbsp;&rarr;</a>
+      <a class="ink tool-link" href="{{skill_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=skill-card" style="display:inline-block;padding:10px 0 10px 6px;font-weight:700;color:#221C15;text-decoration:none">{{skill_title}} — 1 of {{count_skills}} DE skills&nbsp;&rarr;</a>
+    </div>
+  </td></tr>
+  <tr><td class="cream-card muted hairline" bgcolor="#FAF6EF" style="background:#FAF6EF;border-top:1px solid #E7DCC9;padding:10px 18px;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#6F6455;line-height:1.7">{{count_tools}} tools across {{count_tool_categories}} categories · {{count_skills}} data-engineering skills · free</td></tr>
+  </table>
+</td></tr>
+
+<!-- 04 · Practice question (answer + explanation live on site, never hidden) -->
+<tr><td class="pad" style="padding:30px 36px 2px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td class="ink" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#221C15;padding-bottom:10px"><span class="rust-text" style="color:#B5502A">04</span>&nbsp;&nbsp;One question</td>
+    <td align="right" class="hide-m muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#6F6455;padding-bottom:10px">Practice</td>
+  </tr></table>
+  <div class="rule-ink" style="border-top:2px solid #221C15;font-size:0;line-height:0">&nbsp;</div>
+  <div style="height:18px;font-size:0">&nbsp;</div>
+
+  <div style="line-height:2">
+    <span class="rust-dark cream-card line-border" style="display:inline-block;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8F3C1E;background:#FAF6EF;border:1px solid #E7DCC9;border-radius:3px;padding:4px 8px;line-height:1.4">Practice</span>
+    <span class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#6F6455">&nbsp;&nbsp;{{practice_track}} track · {{practice_topic}}</span>
+  </div>
+  <div class="ink" style="font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.4;color:#221C15;margin:13px 0 14px;overflow-wrap:break-word;word-break:break-word">{{practice_question}}</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+    <tr>
+      <td class="opt-cell card-surface line-border" width="49%" valign="top" style="width:49%;border:1px solid #E7DCC9;border-radius:6px;background:#FFFDF8">
+        <a class="ink" href="{{practice_url}}?choice=a&amp;utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=practice-a" style="display:block;padding:12px 13px;font-size:13px;line-height:1.5;color:#221C15;text-decoration:none;overflow-wrap:break-word;word-break:break-word"><span class="rust-text" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-weight:700;color:#B5502A">A</span>&nbsp;&nbsp;{{practice_option_a}}</a></td>
+      <td class="opt-gap" width="2%" style="width:2%;font-size:0">&nbsp;</td>
+      <td class="opt-cell card-surface line-border" width="49%" valign="top" style="width:49%;border:1px solid #E7DCC9;border-radius:6px;background:#FFFDF8">
+        <a class="ink" href="{{practice_url}}?choice=b&amp;utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=practice-b" style="display:block;padding:12px 13px;font-size:13px;line-height:1.5;color:#221C15;text-decoration:none;overflow-wrap:break-word;word-break:break-word"><span class="rust-text" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-weight:700;color:#B5502A">B</span>&nbsp;&nbsp;{{practice_option_b}}</a></td>
+    </tr>
+    <tr><td colspan="3" style="height:8px;font-size:0;line-height:0">&nbsp;</td></tr>
+    <tr>
+      <td class="opt-cell card-surface line-border" width="49%" valign="top" style="width:49%;border:1px solid #E7DCC9;border-radius:6px;background:#FFFDF8">
+        <a class="ink" href="{{practice_url}}?choice=c&amp;utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=practice-c" style="display:block;padding:12px 13px;font-size:13px;line-height:1.5;color:#221C15;text-decoration:none;overflow-wrap:break-word;word-break:break-word"><span class="rust-text" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-weight:700;color:#B5502A">C</span>&nbsp;&nbsp;{{practice_option_c}}</a></td>
+      <td class="opt-gap" width="2%" style="width:2%;font-size:0">&nbsp;</td>
+      <td class="opt-cell card-surface line-border" width="49%" valign="top" style="width:49%;border:1px solid #E7DCC9;border-radius:6px;background:#FFFDF8">
+        <a class="ink" href="{{practice_url}}?choice=d&amp;utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=practice-d" style="display:block;padding:12px 13px;font-size:13px;line-height:1.5;color:#221C15;text-decoration:none;overflow-wrap:break-word;word-break:break-word"><span class="rust-text" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-weight:700;color:#B5502A">D</span>&nbsp;&nbsp;{{practice_option_d}}</a></td>
+    </tr>
+  </table>
+  <p class="muted" style="margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#6F6455;overflow-wrap:break-word;word-break:break-word">Tap an option to answer on the site — the explanation lives with the question, not hidden in this email. One of {{count_practice_questions}} practice questions across {{count_practice_tracks}} tracks. <a class="rust-dark" href="{{practice_track_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=practice-track" style="display:inline-block;padding:8px 0;font-weight:700;color:#8F3C1E;text-decoration:none">Open practice track&nbsp;&rarr;</a></p>
+</td></tr>
+
+<!-- Sponsored (shared). rel attribute is hard-coded; sponsor supplies copy/URL only.
+     Unsold slot: house-fill (Stackpile/skills) in this same card — never
+     ship an empty dashed box. -->
+<tr><td class="pad" style="padding:28px 36px 2px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="cream-card line-border" bgcolor="#FAF6EF" style="background:#FAF6EF;border:1px solid #E7DCC9;border-radius:6px"><tr>
+    <td class="sponsor-cell" valign="top" style="padding:17px 18px;overflow-wrap:break-word;word-break:break-word">
+      <div class="muted" style="font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#6F6455">Sponsored</div>
+      <div class="ink" style="font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.35;color:#221C15;margin:9px 0 4px">{{sponsor_headline}}</div>
+      <div class="muted" style="font-size:13px;line-height:1.6;color:#6F6455">{{sponsor_body}}</div>
+    </td>
+    <td class="sponsor-cell sponsor-btn-cell" align="right" valign="middle" style="padding:17px 18px 17px 0;white-space:normal">
+      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{sponsor_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=sponsored" style="width:130px;height:40px;v-text-anchor:middle" arcsize="15%" fillcolor="#FFFDF8" strokecolor="#E7DCC9"><v:textbox inset="0,0,0,0"><center style="font-family:Segoe UI,Arial,sans-serif;font-size:13px;font-weight:bold;color:#8F3C1E">{{sponsor_link_text}}&nbsp;&#8594;</center></v:textbox></v:roundrect><![endif]-->
+      <!--[if !mso]><!--><a class="rust-dark card-surface line-border" href="{{sponsor_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=sponsored" rel="sponsored nofollow" style="display:inline-block;font-size:12.5px;font-weight:700;color:#8F3C1E;text-decoration:none;border:1px solid #E7DCC9;border-radius:6px;padding:11px 13px;background:#FFFDF8">{{sponsor_link_text}}&nbsp;&rarr;</a><!--<![endif]-->
+    </td>
+  </tr></table>
+</td></tr>
+
+<!-- Sign-off + frequency preference. friday_digest_url must be a real
+     one-click frequency switch (per-subscriber signed endpoint, variables.md)
+     — never a query string appended to a generic preferences URL. -->
+<tr><td class="pad" style="padding:26px 36px 6px">
+  <p class="ink" style="margin:0;font-size:14px;line-height:1.65;color:#221C15">— Sainath<br><span class="muted" style="color:#6F6455">DataEngineer Hub. Reply if your table disagrees; I read every one.</span></p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="hairline" style="margin-top:20px;border-top:1px solid #E7DCC9"><tr>
+    <td class="freq-cell muted" valign="middle" style="padding-top:16px;font-size:13.5px;line-height:1.6;color:#6F6455">Too many emails? Keep the guides, drop the interruptions.</td>
+    <td class="freq-cell freq-btn-cell" align="right" valign="middle" style="padding-top:16px;white-space:normal">
+      <a class="rust-dark" href="{{friday_digest_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=friday-digest" style="display:inline-block;padding:10px 0;font-size:13.5px;font-weight:700;color:#8F3C1E;text-decoration:underline">Add to Friday digest instead&nbsp;&rarr;</a></td>
+  </tr></table>
+  <p class="muted" style="margin:8px 0 0;font-size:12.5px;line-height:1.6;color:#6F6455">Friday-digest readers get one email a week and never get article emails like this one.</p>
+</td></tr>
+
+<!-- Footer (shared, identical across E/D/G). Compliance links: no UTMs.
+     Tap padding on every footer link; separators are muted text, not gold
+     (gold on cream is 2.9:1 and must never carry text). -->
+<tr><td style="padding-top:22px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="cream-card hairline" bgcolor="#FAF6EF" style="background:#FAF6EF;border-top:1px solid #E7DCC9"><tr>
+    <td class="pad" style="padding:24px 36px 28px;overflow-wrap:break-word;word-break:break-word">
+      <div class="ink" style="font-family:Georgia,'Times New Roman',serif;font-size:17px;color:#221C15">DataEngineer Hub</div>
+      <p class="muted" style="margin:7px 0 8px;font-size:12.5px;line-height:1.65;color:#6F6455">Explained the way they behave on a real pipeline, not in vendor documentation.</p>
+      <p style="margin:0 0 6px;font-size:12.5px;line-height:1.9">
+        <a class="ink" href="{{preferences_url}}" style="display:inline-block;padding:10px 4px 10px 0;color:#221C15;font-weight:600;text-decoration:underline">Manage preferences</a><span class="muted" style="color:#6F6455">&nbsp;·&nbsp;</span><a class="ink" href="{{unsubscribe_url}}" style="display:inline-block;padding:10px 4px;color:#221C15;font-weight:600;text-decoration:underline">Unsubscribe</a><span class="muted" style="color:#6F6455">&nbsp;·&nbsp;</span><a class="ink" href="{{view_in_browser_url}}" style="display:inline-block;padding:10px 0 10px 4px;color:#221C15;font-weight:600;text-decoration:underline">View in browser</a></p>
+      <p class="muted" style="margin:0;font-size:11.5px;line-height:1.65;color:#6F6455">DataEngineer Hub · {{postal_address}}<br>
+      You are receiving this because you subscribed at dataengineerhub.blog. One person writes this; replies go to a monitored inbox.</p>
+    </td></tr></table>
+</td></tr>
+
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

@@ -93,6 +93,20 @@ for (const opp of advertiseConfig.opportunities) {
   }
 }
 
+
+assert(!/sitemap/i.test(advertisePage), 'advertise public copy must not mention sitemap (owner 29 Dec 2026)');
+for (const href of ['/articles/','/practice/','/tools/','/technical-dictionary/','/concepts/','https://stackpile.dev/skills','/weekly/']) {
+  assert(advertisePage.includes(href), `advertise linked tile/line missing ${href}`);
+}
+assert(advertisePage.includes('314') && advertisePage.includes('Counts verified Dec 2026')
+  && advertisePage.includes('locked for 12 months'), 'advertise revision copy/counts missing');
+const ssg = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'generateStaticPagesIncremental.js'), 'utf8');
+const advSsg = ssg.slice(ssg.indexOf("path: '/advertise'"), ssg.indexOf("path: '/support'"));
+assert(!/pages in the sitemap/i.test(advSsg), 'advertise SSG must not mention sitemap pages');
+for (const href of ['/articles/','/practice/','/tools/','/technical-dictionary/','/concepts/','https://stackpile.dev/skills','/weekly/']) {
+  assert(advSsg.includes(`href="${href}"`), `advertise SSG linked tile missing ${href}`);
+}
+
 console.log('✅ Advertise packages no longer look like a cheap link shop');
 console.log('✅ Guest briefs ask for production incidents');
 console.log('✅ Advertise page claims only what is real (no popularity badge, live counts, spam guard)');

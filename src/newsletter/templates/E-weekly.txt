@@ -1,0 +1,219 @@
+DATAENGINEER HUB - EVERY FRIDAY
+Data Stack Weekly
+The Friday magazine for working data engineers
+
+ISSUE {{issue_number}} - {{issue_date}} - 6 READS
+
+COVER STORY (p.01)
+Check the bill before you cluster.
+
+When Snowflake clustering earns its keep, when automatic
+reclustering quietly rents you the same table every day - and
+the three tests to run first.
+
+INSIDE THIS ISSUE
+p.01  Cover story - Check the bill before you cluster
+p.02  dbt - Contracts other teams can trust
+p.03  Airflow - Workers that are only waiting
+p.06  Interview - Design a backfill, earn trust
+
+----------------------------------------------------------------
+FROM THE EDITOR
+
+Hi {{first_name|default:"there"}},
+
+This issue is about bills that arrive disguised as good
+engineering: reclustering credits, worker slots spent waiting,
+contracts nobody enforced. Each item is short, each ends with
+my take, and the shelf at the end collects what is new on the
+Hub. Reply and tell me which bill surprised you most - I read
+every reply.
+
+- Sainath
+
+----------------------------------------------------------------
+01 - SNOWFLAKE - COVER STORY
+Your clustering key is a subscription. Check the bill.
+
+Clustering helps when queries repeatedly filter on the same
+columns and pruning can skip most micro-partitions. It hurts
+when the table churns, the key has poor selectivity for real
+predicates, or automatic reclustering spends background credits
+maintaining order nobody queries. The decision is not "cluster
+or not" - it is whether measured pruning savings beat measured
+maintenance cost, week after week.
+
+1. Prove the predicate. Pull the filters your expensive queries
+   actually use; cluster for those, not for the column that
+   feels important.
+2. Watch both meters. Compare partitions scanned before and
+   after, and track reclustering credits separately from query
+   credits.
+3. Revisit after churn. Heavy updates and deletes can turn a
+   good key into rent. If the bill rises and pruning does not,
+   drop or change the key.
+
+MY TAKE: Treat every clustering key like a subscription with a
+renewal date. If nobody can show the saving, cancel it and see
+what actually breaks.
+
+Read the full clustering guide:
+{{item_1_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-1-read
+
+----------------------------------------------------------------
+02 - DBT - MODELLING
+Contracts belong on the models other teams build on
+
+An enforced dbt contract pins column names and data types so a
+breaking rename fails in the pull request that caused it, not
+in a downstream dashboard at 2 a.m. The useful discipline is
+selective: contract the shared, stable models first, version
+deliberately when the promise must change, and leave
+fast-moving staging models loose enough to iterate.
+
+MY TAKE: Contracting every model on day one turns governance
+into a queue. Start with the three tables everyone else depends
+on and let the pattern earn its spread.
+
+Read the dbt contract guide:
+{{item_2_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-2-read
+
+----------------------------------------------------------------
+03 - AIRFLOW - ORCHESTRATION
+Count the workers that are only waiting
+
+A sensor in poke mode holds a worker slot while it waits for a
+file, partition, or external job. Deferrable operators move
+that wait to the triggerer and release the slot, which can
+recover real capacity before anyone buys a bigger deployment.
+Audit long-running sensors first, check triggerer health, and
+keep timeouts explicit so deferred work cannot wait forever.
+
+MY TAKE: Before scaling workers, graph how many are
+idle-but-occupied. That gap is often the cheapest capacity you
+already own.
+
+Read the Airflow deferral guide:
+{{item_3_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-3-read
+
+----------------------------------------------------------------
+04 - SQL - CRAFT
+Write the window frame you actually mean
+
+Running totals and rolling averages change quietly when ties
+appear in the ORDER BY or when RANGE and ROWS frames are
+treated as interchangeable. State the frame explicitly, add a
+deterministic tie-breaker, and test with duplicate timestamps
+before the query reaches a finance report. Three small
+examples - running total, seven-day average, first value per
+group - make the distinction hard to forget.
+
+MY TAKE: Explicit frames read like documentation. The default
+may be correct today and still be the wrong thing to leave
+unsaid.
+
+Read the window-frame guide:
+{{item_4_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-4-read
+
+----------------------------------------------------------------
+05 - PIPELINES - RELIABILITY
+Idempotency is a design property, not a retry setting
+
+Retries only help when re-running a partition produces the same
+result without duplicates, partial overwrites, or
+double-counted revenue. That means deterministic keys,
+partition-scoped writes, a clear late-data rule, and a
+backfill path tested before an incident demands it. If a rerun
+needs a human to delete rows first, the pipeline is not yet
+recoverable.
+
+MY TAKE: Ask one question in design review: "Can we rerun last
+March safely?" The hesitation tells you where the work is.
+
+Read the idempotent-pipeline guide:
+{{item_5_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-5-read
+
+----------------------------------------------------------------
+06 - INTERVIEW - SYSTEM DESIGN
+"Design a backfill" is really a question about trust
+
+Strong answers do not start with cron syntax. They clarify
+grain and partitions, define idempotent writes, explain how
+late and corrected data are handled, and show how progress,
+failures, and reconciliation are observed during a long rerun.
+Finish with cost and blast-radius controls: bounded
+concurrency, dry runs, and a way to stop safely.
+
+MY TAKE: Say "idempotent" and "partition" in the first two
+minutes, then prove both with the write path. The rest of the
+answer gets easier.
+
+Read the backfill interview guide:
+{{item_6_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-6-read
+
+----------------------------------------------------------------
+07 - NEW ON THE HUB - THE SHELF
+Fresh on the shelf
+
+Tools, definitions, skills and practice - counts labelled by
+kind, updated as the Hub grows.
+
+* {{count_tools}} tools / {{count_tool_categories}} categories
+  {{tools_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=shelf-tools
+* {{count_dictionary_terms}} dictionary terms - plain-English definitions
+  {{dictionary_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=shelf-dictionary
+* {{count_skills}} DE skills - production-depth playbooks
+  {{skills_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=shelf-skills
+* {{count_practice_questions}} practice questions / {{count_practice_tracks}} tracks
+  {{practice_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=shelf-practice
+
+----------------------------------------------------------------
+PRACTICE - ONE QUESTION
+
+A clustered Snowflake table shows excellent pruning, but total
+credits keep rising. What do you check first?
+
+A. Warehouse size on every query
+B. Automatic reclustering credits vs. query savings
+C. The number of named stages
+D. Whether the table has a comment
+
+Check the answer and explanation:
+{{practice_question_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=practice-question
+({{count_practice_questions}} practice questions / {{count_practice_tracks}} tracks)
+
+----------------------------------------------------------------
+SPONSORED
+
+{{sponsor_headline}}
+
+{{sponsor_body}}
+
+{{sponsor_cta}}:
+{{sponsor_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=sponsor
+
+----------------------------------------------------------------
+That is the issue. Your move.
+
+Reply with the bill you are checking this week, forward this to
+one engineer who clusters on instinct, or browse the shelf
+before Friday standup.
+
+Reply: mailto:{{reply_address}}?subject=Re%3A%20Data%20Stack%20Weekly%20{{issue_number}}
+Forward:
+{{forward_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=forward
+Past issues:
+{{archive_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=archive
+
+----------------------------------------------------------------
+DataEngineer Hub
+explained the way they behave on a real pipeline, not in
+vendor documentation
+
+Manage preferences: {{preferences_url}}
+Unsubscribe: {{unsubscribe_url}}
+View in browser: {{view_in_browser_url}}
+
+DataEngineer Hub - {{postal_address}}
+You are receiving Data Stack Weekly because you subscribed on
+dataengineerhub.blog.

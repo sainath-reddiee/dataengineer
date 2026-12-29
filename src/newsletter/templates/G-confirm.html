@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="x-apple-disable-message-reformatting">
+<title>Confirm your subscription — DataEngineer Hub</title>
+<!--
+  G-CONFIRM · DataEngineer Hub double opt-in (transactional) · production template 29 Dec 2026
+  FLAG OFF / NO SEND until owner enables. Split from G-welcome mock; preview chrome stripped.
+  Subject: Confirm your subscription \u2014 one click
+  Preheader: One click to confirm. Ignore this if it was not you.
+  From: Sainath \u00b7 DataEngineer Hub <{{from_email}}> · Reply-To monitored, never noreply.
+  NO sponsor. NO UTM / tracking params on {{confirm_url}} (token link) or footer token links.
+  OWNER DECISION PENDING: confirm expiry 48 hours (Round 1 rules) vs 7 days (G mock).
+    Copy uses {{confirm_expiry_label}} so code + copy cannot drift; set ONE value
+    ("48 hours" or "7 days") matching the provider token lifetime before any send.
+  Variables: see variables.md. Unresolved {{...}} at send time = block the send.
+-->
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><![endif]-->
+<style>
+  /* Progressive enhancement only: design is carried by inline CSS + tables.
+     Dark: prefers-color-scheme (Apple Mail) + [data-ogsc]/[data-ogsb] mirrors (Outlook.com/app).
+     Gold #C98A2D is deliberately NOT used for text anywhere in G (2.9:1 on paper, QA 1.2). */
+  @media only screen and (max-width:640px){
+    .paper{width:100% !important;max-width:600px !important}
+    .outer{padding:12px 10px 28px !important}
+    .pad{padding:34px 24px 32px !important}
+    .h1{font-size:28px !important}
+    .prose{font-size:16.5px !important}
+    .btnlink{display:block !important;text-align:center !important}
+    .mastmeta{display:none !important}
+  }
+  @media only screen and (max-width:380px){
+    .pad{padding:28px 20px 28px !important}
+    .h1{font-size:26px !important}
+    .wordmark{font-size:19px !important}
+  }
+  @media (prefers-color-scheme:dark){
+    body,.pagebg{background:#171310 !important}
+    .paper{background:#211C16 !important;border-color:#3A332A !important}
+    .ink{color:#F2EAD9 !important}
+    .bodytext{color:#DED3BD !important}
+    .muted{color:#B7A98F !important}
+    .rusttext{color:#E39A76 !important}
+    .link{color:#E8A87F !important}
+    .rule{border-color:#3A332A !important}
+  }
+  /* Outlook.com / Outlook app dark-mode mirrors */
+  [data-ogsb] .pagebg{background:#171310 !important}
+  [data-ogsb] .paper{background:#211C16 !important;border-color:#3A332A !important}
+  [data-ogsc] .ink{color:#F2EAD9 !important}
+  [data-ogsc] .bodytext{color:#DED3BD !important}
+  [data-ogsc] .muted{color:#B7A98F !important}
+  [data-ogsc] .rusttext{color:#E39A76 !important}
+  [data-ogsc] .link{color:#E8A87F !important}
+  [data-ogsc] .rule{border-color:#3A332A !important}
+</style>
+</head>
+<body class="pagebg" style="margin:0;padding:0;background:#FAF6EF;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;">
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">One click to confirm. Ignore this if it was not you.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" class="pagebg" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF6EF;">
+<tr><td class="outer" align="center" style="padding:24px 16px 44px;">
+  <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+  <table role="presentation" class="paper" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FFFDF8;border:1px solid #E7DCC9;border-radius:10px;">
+  <tr><td class="pad" style="padding:44px 52px 38px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td class="wordmark ink" style="font-family:Georgia,'Times New Roman',serif;font-size:21px;color:#221C15;white-space:nowrap;">DataEngineer Hub<span class="rusttext" style="color:#B5502A;">.</span></td>
+      <td class="mastmeta muted" align="right" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6F6455;">Welcome</td>
+    </tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="rule" style="border-top:1px solid #E7DCC9;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+    <p class="rusttext" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#B5502A;margin:38px 0 14px;">Confirm your subscription</p>
+    <h1 class="h1 ink" style="font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:33px;line-height:1.22;color:#221C15;margin:0 0 18px;">One click, then we&rsquo;re done.</h1>
+    <p class="prose bodytext" style="font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.68;color:#221C15;margin:0 0 18px;">Hi {{first_name|default:"there"}} &mdash; I&rsquo;m Sainath. Someone entered this address at dataengineerhub.blog for the DataEngineer Hub letter: data engineering explained the way it behaves on a real pipeline, not in vendor documentation.</p>
+    <p class="prose bodytext" style="font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.68;color:#221C15;margin:0 0 18px;">If that was you, confirm below. You&rsquo;ll get a short welcome letter, a chance to set your topics and frequency, and then the Friday Weekly by default &mdash; article emails only if you ask for them. No account, no password.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 12px;"><tr>
+      <td class="btncell" style="background:#B5502A;border-radius:6px;">
+        <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{confirm_url}}" style="width:300px;height:50px;v-text-anchor:middle;" arcsize="12%" fillcolor="#B5502A" strokecolor="#B5502A"><v:textbox inset="0,0,0,0"><center style="font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#FFFDF8;">Confirm my subscription</center></v:textbox></v:roundrect><![endif]-->
+        <!--[if !mso]><!--><a class="btnlink" href="{{confirm_url}}" style="display:block;padding:15px 32px;text-align:center;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#FFFDF8;text-decoration:none;">Confirm my subscription&nbsp;&nbsp;&rarr;</a><!--<![endif]-->
+      </td></tr></table>
+    <p class="muted" style="font-size:13px;line-height:1.65;color:#6F6455;margin:0 0 18px;word-break:break-word;overflow-wrap:anywhere;">
+      Button not working? Copy this link into your browser:<br>
+      <a class="link" href="{{confirm_url}}" style="color:#8F3C1E;word-break:break-all;overflow-wrap:anywhere;">{{confirm_url}}</a>
+    </p>
+    <p class="prose bodytext" style="font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.68;color:#221C15;margin:0 0 18px;">The link expires in {{confirm_expiry_label}}. <strong>Didn&rsquo;t sign up?</strong> Ignore this email &mdash; nothing will be sent, and unconfirmed addresses are deleted after the link expires. No reply needed.</p>
+    <p class="ink" style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:22px;color:#221C15;margin:26px 0 2px;">&mdash; Sainath</p>
+    <p class="muted" style="font-size:12.5px;letter-spacing:.04em;color:#6F6455;margin:0;">Data engineer &middot; writes DataEngineer Hub</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:36px;">
+    <tr><td class="rule" style="border-top:1px solid #E7DCC9;padding-top:20px;">
+      <p class="muted" style="font-size:12.5px;line-height:1.9;color:#6F6455;margin:0;">
+        DataEngineer Hub &middot; explained the way they behave on a real pipeline, not in vendor documentation<br>
+        <a class="muted" href="{{preferences_url}}" style="color:#6F6455;display:inline-block;padding:4px 2px;">Manage preferences</a> &middot;
+        <a class="muted" href="{{unsubscribe_url}}" style="color:#6F6455;display:inline-block;padding:4px 2px;">Unsubscribe</a> &middot;
+        <a class="muted" href="{{view_in_browser_url}}" style="color:#6F6455;display:inline-block;padding:4px 2px;">View in browser</a><br>
+        {{postal_address}}
+      </p>
+    </td></tr></table>
+  </td></tr>
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body>
+</html>
