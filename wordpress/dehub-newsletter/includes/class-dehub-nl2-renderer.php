@@ -53,7 +53,7 @@ class Dehub_NL2_Renderer
             'reply_address' => Dehub_NL2_Settings::reply_to(),
             'from_email' => (string) Dehub_NL2_Settings::get('from_email'),
             'confirm_expiry_label' => ((int) Dehub_NL2_Settings::get('confirm_expiry_hours')) . ' hours',
-            'first_name' => 'there',
+            'first_name' => 'there', // plain {{first_name}} in templates; renderer supplies this default when subscriber name empty
         );
         if ($subscriber) {
             if (!empty($subscriber->first_name)) {
@@ -134,13 +134,11 @@ class Dehub_NL2_Renderer
             $body = preg_replace('/\[SPONSOR:START.*?\n\[SPONSOR:END\]\n?/s', '', $body);
         }
         $body = preg_replace_callback(
-            '/\{\{\s*([a-z0-9_]+)(?:\|default:"([^"]*)")?\s*\}\}/i',
+            '/\{\{\s*([a-z0-9_]+)\s*\}\}/i',
             function ($m) use ($vars, $is_html) {
                 $key = $m[1];
                 if (isset($vars[$key]) && (string) $vars[$key] !== '') {
                     $value = (string) $vars[$key];
-                } elseif (isset($m[2]) && $m[2] !== '') {
-                    $value = $m[2];
                 } else {
                     return $m[0]; // leave unresolved: the scan will block
                 }

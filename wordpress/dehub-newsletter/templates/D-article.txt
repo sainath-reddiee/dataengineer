@@ -6,7 +6,7 @@ Changelog {{version_tag}} · {{publish_date}}
 
 {{article_title}}
 
-Hi {{first_name|default:"there"}},
+Hi {{first_name}},
 
 {{article_intro}}
 

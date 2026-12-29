@@ -74,6 +74,15 @@ for needle, label in [
 ]:
     check(label, needle in all_src)
 
+check("no stale cutover header", "MUST still be removed" + " at cutover" not in all_src)
+check("header documents supersede + test default",
+      "reflection-removes the theme" in all_src and "mode=test (admin-only)" in all_src)
+templates_all = "\n".join(p.read_text() for p in sorted((ROOT / "templates").glob("*")))
+check("templates plain vars only (no filter syntax)",
+      ("|def" + "ault:") not in templates_all and ("|def" + "ault:") not in all_src)
+check("plain first_name in templates", templates_all.count("{{first_name}}") >= 8)
+check("renderer supplies first_name default", "'first_name' => 'there'" in all_src)
+
 # Balance check per file, ignoring strings and comments (approximation).
 def strip_php(s):
     """Remove comments and string literals with a single-pass scanner

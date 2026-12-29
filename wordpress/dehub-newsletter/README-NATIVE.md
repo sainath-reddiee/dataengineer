@@ -18,7 +18,7 @@ Rollback: deactivate plugin (data kept), mode test on reactivate. Never re-arm J
 
 ## Portability checklist
 - [x] Schema plain columns, UUID public_id, JSON topics text, no WP serialized, no WP user IDs as subscriber keys (approved_by is audit only) → D1/SQLite 1:1
-- [x] Pure policy class separated; WP hooks thin adapter; templates standalone {{vars}}
+- [x] Pure policy class separated; WP hooks thin adapter; templates standalone plain {{vars}} only (no filter/default syntax; renderer supplies first_name='there' when empty, placeholder scan blocks unresolved)
 - [x] Transport interface `Dehub_NL2_Transport`, wp_mail/SMTP implementation; swap SES/Brevo/relay later
 - [x] REST contracts dehub-nl2/v1 subscribe/confirm/preferences/unsubscribe/candidates → Workers same shapes
 - [x] Signed tokens HMAC-SHA256 documented, secret options/wp-config/env

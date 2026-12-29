@@ -1,7 +1,7 @@
 DataEngineer Hub — Welcome, you're in
 =====================================
 
-Hi {{first_name|default:"there"}} — I'm Sainath. I write
+Hi {{first_name}} — I'm Sainath. I write
 DataEngineer Hub: data engineering explained the way it behaves on
 a real pipeline, not in vendor documentation.
 
