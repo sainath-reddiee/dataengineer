@@ -104,7 +104,7 @@ DataEngineer Hub. Reply if your table disagrees; I read every one.
 
 Too many emails? Keep the guides, drop the interruptions.
 Add to Friday digest instead:
-{{friday_digest_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=friday-digest
+{{friday_digest_url}}&utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=friday-digest
 Friday-digest readers get one email a week and never get article
 emails like this one.
 

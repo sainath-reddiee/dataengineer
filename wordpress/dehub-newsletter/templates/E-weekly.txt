@@ -200,7 +200,7 @@ one engineer who clusters on instinct, or browse the shelf
 before Friday standup.
 
 Reply: mailto:{{reply_address}}?subject=Re%3A%20Data%20Stack%20Weekly%20{{issue_number}}
-Forward:
+Share the newsletter:
 {{forward_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=forward
 Past issues:
 {{archive_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=archive

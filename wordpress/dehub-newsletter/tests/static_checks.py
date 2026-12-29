@@ -105,8 +105,8 @@ check("templates plain vars only (no filter syntax)",
       ("|def" + "ault:") not in templates_all and ("|def" + "ault:") not in all_src)
 check("plain first_name in templates", templates_all.count("{{first_name}}") >= 8)
 check("renderer supplies first_name default", "'first_name' => 'there'" in all_src)
-check("version pinned 0.1.2", bool(_hv and _dv) and _hv.group(1) == "0.1.2" == _dv.group(1))
-check("no stale 0.1.1 in PHP", "0.1.1" not in all_src)
+check("version pinned 0.1.3", bool(_hv and _dv) and _hv.group(1) == "0.1.3" == _dv.group(1))
+check("no stale version constant", "DEHUB_NL2_VERSION', '0.1.2'" not in all_src)  # v0.1.2 seed comment is history
 check("postal default empty", "'postal_address' => ''" in all_src)
 check("no hardcoded gmail seed", "bugbuster09" not in all_src)
 
@@ -152,6 +152,63 @@ for name in ["E-weekly.html", "E-weekly.txt", "D-article.html", "D-article.txt",
     check(f"template {name}", f.exists() and f.stat().st_size > 500)
 e_html = (ROOT / "templates/E-weekly.html").read_text()
 check("E template under 80KB budget", len(e_html.encode()) <= 81920, str(len(e_html.encode())))
+
+# View-in-browser (agent4): hosted route, scoped tokens, sanitised copy.
+for needle, label in [
+    ("'/view'", "view route registered"),
+    ("function view_page", "view handler"),
+    ("make_view_token", "scoped view token mint"),
+    ("view_token_data", "scoped view token verify"),
+    ("'view1.'", "view1 token prefix"),
+    ("render_hosted", "sanitised hosted render"),
+    ("hosted_wrap", "hosted banner/meta wrap"),
+    ("noindex,nofollow,noarchive", "hosted noindex meta"),
+    ("X-Robots-Tag", "X-Robots-Tag header"),
+    ("private, no-store, max-age=0", "no-store cache header"),
+    ("Referrer-Policy", "referrer policy header"),
+    ("canonical_url", "D canonical URL"),
+    ("'/weekly/'", "archive defaults to /weekly/"),
+    ("'view_in_browser_url'), true", "payload cannot forge view URL"),
+]:
+    check(label, needle in all_src)
+check("no generic view-in-browser default",
+      "array('view_in_browser_url', 'archive_url', 'forward_url')" not in all_src)
+check("preferences template has no dead view link",
+      "{{view_in_browser_url}}" not in (ROOT / "templates/G-preferences.html").read_text())
+for name in ["E-weekly.html", "D-article.html", "G-confirm.html", "G-welcome.html"]:
+    check(f"{name} keeps view-in-browser link",
+          "{{view_in_browser_url}}" in (ROOT / "templates" / name).read_text())
+
+# Phase 1 links (integrator merge): preferences/unsubscribe/friday/TEST copies.
+for needle, label in [
+    ("rest_pre_serve_request", "raw HTML serve hook"),
+    ("function serve_html_pages", "serve_html_pages"),
+    ("'/view'", "serve hook covers view route"),
+    ('name="topic[]"', "topic[] checkboxes"),
+    ("NOTICE:START", "preferences notice block"),
+    ("TEST preview — nothing was saved", "seed prefs no-write copy"),
+    ("function unsubscribe_html", "unsubscribe HTML page"),
+    ("unsuppress_unsubscribe_only", "resubscribe clears unsubscribe suppression only"),
+    ("suppression_reason", "suppression reason lookup"),
+    ("'/newsletter/?frequency=' . $state", "friday honest redirect states"),
+    ("/newsletter/?frequency=", "friday slash redirect"),
+    ("/newsletter/?confirmed=1", "confirm slash redirect"),
+    ("Double query string", "double-? scan rule"),
+    ("function welcome_vars", "welcome vars defaults"),
+    ("function payload_defaults", "payload builder defaults"),
+    ("make_test_token($admin_email, $type)", "TEST transactional seed token"),
+    ("make_test_token((string) get_option('admin_email'), $candidate->type)", "preview seed token"),
+    ("add_query_arg('token'", "token URLs via add_query_arg"),
+]:
+    check(label, needle in all_src or needle in templates_all)
+check("friday link uses &utm in D html",
+      "{{friday_digest_url}}&amp;utm_" in (ROOT / "templates/D-article.html").read_text())
+check("friday link uses &utm in D txt",
+      "{{friday_digest_url}}&utm_" in (ROOT / "templates/D-article.txt").read_text())
+check("no double-? friday link anywhere", "{{friday_digest_url}}?utm_" not in templates_all)
+check("no /newsletter? redirect without slash", "/newsletter?" not in all_src)
+check("no preview-token assignment", "'token' => 'preview-token'" not in all_src)
+check("E forward relabelled Share", ">Share<" in (ROOT / "templates/E-weekly.html").read_text())
 
 print(f"\n{len(failures)} failure(s)" if failures else "\nALL CHECKS PASSED")
 sys.exit(1 if failures else 0)

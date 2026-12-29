@@ -40,13 +40,40 @@ class Dehub_NL2_Renderer
         return array('html' => $html, 'text' => $text);
     }
 
+    /** Canonical form of a public content URL: SSG canonicals end in '/'
+     *  (e.g. /articles/<slug>/); candidate payloads may omit it. */
+    public static function canonical_url($url)
+    {
+        $parts = wp_parse_url((string) $url);
+        if (!$parts || empty($parts['host'])) {
+            return (string) $url;
+        }
+        $path = $parts['path'] ?? '/';
+        if (substr($path, -1) !== '/' && !preg_match('/\.[a-z0-9]+$/i', $path)) {
+            $path .= '/';
+        }
+        return ($parts['scheme'] ?? 'https') . '://' . $parts['host']
+            . (isset($parts['port']) ? ':' . $parts['port'] : '') . $path;
+    }
+
     /**
      * Variables every render gets without the candidate supplying them.
      * Counts are deliberately NOT defaulted: they must be verified live for
      * each issue and supplied in the candidate payload, or the placeholder
      * scan blocks the send. Stale counts in email are a known failure here.
+     *
+     * $type/$payload_vars/$view_context drive view_in_browser_url, which is ALWAYS
+     * generated here, never payload-supplied and never a generic default:
+     *  - hosted copy itself: neutral /newsletter/ (footer links de-tokenised)
+     *  - D article (real send): the article's canonical URL, no token, no UTM
+     *  - seed test: /view with the signed test1. token (template-bound, 7d)
+     *  - admin preview: /view with a signed preview view1. token (7d)
+     *  - real E/G subscriber: /view with a signed, scoped view1. token —
+     *    NOT the permanent subscriber token, so a forwarded/history/logged
+     *    view link grants no preferences/unsubscribe/confirm power.
+     * No subscriber/context => left unresolved => placeholder scan blocks.
      */
-    public static function base_vars($subscriber = null)
+    public static function base_vars($subscriber = null, $type = '', array $payload_vars = array(), array $view_context = array())
     {
         $vars = array(
             'postal_address' => Dehub_NL2_Settings::postal_for_footer(),
@@ -60,11 +87,43 @@ class Dehub_NL2_Renderer
                 $vars['first_name'] = (string) $subscriber->first_name;
             }
             $token = (string) $subscriber->token;
-            $vars['unsubscribe_url'] = rest_url('dehub-nl2/v1/unsubscribe') . '?token=' . rawurlencode($token);
-            $vars['preferences_url'] = rest_url('dehub-nl2/v1/preferences') . '?token=' . rawurlencode($token);
-            $vars['friday_digest_url'] = rest_url('dehub-nl2/v1/friday-digest') . '?token=' . rawurlencode($token);
-            $vars['confirm_url'] = rest_url('dehub-nl2/v1/confirm') . '?token=' . rawurlencode($token);
+            $vars['unsubscribe_url'] = add_query_arg('token', $token, rest_url('dehub-nl2/v1/unsubscribe'));
+            $vars['preferences_url'] = add_query_arg('token', $token, rest_url('dehub-nl2/v1/preferences'));
+            $vars['friday_digest_url'] = add_query_arg('token', $token, rest_url('dehub-nl2/v1/friday-digest'));
+            $vars['confirm_url'] = add_query_arg('token', $token, rest_url('dehub-nl2/v1/confirm'));
             $vars['email'] = (string) $subscriber->email;
+            $candidate_id = (int) ($view_context['candidate_id'] ?? 0);
+            if (!empty($view_context['hosted'])) {
+                // Sanitised browser copy: no first_name, no email, and every
+                // token link (preferences/unsubscribe/confirm/friday/view)
+                // replaced by the public newsletter page. A forwarded hosted
+                // link must not become a preferences/unsubscribe link.
+                $neutral = Dehub_NL2_Settings::public_site() . '/newsletter/';
+                $vars['first_name'] = 'there';
+                $vars['email'] = '';
+                foreach (array('unsubscribe_url', 'preferences_url', 'friday_digest_url', 'confirm_url', 'view_in_browser_url') as $key) {
+                    $vars[$key] = $neutral;
+                }
+            } elseif ($type === 'article' && empty($subscriber->is_test) && $token !== 'preview-token'
+                && !empty($payload_vars['article_url'])) {
+                $vars['view_in_browser_url'] = self::canonical_url($payload_vars['article_url']);
+            } elseif (!empty($subscriber->is_test)) {
+                $vars['view_in_browser_url'] = add_query_arg(
+                    array('token' => $token, 'type' => $type),
+                    rest_url('dehub-nl2/v1/view')
+                );
+            } elseif ($token === 'preview-token') {
+                $vars['view_in_browser_url'] = add_query_arg('token',
+                    Dehub_NL2_Dispatch::make_view_token($type, $candidate_id, 0, 7 * DAY_IN_SECONDS, true),
+                    rest_url('dehub-nl2/v1/view'));
+            } elseif ($type !== '') {
+                $ttl = $type === 'confirm'
+                    ? (int) Dehub_NL2_Settings::get('confirm_expiry_hours') * HOUR_IN_SECONDS
+                    : ($type === 'welcome' ? 90 * DAY_IN_SECONDS : 180 * DAY_IN_SECONDS);
+                $vars['view_in_browser_url'] = add_query_arg('token',
+                    Dehub_NL2_Dispatch::make_view_token($type, $candidate_id, (int) $subscriber->id, $ttl, false),
+                    rest_url('dehub-nl2/v1/view'));
+            }
         }
         return $vars;
     }
@@ -75,22 +134,25 @@ class Dehub_NL2_Renderer
      * a seed payload can never forge another subscriber's token links.
      * Returns array(html, text, subject, preheader) or WP_Error.
      */
-    public static function render($type, array $vars, $subscriber = null, $subject = '', $preheader = '', array $also_items = array())
+    public static function render($type, array $vars, $subscriber = null, $subject = '', $preheader = '', array $also_items = array(), array $view_context = array())
     {
         $template = self::load_template($type);
         if (is_wp_error($template)) {
             return $template;
         }
-        // Site-constant links default to the newsletter archive page; a
-        // payload may override with a real per-issue archive URL. Without
-        // a default these would (correctly) trip the placeholder scan on
-        // every send, including transactional confirm/welcome.
-        foreach (array('view_in_browser_url', 'archive_url', 'forward_url') as $key) {
-            if (empty($vars[$key])) {
-                $vars[$key] = Dehub_NL2_Settings::public_site() . '/newsletter/';
-            }
+        // archive_url defaults to the public Weekly archive (SSG /weekly/);
+        // a payload may override with a real per-issue archive URL.
+        // view_in_browser_url deliberately has NO default: base_vars()
+        // generates it per type/subscriber, and if it cannot, the
+        // placeholder scan blocks the send instead of silently linking
+        // every issue to the generic newsletter landing page.
+        if (empty($vars['archive_url'])) {
+            $vars['archive_url'] = Dehub_NL2_Settings::public_site() . '/weekly/';
         }
-        $merged = array_merge($vars, self::base_vars($subscriber));
+        if (empty($vars['forward_url'])) {
+            $vars['forward_url'] = Dehub_NL2_Settings::public_site() . '/newsletter/';
+        }
+        $merged = array_merge($vars, self::base_vars($subscriber, $type, $vars, $view_context));
         if (isset($merged['preheader']) && $preheader === '') {
             $preheader = (string) $merged['preheader'];
         }
@@ -106,6 +168,9 @@ class Dehub_NL2_Renderer
             $text = self::inject_also_published_text($text, $also_items);
         }
 
+        if (!empty($view_context['hosted'])) {
+            $html = self::hosted_wrap($html, $type, !empty($view_context['is_test']));
+        }
         $scan = self::placeholder_scan($html, $text, $subject, $preheader);
         if ($scan !== '') {
             return new WP_Error('dehub_nl2_placeholder_scan', $scan);
@@ -116,6 +181,43 @@ class Dehub_NL2_Renderer
             'subject' => $subject,
             'preheader' => $preheader,
         );
+    }
+
+    /**
+     * Sanitised browser copy of an email: same template/payload, synthetic
+     * subscriber, hosted=true so base_vars strips first_name/email and
+     * de-tokenises every footer/action link. Never confirms, never
+     * unsubscribes, never opens preferences — those stay in the email.
+     */
+    public static function render_hosted($type, array $vars, $subject = '', $preheader = '', array $also_items = array(), $is_test = false)
+    {
+        $synthetic = (object) array(
+            'id' => 0, 'email' => '', 'first_name' => '', 'token' => 'hosted-view',
+            'frequency' => 'weekly_only', 'topics' => '[]', 'status' => 'active',
+            'suppressed_at' => null,
+        );
+        return self::render($type, $vars, $synthetic, $subject, $preheader, $also_items,
+            array('hosted' => true, 'is_test' => $is_test));
+    }
+
+    private static function hosted_wrap($html, $type, $is_test)
+    {
+        $meta = '<meta name="robots" content="noindex,nofollow,noarchive">'
+            . '<meta name="referrer" content="no-referrer">';
+        if (strpos($html, '</head>') !== false) {
+            $html = str_replace('</head>', $meta . '</head>', $html);
+        }
+        $note = $type === 'confirm'
+            ? 'Browser copy — to confirm, use the button in your email. This page confirms nothing.'
+            : 'Browser copy of your email. Preferences and unsubscribe links stay in the email itself.';
+        if ($is_test) {
+            $note = '[TEST] seed browser copy. ' . $note;
+        }
+        $banner = '<div style="max-width:600px;margin:0 auto;padding:14px 24px;'
+            . 'font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;'
+            . 'font-size:13px;line-height:1.5;color:#6F6455;text-align:center;">'
+            . esc_html($note) . '</div>';
+        return preg_replace('/(<body[^>]*>)/i', '$1' . $banner, $html, 1);
     }
 
     private static function substitute($body, array $vars, $is_html)
@@ -172,6 +274,14 @@ class Dehub_NL2_Renderer
         if (preg_match('/href=(""|\'\')|href="\?"|utm_campaign=(&|"|$)/m', $html)) {
             return 'Empty href or empty utm_campaign in html';
         }
+        // Double-'?' corrupts a token URL (friday-digest bug, Phase 1 G3):
+        // a second '?' inside one URL token means the query was appended
+        // to a URL that already had one.
+        foreach (array('html' => $html, 'text' => $text) as $part => $body) {
+            if (preg_match('/https?:\/\/[^\s"\'<>]*\?[^\s"\'<>]*\?/', (string) $body)) {
+                return 'Double query string in ' . $part . ' URL';
+            }
+        }
         if (strlen($html) > self::MAX_HTML_BYTES) {
             return 'Rendered HTML is ' . strlen($html) . ' bytes, over the 80 KB budget';
         }
@@ -198,7 +308,7 @@ class Dehub_NL2_Renderer
             if (!preg_match('/_url$/', $key) || !is_string($value) || $value === '') {
                 continue;
             }
-            if (in_array($key, array('unsubscribe_url', 'preferences_url', 'confirm_url', 'friday_digest_url'), true)) {
+            if (in_array($key, array('unsubscribe_url', 'preferences_url', 'confirm_url', 'friday_digest_url', 'view_in_browser_url'), true)) {
                 return $key . ' must not be supplied in the payload; it is generated per subscriber';
             }
             $parts = wp_parse_url($value);
