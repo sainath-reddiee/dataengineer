@@ -98,23 +98,26 @@ class Dehub_NL2_Dispatch
             Dehub_NL2_Settings::mysql_ist()
         ));
         foreach ((array) $due as $candidate) {
+            // Seed test1. token, not a dead preview-token: footer links and
+            // List-Unsubscribe headers in the preview work and write nothing.
             $admin = (object) array(
                 'id' => 0,
                 'email' => get_option('admin_email'),
                 'first_name' => '',
-                'token' => 'preview-token',
+                'token' => self::make_test_token((string) get_option('admin_email'), $candidate->type),
                 'frequency' => 'both',
                 'topics' => '[]',
                 'status' => 'active',
                 'suppressed_at' => null,
+                'is_test' => true,
             );
             $payload = Dehub_NL2_Candidates::payload_of($candidate);
             $also = isset($payload['_also_items']) && is_array($payload['_also_items']) ? $payload['_also_items'] : array();
-            $rendered = Dehub_NL2_Renderer::render($candidate->type, $payload, $admin, $candidate->subject, $candidate->preheader, $also);
+            $rendered = Dehub_NL2_Renderer::render($candidate->type, $payload, $admin, $candidate->subject, $candidate->preheader, $also, array('candidate_id' => (int) $candidate->id));
             if (is_wp_error($rendered)) {
                 continue;
             }
-            if (self::mail($admin->email, '[TEST] ' . $rendered['subject'], $rendered['html'], $rendered['text'], '')) {
+            if (self::mail($admin->email, '[TEST] ' . $rendered['subject'], $rendered['html'], $rendered['text'], $admin->token)) {
                 $wpdb->update(
                     Dehub_NL2_Schema::candidates_table(),
                     array('test_sent_at' => Dehub_NL2_Settings::mysql_ist()),
@@ -222,7 +225,7 @@ class Dehub_NL2_Dispatch
 
         $payload = Dehub_NL2_Candidates::payload_of($candidate);
         $also = isset($payload['_also_items']) && is_array($payload['_also_items']) ? $payload['_also_items'] : array();
-        $rendered = Dehub_NL2_Renderer::render($candidate->type, $payload, $subscriber, $candidate->subject, $candidate->preheader, $also);
+        $rendered = Dehub_NL2_Renderer::render($candidate->type, $payload, $subscriber, $candidate->subject, $candidate->preheader, $also, array('candidate_id' => (int) $candidate->id));
         if (is_wp_error($rendered)) {
             self::ledger_release($subscriber->id, $candidate->item_key, $candidate->type);
             $wpdb->update($queue, array(
@@ -378,6 +381,42 @@ class Dehub_NL2_Dispatch
     // Transactional G mail + the one mail() path
     // ------------------------------------------------------------------
 
+    /** Subject/preheader per G type; shared with the hosted /view copy. */
+    public static function transactional_copy()
+    {
+        return array(
+            array(
+                'confirm' => 'Confirm your subscription — one click',
+                'welcome' => "You're in — here's what happens next",
+            ),
+            array(
+                'confirm' => 'One click to confirm. Ignore this if it was not you.',
+                'welcome' => 'Friday Weekly by default. Set your topics in a minute.',
+            ),
+        );
+    }
+
+    /**
+     * G welcome variables: saved editorial vars over built-in defaults, so
+     * a first real confirm can never scan-block (and silently send no
+     * welcome) just because nobody saved dehub_nl2_welcome_vars yet.
+     * Counts are the 29 Dec 2026 verified defaults; the seed welcome-vars
+     * endpoint overrides any of them when they move.
+     */
+    public static function welcome_vars()
+    {
+        $site = Dehub_NL2_Settings::public_site();
+        $defaults = array(
+            'count_pages' => '4,340', 'count_tools' => '120', 'count_tool_categories' => '12',
+            'count_dictionary_terms' => '311', 'count_skills' => '60',
+            'count_practice_questions' => '1,995', 'count_practice_tracks' => '15',
+            'guides_url' => $site . '/articles/', 'tools_url' => $site . '/tools/',
+            'practice_url' => $site . '/practice/',
+        );
+        $saved = get_option('dehub_nl2_welcome_vars', array());
+        return array_merge($defaults, is_array($saved) ? $saved : array());
+    }
+
     /**
      * Confirm/welcome. Same blockers and test-mode rule as marketing mail:
      * in test mode the copy goes to the admin, never the subscriber.
@@ -389,30 +428,37 @@ class Dehub_NL2_Dispatch
         if ($blocker !== '') {
             return new WP_Error('dehub_nl2_blocked', 'Send blocked: ' . $blocker);
         }
-        $subjects = array(
-            'confirm' => 'Confirm your subscription — one click',
-            'welcome' => "You're in — here's what happens next",
-        );
-        $preheaders = array(
-            'confirm' => 'One click to confirm. Ignore this if it was not you.',
-            'welcome' => 'Friday Weekly by default. Set your topics in a minute.',
-        );
+        list($subjects, $preheaders) = self::transactional_copy();
         if (!isset($subjects[$type])) {
             return new WP_Error('dehub_nl2_type', 'Unknown transactional type: ' . $type);
         }
+        if ($type === 'welcome') {
+            $vars = array_merge(self::welcome_vars(), $vars);
+        }
         if (!Dehub_NL2_Settings::is_live()) {
-            $rendered = Dehub_NL2_Renderer::render($type, $vars, $subscriber, $subjects[$type], $preheaders[$type]);
+            // TEST copy to admin carries a synthetic seed test1. token,
+            // NEVER the real subscriber token: clicking confirm /
+            // preferences / unsubscribe in the admin copy must write
+            // nothing. List-Unsubscribe headers ride the seed token.
+            $admin_email = (string) get_option('admin_email');
+            $test_subscriber = (object) array(
+                'id' => 0, 'email' => $admin_email, 'first_name' => '',
+                'token' => self::make_test_token($admin_email, $type),
+                'frequency' => 'weekly_only', 'topics' => '[]',
+                'status' => 'active', 'suppressed_at' => null, 'is_test' => true,
+            );
+            $rendered = Dehub_NL2_Renderer::render($type, $vars, $test_subscriber, $subjects[$type], $preheaders[$type], array(), array('candidate_id' => 0));
             if (is_wp_error($rendered)) {
                 return $rendered;
             }
-            return self::mail(get_option('admin_email'), '[TEST] ' . $rendered['subject'], $rendered['html'], $rendered['text'], '');
+            return self::mail($admin_email, '[TEST] ' . $rendered['subject'], $rendered['html'], $rendered['text'], $test_subscriber->token);
         }
         if ($type === 'welcome') {
             if (!self::ledger_claim((int) $subscriber->id, 'welcome-' . (int) $subscriber->id, 'welcome')) {
                 return false; // already welcomed; never twice
             }
         }
-        $rendered = Dehub_NL2_Renderer::render($type, $vars, $subscriber, $subjects[$type], $preheaders[$type]);
+        $rendered = Dehub_NL2_Renderer::render($type, $vars, $subscriber, $subjects[$type], $preheaders[$type], array(), array('candidate_id' => 0));
         if (is_wp_error($rendered)) {
             if ($type === 'welcome') {
                 self::ledger_release((int) $subscriber->id, 'welcome-' . (int) $subscriber->id, 'welcome');
@@ -468,10 +514,54 @@ class Dehub_NL2_Dispatch
             'id' => 0, 'email' => 'Seed test (no subscriber)', 'first_name' => '',
             'token' => $token, 'frequency' => 'weekly_only', 'topics' => '[]',
             'status' => 'active', 'suppressed_at' => null, 'is_test' => true,
+            'template' => (string) ($data['template'] ?? ''), 'exp' => (int) $data['exp'],
         );
     }
 
-    private static function seed_sample($type)
+    /**
+     * Signed, scoped browser-copy token: view1.<payload>.<hmac wp_salt>.
+     * Grants ONLY rendering the sanitised hosted copy of one type/candidate
+     * until exp. Deliberately separate from the permanent subscriber token
+     * (preferences/unsubscribe/confirm) and from seed test1. tokens.
+     * Salt rotation invalidates outstanding view links (generic expired
+     * page); it never invalidates subscriber/preferences links.
+     */
+    public static function make_view_token($type, $candidate_id, $subscriber_id, $ttl, $preview)
+    {
+        $payload = rtrim(strtr(base64_encode(wp_json_encode(array(
+            'v' => 1, 'purpose' => 'view_in_browser', 'type' => $type,
+            'candidate_id' => (int) $candidate_id, 'subscriber_id' => (int) $subscriber_id,
+            'preview' => $preview ? 1 : 0, 'exp' => time() + (int) $ttl,
+            'jti' => bin2hex(random_bytes(8)),
+        ))), '+/', '-_'), '=');
+        $sig = rtrim(strtr(base64_encode(hash_hmac('sha256', $payload, wp_salt('auth'), true)), '+/', '-_'), '=');
+        return 'view1.' . $payload . '.' . $sig;
+    }
+
+    /** Decoded view-token payload for a valid, unexpired token, else null.
+     *  Tampered, expired and malformed are indistinguishable to callers. */
+    public static function view_token_data($token)
+    {
+        $parts = explode('.', sanitize_text_field((string) $token));
+        if (count($parts) !== 3 || $parts[0] !== 'view1') {
+            return null;
+        }
+        $expected = rtrim(strtr(base64_encode(hash_hmac('sha256', $parts[1], wp_salt('auth'), true)), '+/', '-_'), '=');
+        if (!hash_equals($expected, $parts[2])) {
+            return null;
+        }
+        $json = base64_decode(strtr($parts[1], '-_', '+/'), true);
+        $data = $json ? json_decode($json, true) : null;
+        if (!is_array($data) || ($data['purpose'] ?? '') !== 'view_in_browser'
+            || !in_array($data['type'] ?? '', array('weekly', 'article', 'confirm', 'welcome'), true)
+            || (int) ($data['exp'] ?? 0) < time()) {
+            return null;
+        }
+        return $data;
+    }
+
+    /** Seed sample vars/subject/preheader; also renders the seed /view copy. */
+    public static function seed_sample($type)
     {
         $site = Dehub_NL2_Settings::public_site();
         $counts = array(
@@ -530,15 +620,7 @@ class Dehub_NL2_Dispatch
             return array($vars, 'New guide: {{article_title}}', 'Seed test of the article email design.');
         }
         if ($type === 'welcome') {
-            $vars = array_merge($counts, array(
-                'guides_url' => $site . '/articles/', 'tools_url' => $site . '/tools/',
-                'practice_url' => $site . '/practice/',
-            ));
-            $saved = get_option('dehub_nl2_welcome_vars', array());
-            if (is_array($saved)) {
-                $vars = array_merge($vars, $saved);
-            }
-            return array($vars, "You're in — here's what happens next", 'Friday Weekly by default. Set your topics in a minute.');
+            return array(self::welcome_vars(), "You're in — here's what happens next", 'Friday Weekly by default. Set your topics in a minute.');
         }
         return array(array(), 'Confirm your subscription — one click', 'One click to confirm. Ignore this if it was not you.');
     }
@@ -615,7 +697,7 @@ class Dehub_NL2_Dispatch
             'Reply-To: ' . Dehub_NL2_Settings::reply_to(),
         );
         if ($token !== '' && $token !== 'preview-token') {
-            $unsubscribe = rest_url('dehub-nl2/v1/unsubscribe') . '?token=' . rawurlencode($token);
+            $unsubscribe = add_query_arg('token', $token, rest_url('dehub-nl2/v1/unsubscribe'));
             $headers[] = 'List-Unsubscribe: <' . $unsubscribe . '>';
             $headers[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
         }

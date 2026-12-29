@@ -86,6 +86,43 @@ class Dehub_NL2_Policy
         ));
     }
 
+    /** Suppression reason for an address, or '' when not suppressed. */
+    public static function suppression_reason($email)
+    {
+        global $wpdb;
+        $table = Dehub_NL2_Schema::suppressions_table();
+        $hash = hash('sha256', strtolower(trim((string) $email)));
+        return (string) $wpdb->get_var($wpdb->prepare(
+            "SELECT reason FROM {$table} WHERE email_hash = %s",
+            $hash
+        ));
+    }
+
+    /**
+     * Clear an 'unsubscribe' suppression after an explicit resubscribe has
+     * been double-opt-in confirmed. Scoped hard: a complaint, hard bounce
+     * or manual suppression is never cleared by this path.
+     */
+    public static function unsuppress_unsubscribe_only($email)
+    {
+        global $wpdb;
+        $email = strtolower(trim((string) $email));
+        if (self::suppression_reason($email) !== 'unsubscribe') {
+            return false;
+        }
+        $wpdb->delete(
+            Dehub_NL2_Schema::suppressions_table(),
+            array('email_hash' => hash('sha256', $email), 'reason' => 'unsubscribe')
+        );
+        $wpdb->query($wpdb->prepare(
+            'UPDATE ' . Dehub_NL2_Schema::subscribers_table() .
+            " SET suppressed_at = NULL, suppression_reason = NULL
+              WHERE email = %s AND suppression_reason = 'unsubscribe'",
+            $email
+        ));
+        return true;
+    }
+
     public static function suppress($email, $reason, $detail = '')
     {
         global $wpdb;
@@ -96,22 +133,29 @@ class Dehub_NL2_Policy
         $wpdb->query($wpdb->prepare(
             'INSERT INTO ' . Dehub_NL2_Schema::suppressions_table() .
             ' (email, email_hash, reason, detail, created_at) VALUES (%s, %s, %s, %s, %s)
-             ON DUPLICATE KEY UPDATE reason = VALUES(reason), detail = VALUES(detail)',
+             ON DUPLICATE KEY UPDATE
+               reason = IF(reason IN (\'complaint\',\'hard_bounce\',\'manual\'), reason, VALUES(reason)),
+               detail = IF(reason IN (\'complaint\',\'hard_bounce\',\'manual\'), detail, VALUES(detail))',
             $email,
             hash('sha256', $email),
             sanitize_key($reason),
             substr((string) $detail, 0, 255),
             Dehub_NL2_Settings::mysql_ist()
         ));
-        $wpdb->update(
-            Dehub_NL2_Schema::subscribers_table(),
-            array(
-                'suppressed_at' => Dehub_NL2_Settings::mysql_ist(),
-                'suppression_reason' => sanitize_key($reason),
-                'updated_at' => Dehub_NL2_Settings::mysql_ist(),
-            ),
-            array('email' => $email)
-        );
+        // Stamp the subscriber row too, unless a stronger suppression
+        // (complaint/hard_bounce/manual) already owns the address.
+        if (!in_array(self::suppression_reason($email), array('complaint', 'hard_bounce', 'manual'), true)
+            || in_array(sanitize_key($reason), array('complaint', 'hard_bounce', 'manual'), true)) {
+            $wpdb->update(
+                Dehub_NL2_Schema::subscribers_table(),
+                array(
+                    'suppressed_at' => Dehub_NL2_Settings::mysql_ist(),
+                    'suppression_reason' => sanitize_key($reason),
+                    'updated_at' => Dehub_NL2_Settings::mysql_ist(),
+                ),
+                array('email' => $email)
+            );
+        }
         return true;
     }
 

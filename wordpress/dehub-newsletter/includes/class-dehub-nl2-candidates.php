@@ -82,6 +82,51 @@ class Dehub_NL2_Candidates
         return Dehub_NL2_Policy::normalize_topics($names);
     }
 
+    /**
+     * Derivable payload defaults (Phase 1 G9): shelf/hub URLs and honest
+     * house-fill sponsor copy that are true for every issue. Counts,
+     * takeaways, figures, practice questions and per-item E copy are
+     * editorial and deliberately NOT defaulted — the placeholder scan
+     * blocks approval until they are supplied, never faked.
+     */
+    public static function payload_defaults($type)
+    {
+        $site = Dehub_NL2_Settings::public_site();
+        $house = array(
+            'sponsor_headline' => 'From the Hub: tools that run in your browser',
+            'sponsor_body' => 'House note, not a paid sponsor. The DE tools run client-side, free.',
+            'sponsor_cta' => 'Browse the tools', 'sponsor_link_text' => 'Browse the tools',
+            'sponsor_url' => $site . '/tools/',
+        );
+        if ($type === 'weekly') {
+            return array_merge($house, array(
+                'tools_url' => $site . '/tools/',
+                'dictionary_url' => $site . '/technical-dictionary/',
+                'skills_url' => 'https://stackpile.dev/skills',
+                'practice_url' => $site . '/practice/',
+                'practice_question_url' => $site . '/practice/',
+                'archive_url' => $site . '/weekly/',
+                'forward_url' => $site . '/newsletter/',
+            ));
+        }
+        return array_merge($house, array(
+            'tool_title' => 'DE tools that run in your browser',
+            'tool_description' => 'Calculators and playgrounds for the stack in this guide, client-side and free.',
+            'tool_url' => $site . '/tools/',
+            'skill_title' => 'DE agent skills',
+            'skill_url' => 'https://stackpile.dev/skills',
+            'practice_url' => $site . '/practice/',
+            'practice_track_url' => $site . '/practice/',
+        ));
+    }
+
+    /** Reading time from real word count (~200 wpm, minimum 1). */
+    private static function reading_time($post)
+    {
+        $words = str_word_count(wp_strip_all_tags(strip_shortcodes((string) $post->post_content)));
+        return max(1, (int) ceil($words / 200)) . ' min';
+    }
+
     public static function create_from_post($post)
     {
         $slug = $post->post_name;
@@ -95,19 +140,41 @@ class Dehub_NL2_Candidates
         // Payload starts deliberately incomplete (takeaways, counts, sponsor
         // house-fill are editorial). The placeholder scan at approval blocks
         // until the seed/editor completes it — that is the gate working.
-        $vars = array(
+        $vars = array_merge(self::payload_defaults('article'), array(
             'article_title' => $title,
             'article_title_short' => $title,
             'article_intro' => $summary,
             'article_tldr' => $summary,
-            'article_url' => Dehub_NL2_Settings::public_site() . '/articles/' . $slug,
+            'article_url' => Dehub_NL2_Settings::public_site() . '/articles/' . $slug . '/', // SSG canonical
             'article_label' => 'New guide',
             'campaign' => 'article-' . $slug,
             'publish_date' => Dehub_NL2_Settings::now_ist()->format('D j M Y'),
             'version_tag' => 'v' . Dehub_NL2_Settings::now_ist()->format('Y.m.d'),
             'topic_1' => isset($topics[0]) ? ucfirst($topics[0]) : 'Data engineering',
             'topic_2' => isset($topics[1]) ? ucfirst($topics[1]) : 'Guide',
-        );
+            'reading_time' => self::reading_time($post),
+            'practice_track' => isset($topics[0]) ? ucfirst($topics[0]) : 'Data engineering',
+            'practice_topic' => isset($topics[1]) ? ucfirst($topics[1]) : 'Guide',
+        ));
+        // Related guides from real recent posts (never invented): title,
+        // canonical URL, excerpt and reading time per post. Fewer than 3
+        // available leaves the rest unresolved and scan-blocked.
+        $related = get_posts(array(
+            'post_type' => 'post', 'post_status' => 'publish',
+            'posts_per_page' => 3, 'post__not_in' => array((int) $post->ID),
+            'orderby' => 'date', 'order' => 'DESC',
+        ));
+        foreach ((array) $related as $i => $rel) {
+            $n = $i + 1;
+            $vars['related_' . $n . '_label'] = 'Guide';
+            $vars['related_' . $n . '_reading_time'] = self::reading_time($rel);
+            $vars['related_' . $n . '_title'] = html_entity_decode(wp_strip_all_tags(get_the_title($rel)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $vars['related_' . $n . '_description'] = html_entity_decode(
+                wp_strip_all_tags(has_excerpt($rel) ? $rel->post_excerpt : wp_trim_words(wp_strip_all_tags(strip_shortcodes($rel->post_content)), 24)),
+                ENT_QUOTES | ENT_HTML5, 'UTF-8'
+            );
+            $vars['related_' . $n . '_url'] = Dehub_NL2_Settings::public_site() . '/articles/' . $rel->post_name . '/';
+        }
         return self::create(array(
             'type' => 'article',
             'item_key' => 'article-' . $slug,
@@ -333,22 +400,28 @@ class Dehub_NL2_Candidates
             self::transition($candidate, 'blocked', array('block_reason' => $blocker));
             return new WP_Error('dehub_nl2_blocked', 'Send blocked: ' . $blocker, array('status' => 422));
         }
+        // Approval render uses a seed test1. token so any preview copy of
+        // this render carries working no-write footer links (G13), never a
+        // real subscriber token and never a dead preview-token.
         $preview_subscriber = (object) array(
             'id' => 0,
             'email' => get_option('admin_email'),
             'first_name' => '',
-            'token' => 'preview-token',
+            'token' => Dehub_NL2_Dispatch::make_test_token((string) get_option('admin_email'), $candidate->type),
             'frequency' => 'both',
             'topics' => '[]',
             'status' => 'active',
             'suppressed_at' => null,
+            'is_test' => true,
         );
         $rendered = Dehub_NL2_Renderer::render(
             $candidate->type,
             self::payload_of($candidate),
             $preview_subscriber,
             $candidate->subject,
-            $candidate->preheader
+            $candidate->preheader,
+            array(),
+            array('candidate_id' => (int) $candidate->id)
         );
         if (is_wp_error($rendered)) {
             self::transition($candidate, 'blocked', array('block_reason' => $rendered->get_error_message()));
@@ -517,7 +590,7 @@ class Dehub_NL2_Candidates
                 }
                 $items[] = array(
                     'title' => html_entity_decode(wp_strip_all_tags(get_the_title($post)), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
-                    'url' => Dehub_NL2_Settings::public_site() . '/articles/' . $post->post_name,
+                    'url' => Dehub_NL2_Settings::public_site() . '/articles/' . $post->post_name . '/',
                     'item_key' => 'article-' . $post->post_name,
                 );
             }
@@ -526,12 +599,12 @@ class Dehub_NL2_Candidates
             return new WP_Error('dehub_nl2_friday_skip', 'Only ' . count($items) . ' items this week; below the 3-item minimum, week skipped');
         }
         $issue = (int) Dehub_NL2_Settings::get('issue_number') + 1;
-        $vars = array(
+        $vars = array_merge(self::payload_defaults('weekly'), array(
             'issue_number' => (string) $issue,
             'issue_date' => $friday->format('D j M Y'),
             'campaign' => 'weekly-' . $date_key,
             '_items' => $items,
-        );
+        ));
         foreach (array_slice($items, 0, 6) as $i => $item) {
             $vars['item_' . ($i + 1) . '_url'] = $item['url'];
         }
