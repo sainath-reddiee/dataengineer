@@ -102,7 +102,7 @@ const PracticeMockExamPage = () => {
 
           {m.phase === 'setup' && (
             <>
-              <header className="hub-tile !h-auto p-6 md:p-8 mb-8 !justify-start" style={{ '--hub-accent': hubVisual('practice', meta.slug).accent, '--hub-tint': hubVisual('practice', meta.slug).tint }}>
+              <header className="hub-tile hub-tile--header p-6 md:p-8 mb-8" style={{ '--hub-accent': hubVisual('practice', meta.slug).accent, '--hub-tint': hubVisual('practice', meta.slug).tint }}>
                 <div className="text-xs uppercase tracking-wider text-white/80 mb-1">
                   {isSkill ? `Skill drill · ${meta.provider}` : `${meta.provider} · ${meta.examCode}`}
                 </div>
@@ -128,7 +128,7 @@ const PracticeMockExamPage = () => {
                     {m.saved.expired ? ' Open it to see the score for what you answered.' : ' The clock kept running while you were away.'}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-3">
-                    <button type="button" disabled={starting} onClick={resumeWithLoad} className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-medium">
+                    <button type="button" disabled={starting} onClick={resumeWithLoad} className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-[#161411] font-medium">
                       {m.saved.expired ? 'See the result' : 'Resume'}
                     </button>
                     <button type="button" onClick={m.discardSaved} className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">
@@ -158,7 +158,7 @@ const PracticeMockExamPage = () => {
                     <button
                       type="button"
                       onClick={() => { const len = pendingLength; setPendingLength(null); startWithLoad(len); }}
-                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium"
+                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#161411] font-medium"
                     >
                       Discard and start new
                     </button>
@@ -391,7 +391,7 @@ const PracticeMockExamPage = () => {
                   </button>
                 )}
                 {wrongIds.length > 0 && (
-                  <button type="button" onClick={() => startWithLoad('retake', { onlyIds: wrongIds })} className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium">
+                  <button type="button" onClick={() => startWithLoad('retake', { onlyIds: wrongIds })} className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#161411] font-medium">
                     Retake the {wrongIds.length} wrong
                   </button>
                 )}

@@ -232,7 +232,7 @@ const PracticeQuizPage = () => {
           {/* MODE SELECTION */}
           {!mode && (
             <>
-              <header className="hub-tile !h-auto p-6 md:p-8 mb-8 !justify-start" style={{ '--hub-accent': hubVisual('practice', meta.slug).accent, '--hub-tint': hubVisual('practice', meta.slug).tint }}>
+              <header className="hub-tile hub-tile--header p-6 md:p-8 mb-8" style={{ '--hub-accent': hubVisual('practice', meta.slug).accent, '--hub-tint': hubVisual('practice', meta.slug).tint }}>
                 <div className="flex items-start gap-4">
                   <div className="bg-white/10 p-3 rounded-lg">
                     <Icon name={meta.icon} className="w-8 h-8 text-white" />
@@ -604,7 +604,7 @@ const PracticeQuizPage = () => {
                       setReviewFilter('wrong');
                       startAfterLoad();
                     }}
-                    className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-medium"
+                    className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#161411] font-medium"
                   >
                     Retry the {wrongIds.length} wrong
                   </button>
