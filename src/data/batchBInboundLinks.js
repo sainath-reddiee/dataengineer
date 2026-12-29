@@ -413,6 +413,91 @@ for (const [source, links] of Object.entries(DICTIONARY_BATCH1_LINKS)) {
   BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
 }
 
+
+// Dictionary Wave 1 Batch 2 inbound (29 Dec 2026): one existing
+// article/how-to/tool/cheatsheet/practice source per new term (311 total).
+export const DICT2_LINKS = {
+  "/articles/data-quarantine-pattern-runbook-snowflake-dbt/": [
+    { row: "DICT2-01", href: "/technical-dictionary/quarantine-table/", anchor: "quarantine table in plain English \u2014 park bad rows, keep the load moving" },
+  ],
+  "/tools/retention-purge-sql-generator/": [
+    { row: "DICT2-02", href: "/technical-dictionary/data-retention-policy/", anchor: "data retention policy in plain English \u2014 how long data lives, and when it must go" },
+  ],
+  "/articles/snowflake-cost-optimization-techniques-2026/": [
+    { row: "DICT2-03", href: "/technical-dictionary/idle-compute/", anchor: "idle compute in plain English \u2014 paying for a warehouse that is doing nothing" },
+  ],
+  "/articles/snowflake-clustering-keys-micro-partitions-pruning-guide/": [
+    { row: "DICT2-04", href: "/technical-dictionary/micro-partition/", anchor: "micro-partition in plain English \u2014 Snowflake's labelled crates and pruning" },
+  ],
+  "/articles/kafka-schema-registry-avro-schema-evolution-compatibility/": [
+    { row: "DICT2-05", href: "/technical-dictionary/schema-registry/", anchor: "schema registry in plain English \u2014 one contract every producer must pass" },
+  ],
+  "/how-to/how-to-configure-retries-and-backoff-in-airflow/": [
+    { row: "DICT2-06", href: "/technical-dictionary/exponential-backoff-and-jitter/", anchor: "exponential backoff and jitter in plain English \u2014 retry slower, and never in lockstep" },
+  ],
+  "/how-to/how-to-generate-a-date-spine-in-snowflake/": [
+    { row: "DICT2-07", href: "/technical-dictionary/date-spine/", anchor: "date spine in plain English \u2014 the calendar table behind zero-filled reporting" },
+  ],
+  "/articles/snowflake-cost-showback-chargeback-teams/": [
+    { row: "DICT2-08", href: "/technical-dictionary/cost-attribution/", anchor: "cost attribution in plain English \u2014 which team, model, or dashboard spent the credits" },
+  ],
+  "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/": [
+    { row: "DICT2-09", href: "/technical-dictionary/resource-monitor/", anchor: "resource monitor in plain English \u2014 Snowflake's credit tripwire" },
+  ],
+  "/articles/kafka-to-snowflake-connector-snowpipe-streaming-exactly-once/": [
+    { row: "DICT2-10", href: "/technical-dictionary/delivery-semantics/", anchor: "delivery semantics in plain English \u2014 at-most-once, at-least-once, exactly-once" },
+  ],
+  "/articles/apache-iceberg-production-compaction-snapshots-partition-evolution/": [
+    { row: "DICT2-11", href: "/technical-dictionary/small-files-problem/", anchor: "small files problem in plain English \u2014 why thousands of tiny files slow every scan" },
+  ],
+  "/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/": [
+    { row: "DICT2-12", href: "/technical-dictionary/llm-as-judge/", anchor: "LLM-as-judge in plain English \u2014 a model grading another model's answers" },
+  ],
+  "/articles/cortex-agents-evaluation-guardrails-production/": [
+    { row: "DICT2-13", href: "/technical-dictionary/red-teaming/", anchor: "red teaming in plain English \u2014 attacking your own AI before someone else does" },
+    { row: "DICT2-15", href: "/technical-dictionary/llmops/", anchor: "LLMOps in plain English \u2014 running language models like production software" },
+  ],
+  "/articles/schema-drift-data-pipelines-guide/": [
+    { row: "DICT2-14", href: "/technical-dictionary/model-drift/", anchor: "model drift in plain English \u2014 when the world moves and the model does not" },
+  ],
+  "/articles/snowflake-cortex-ai-hidden-token-costs/": [
+    { row: "DICT2-16", href: "/technical-dictionary/byok/", anchor: "BYOK in plain English \u2014 bring your own key, keep control of cost and access" },
+  ],
+  "/articles/llm-data-pipelines-chunking-embeddings-metadata/": [
+    { row: "DICT2-17", href: "/technical-dictionary/context-engineering/", anchor: "context engineering in plain English \u2014 choosing what the model gets to see" },
+  ],
+  "/practice/system-design-decisions/q/feature-store-for-ml-models/": [
+    { row: "DICT2-18", href: "/technical-dictionary/feature-store/", anchor: "feature store in plain English \u2014 one definition of a feature, served everywhere" },
+  ],
+  "/articles/vector-search-snowflake-embeddings-similarity/": [
+    { row: "DICT2-19", href: "/technical-dictionary/semantic-search/", anchor: "semantic search in plain English \u2014 searching by meaning, not keywords" },
+  ],
+  "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/": [
+    { row: "DICT2-20", href: "/technical-dictionary/scope-creep/", anchor: "scope creep in plain English \u2014 the job quietly becoming a bigger job" },
+    { row: "DICT2-21", href: "/technical-dictionary/acceptance-criteria/", anchor: "acceptance criteria in plain English \u2014 what done actually means, in writing" },
+    { row: "DICT2-22", href: "/technical-dictionary/uat-and-sign-off/", anchor: "UAT and sign-off in plain English \u2014 the business checks it before it counts" },
+    { row: "DICT2-27", href: "/technical-dictionary/mvp-vs-poc-vs-pilot/", anchor: "MVP vs POC vs pilot in plain English \u2014 three different questions, three different builds" },
+  ],
+  "/articles/data-pipeline-incident-runbook-triage-communication-recovery/": [
+    { row: "DICT2-23", href: "/technical-dictionary/postmortem/", anchor: "postmortem in plain English \u2014 what broke, why, and what changes next" },
+    { row: "DICT2-25", href: "/technical-dictionary/runbook/", anchor: "runbook in plain English \u2014 the 3 a.m. checklist that already knows the fix" },
+    { row: "DICT2-26", href: "/technical-dictionary/incident-severity/", anchor: "incident severity in plain English \u2014 Sev1, Sev2, and what each one demands" },
+  ],
+  "/articles/on-call-data-pipeline-rotation-runbooks-alerts/": [
+    { row: "DICT2-24", href: "/technical-dictionary/on-call/", anchor: "on-call in plain English \u2014 who gets paged, and what makes it survivable" },
+  ],
+  "/articles/great-expectations-vs-sodacl-data-quality-comparison/": [
+    { row: "DICT2-28", href: "/technical-dictionary/build-vs-buy/", anchor: "build vs buy in plain English \u2014 the honest cost on both sides" },
+  ],
+  "/articles/stakeholder-communication-data-team-trust-updates/": [
+    { row: "DICT2-29", href: "/technical-dictionary/stakeholder/", anchor: "stakeholder in plain English \u2014 everyone the work can help or hurt" },
+    { row: "DICT2-30", href: "/technical-dictionary/ad-hoc-request/", anchor: "ad-hoc request in plain English \u2014 the one-off ask that eats the roadmap" },
+  ],
+};
+for (const [source, links] of Object.entries(DICT2_LINKS)) {
+  BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
+}
+
 /** No rows held: H8/H9 landed with the AC3 integration (24 Dec 2026). */
 export const BATCH_B_HELD_ROWS = [];
 
