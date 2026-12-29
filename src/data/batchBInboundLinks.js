@@ -313,6 +313,106 @@ for (const [source, links] of Object.entries(STRIKING_F_LINKS)) {
   BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
 }
 
+
+// Dictionary Wave 1 Batch 1 (29 Dec 2026): one inbound link per new
+// term from an article/practice/tool page (D1-D30, targets verified
+// live 200 before publish; anchors analogy-first descriptive).
+export const DICTIONARY_BATCH1_LINKS = {
+  "/practice/airflow-fundamentals/q/data-interval-not-datetime-now/": [
+    { row: 'D1', href: "/technical-dictionary/airflow-logical-date/", anchor: "Airflow logical date — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/": [
+    { row: 'D2', href: "/technical-dictionary/api-pagination/", anchor: "API pagination — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/kafka-fundamentals/q/consumer-backpressure-with-pause-and-resume/": [
+    { row: 'D3', href: "/technical-dictionary/backpressure/", anchor: "Backpressure — analogy-first in the Technical Dictionary" },
+  ],
+  "/tools/dbt-manifest-lineage-viewer/": [
+    { row: 'D4', href: "/technical-dictionary/blast-radius/", anchor: "Blast radius — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/dbt-analytics-engineer/q/ist-utc-business-date-food-delivery/": [
+    { row: 'D5', href: "/technical-dictionary/business-date-vs-load-date/", anchor: "Business date vs load date — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/llm-data-pipelines-chunking-embeddings-metadata/": [
+    { row: 'D6', href: "/technical-dictionary/chunking/", anchor: "Chunking — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/sql-de/q/select-star-columnar-cost/": [
+    { row: 'D7', href: "/technical-dictionary/columnar-storage/", anchor: "Columnar storage — analogy-first in the Technical Dictionary" },
+  ],
+  "/tools/kafka-consumer-lag-calculator/": [
+    { row: 'D8', href: "/technical-dictionary/consumer-lag/", anchor: "Consumer lag — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/snowflake-cortex-ai-hidden-token-costs/": [
+    { row: 'D9', href: "/technical-dictionary/cost-per-token/", anchor: "Cost per token — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/data-quality-observability-sodacl-trends-slos-alert-fatigue/": [
+    { row: 'D10', href: "/technical-dictionary/data-observability/", anchor: "Data observability — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/kafka-fundamentals/q/kafka-connect-dlq-and-error-tolerance/": [
+    { row: 'D11', href: "/technical-dictionary/dead-letter-queue/", anchor: "Dead letter queue (DLQ) — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/": [
+    { row: 'D12', href: "/technical-dictionary/design-doc/", anchor: "Design doc (RFC) — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/": [
+    { row: 'D13', href: "/technical-dictionary/dimensional-modeling/", anchor: "Dimensional modeling — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/spark-structured-streaming-watermarks-late-data-state/": [
+    { row: 'D14', href: "/technical-dictionary/event-time/", anchor: "Event time — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/": [
+    { row: 'D15', href: "/technical-dictionary/finops/", anchor: "FinOps — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/": [
+    { row: 'D16', href: "/technical-dictionary/golden-dataset/", anchor: "Golden dataset — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/snowpro-genai/q/rag-citations/": [
+    { row: 'D17', href: "/technical-dictionary/grounding/", anchor: "Grounding — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/cortex-agents-evaluation-guardrails-production/": [
+    { row: 'D18', href: "/technical-dictionary/human-in-the-loop/", anchor: "Human-in-the-loop (HITL) — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/vector-search-snowflake-embeddings-similarity/": [
+    { row: 'D19', href: "/technical-dictionary/hybrid-search/", anchor: "Hybrid search — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/": [
+    { row: 'D20', href: "/technical-dictionary/join-fan-out/", anchor: "Join fan-out — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/why-llms-give-different-answers/": [
+    { row: 'D21', href: "/technical-dictionary/llm/", anchor: "LLM (large language model) — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/what-is-oltp-online-transaction-processing/": [
+    { row: 'D22', href: "/technical-dictionary/oltp-vs-olap/", anchor: "OLTP vs OLAP — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/snowpro-genai/q/rag-prompt-templates/": [
+    { row: 'D23', href: "/technical-dictionary/prompt-engineering/", anchor: "Prompt engineering — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/snowflake-rbac-least-privilege-small-data-team-audit/": [
+    { row: 'D24', href: "/technical-dictionary/rbac/", anchor: "RBAC — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/rag-retrieval-augumented-generation-production-guide/": [
+    { row: 'D25', href: "/technical-dictionary/reranking/", anchor: "Reranking — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/data-pipeline-incident-runbook-triage-communication-recovery/": [
+    { row: 'D26', href: "/technical-dictionary/root-cause-analysis/", anchor: "Root cause analysis (RCA) — analogy-first in the Technical Dictionary" },
+  ],
+  "/articles/cdc-into-snowflake-streams-merge-deletes-replay/": [
+    { row: 'D27', href: "/technical-dictionary/soft-delete-vs-hard-delete/", anchor: "Soft delete vs hard delete — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/snowpro-genai/q/structured-output-still-needs-schema-validation/": [
+    { row: 'D28', href: "/technical-dictionary/structured-output/", anchor: "Structured output — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/python-de/q/timezone-aware-datetimes-and-dst/": [
+    { row: 'D29', href: "/technical-dictionary/timezone-conversion-utc/", anchor: "Timezone conversion (UTC) — analogy-first in the Technical Dictionary" },
+  ],
+  "/practice/databricks-de/q/delta-merge-upsert/": [
+    { row: 'D30', href: "/technical-dictionary/upsert/", anchor: "Upsert — analogy-first in the Technical Dictionary" },
+  ],
+};
+for (const [source, links] of Object.entries(DICTIONARY_BATCH1_LINKS)) {
+  BATCH_B_LINKS[source] = [...(BATCH_B_LINKS[source] || []), ...links];
+}
+
 /** No rows held: H8/H9 landed with the AC3 integration (24 Dec 2026). */
 export const BATCH_B_HELD_ROWS = [];
 

@@ -22,6 +22,8 @@ export const TECHNICAL_DICTIONARY_SHELVES = [
   { id: 'quality-governance-orchestration', name: 'Quality, governance & orchestration', blurb: 'Trusting data, controlling it, and running it on time.' },
   { id: 'snowflake-dbt-airflow', name: 'Snowflake, dbt & Airflow', blurb: 'The named tools, in plain words.' },
   { id: 'aws-bi', name: 'AWS & BI', blurb: 'Cloud services and the numbers businesses watch.' },
+  { id: 'llm-apps-evals-mlops', name: 'LLM apps, evals & MLOps', blurb: 'Building with models, proving they work, keeping them honest.' },
+  { id: 'work-meetings', name: 'Work & meetings', blurb: 'The words meetings and change reviews throw at you, translated.' },
 ];
 
 // Cream-cute card pastels (design A), cycled by position on the shelf.

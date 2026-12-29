@@ -84,9 +84,11 @@ const SECTION_BASE = {
 // 8.4 KB; caps trimmed again (excerpt 68->64, headings 82->78).
 // Technical Dictionary +150 (28 Dec 2026): 150 more docs took headroom to
 // 1.6 KB; caps trimmed again (excerpt 64->56, headings 78->70).
+// Dictionary Wave1 Batch1 (29 Dec 2026): 30 more docs took headroom to
+// 8.1 KB; caps trimmed again (excerpt 56->52, headings 70->66).
 const CAPS = {
-  excerpt: 56,
-  headings: 70,
+  excerpt: 52,
+  headings: 66,
   keywords: 56,
   bodyTokens: 10,
 };

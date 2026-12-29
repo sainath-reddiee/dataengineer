@@ -70,6 +70,16 @@
       "id": "aws-bi",
       "name": "AWS & BI",
       "blurb": "Cloud services and the numbers businesses watch."
+    },
+    {
+      "id": "llm-apps-evals-mlops",
+      "name": "LLM apps, evals & MLOps",
+      "blurb": "Building with models, proving they work, keeping them honest."
+    },
+    {
+      "id": "work-meetings",
+      "name": "Work & meetings",
+      "blurb": "The words meetings and change reviews throw at you, translated."
     }
   ],
   "terms": [
@@ -428,6 +438,55 @@
       "illustrationAlt": "Busy restaurant service pass with a chef plating dish after dish, blank order tickets streaming on a rail, servers carrying finished plates away."
     },
     {
+      "slug": "llm",
+      "title": "LLM (large language model)",
+      "shelf": "ai-agents",
+      "status": "published",
+      "aliases": [
+        "large language model"
+      ],
+      "fullForm": "Large language model",
+      "pronunciation": null,
+      "tldr": "A model trained on huge amounts of text to predict what words come next, which — at scale — lets it draft, summarise, classify, extract, and write code in response to instructions.",
+      "analogy": "Think of a very well-read new joiner who has skimmed most of the public internet and your industry's textbooks, but has never worked at your company. Ask a question and they answer fluently, in the right shape — they have seen thousands like it. Give them your runbook, schema, and worked examples, and they get sharper. That fluency-from-reading is the LLM; everything you bolt around it — retrieval, tools, checks — is the onboarding. Where the picture breaks: A human joiner knows when they are guessing and can go and check. An LLM generates the most plausible continuation, not a verified fact, and it sounds equally confident either way. It also has no memory between calls unless you supply it, and no understanding of your tables unless you put them in front of it.",
+      "howItWorks": "Training adjusts billions of numerical weights so the model gets good at predicting the next token — a word-piece — given everything before it. At use time (inference), you send a prompt in a context window and the model generates tokens one at a time. Temperature controls how adventurous that sampling is. The model itself does not browse, query, or remember; applications do that and feed results back in as more context.",
+      "deExample": "You wire an LLM into a pipeline to classify support tickets into twelve categories and extract the order ID. The demo works beautifully. In production, 4% of tickets come back with a category you never defined, a few order IDs are invented, and a long ticket blows past the context you budgeted. That is a fluent joiner without onboarding: no constrained format, no validation against the orders table, no eval set for model updates.",
+      "confusion": "Never treat fluent output as verified output. Constrain the format, validate values against your own data, keep a golden dataset to re-test after model or prompt changes, and log prompts, outputs, and cost per call. Also separate the model from the system: most production failures blamed on \"the LLM\" are actually retrieval, prompting, or missing guardrails around it.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/why-llms-give-different-answers/",
+          "kind": "article"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/why-larger-llms-give-wrong-answers-in-production/",
+          "kind": "article"
+        },
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/llm-gateway/",
+          "kind": "glossary"
+        }
+      ],
+      "related": [
+        "token",
+        "context-window",
+        "inference",
+        "hallucination",
+        "prompt-engineering",
+        "structured-output",
+        "grounding"
+      ],
+      "illustration": "/technical-dictionary/llm-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/llm-hero-real-v1-640.webp 640w, /technical-dictionary/llm-hero-real-v1-960.webp 960w, /technical-dictionary/llm-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "People reading and studying at long tables in a grand old library."
+    },
+    {
       "slug": "mcp",
       "title": "MCP",
       "shelf": "ai-agents",
@@ -557,6 +616,43 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/prompt-caching-hero-real-v1-640.webp 640w, /technical-dictionary/prompt-caching-hero-real-v1-960.webp 960w, /technical-dictionary/prompt-caching-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "A barista hands a regular customer their usual coffee already prepared on a tray, while a queue of new customers waits behind the counter."
+    },
+    {
+      "slug": "prompt-engineering",
+      "title": "Prompt engineering",
+      "shelf": "ai-agents",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Writing the instructions, context, and examples you give a model so its output is reliably useful — treated as an engineering artifact you test and version, not a magic phrase you hunt for.",
+      "analogy": "It is writing a brief for a capable contractor who is fast, literal, and has no access to your head. \"Summarise the tickets\" gets you a paragraph. A good brief says who it is for, what counts as urgent, the exact fields, two good examples, and what to do when information is missing. The contractor did not get smarter — the brief got clearer. Where the picture breaks: A contractor asks clarifying questions and pushes back on a contradictory brief. A model usually just complies, filling gaps with plausible inventions. And small wording changes can shift model behaviour in ways no human would, which is why prompts need tests, not just good intentions.",
+      "howItWorks": "A production prompt is usually assembled from parts: a system prompt setting role and rules, the task instruction, retrieved context, few-shot examples showing the desired pattern, and an output format specification. Prompt engineering is iterating on those parts against real cases, measuring on an eval set, and keeping the version that wins. Techniques that recur: be explicit about constraints, show don't just tell, ask for structured output, and give the model an escape hatch (\"if not in the sources, say so\") instead of forcing an answer.",
+      "deExample": "Your dbt documentation assistant keeps inventing column descriptions for models it has never seen. The fix is rarely a cleverer adjective. You tighten the brief: answer only from the retrieved model SQL and YAML, cite the file, return \"not documented\" when the context is empty, and you add two examples — one documented column, one correctly refused. Hallucinated descriptions drop, and a golden dataset of fifty questions proves the new prompt is better, not merely newer.",
+      "confusion": "A prompt tuned on three hand-picked examples is a demo, not engineering. Test on representative and adversarial cases, version prompts like code, and re-run evals when the model changes — a prompt that was perfect on last quarter's model can quietly degrade. Also watch the boundary with prompt injection: user or retrieved text inside your prompt is data, not instruction, and should be fenced and treated that way.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/snowpro-genai/q/rag-prompt-templates/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "system-prompt",
+        "prompt-injection",
+        "prompt-caching",
+        "llm",
+        "structured-output",
+        "golden-dataset",
+        "grounding"
+      ],
+      "illustration": "/technical-dictionary/prompt-engineering-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/prompt-engineering-hero-real-v1-640.webp 640w, /technical-dictionary/prompt-engineering-hero-real-v1-960.webp 960w, /technical-dictionary/prompt-engineering-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Two actors rehearsing a scene on a theatre stage, one holding a script."
     },
     {
       "slug": "prompt-injection",
@@ -1003,6 +1099,53 @@
       "illustrationSrcSet": "/technical-dictionary/api-hero-real-v1-640.webp 640w, /technical-dictionary/api-hero-real-v1-960.webp 960w, /technical-dictionary/api-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "A busy post-office parcel counter: customers hand standard-form parcels across the counter and receive receipts, while sorting shelves fill the room behind the clerks.",
       "illustrativeScenario": true
+    },
+    {
+      "slug": "api-pagination",
+      "title": "API pagination",
+      "shelf": "web-apis",
+      "status": "published",
+      "aliases": [
+        "cursor pagination",
+        "offset pagination"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "An API handing you a large result set in slices — page 1, page 2, or a cursor pointing at the next slice — instead of dumping every record in one response.",
+      "analogy": "Asking a librarian for every book about trains and getting one shelf trolley at a time, with a slip saying where the next trolley starts. You do not need the whole library in your arms; you need a reliable way to keep asking until the librarian says there is no next trolley. Offset pagination is 'skip the first 200, give me 100'; cursor pagination is 'start after this exact bookmark.' Where the picture breaks: Books on a shelf mostly stay put while you browse. API data does not. Rows are inserted, updated, and deleted between your calls, so offset pages can repeat or skip records as the list shifts underneath you. A cursor anchored to a stable, unique sort key drifts far less — which is why serious ingestion prefers it.",
+      "howItWorks": "Each response carries a page of records plus a continuation signal: a next link, a next_cursor token, or a total count you page against with limit and offset. Your loader loops, persisting the cursor or page number after each successful batch, and stops only when the signal says done — an empty page or a null cursor, not when a page happens to be short. Page size is a trade-off: too small and you make thousands of calls into a rate limit; too large and one timeout loses more work and the API may cap it anyway.",
+      "deExample": "You ingest 2.4 million orders from a SaaS API at 500 per call. Halfway through, the token expires, then a deploy restarts your worker. Because you checkpointed the cursor after each committed page, the rerun resumes near order 1.2 million instead of page one — and your upsert key absorbs the handful of records replayed at the seam.",
+      "confusion": "Never assume page one is the dataset, and never stop at the first short page unless the API contract says that means the end. Sort order must be deterministic — paging an unsorted list is paging a shuffled deck. Respect rate limits with backoff, and log pages fetched versus the API's reported total; a silent gap here becomes a finance reconciliation argument three weeks later.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/python-api-ingestion-snowflake-pagination-retries-idempotent-loads/",
+          "kind": "article"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/python-de/q/cursor-pagination-stable-under-inserts/",
+          "kind": "practice"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/python-de/q/pagination-checkpoint-after-page-commit/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "api",
+        "rest-api",
+        "rate-limit",
+        "data-ingestion"
+      ],
+      "illustration": "/technical-dictionary/api-pagination-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/api-pagination-hero-real-v1-640.webp 640w, /technical-dictionary/api-pagination-hero-real-v1-960.webp 960w, /technical-dictionary/api-pagination-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A woman handing an archive box across a desk to a man in a card-catalogue records room."
     },
     {
       "slug": "cookie",
@@ -3370,6 +3513,41 @@
       "illustrationAlt": "Sacks of grain queued at a mill door at dawn as the miller starts the day's single run, with one damp sack pulled aside and flour bins filling beyond the millstones."
     },
     {
+      "slug": "business-date-vs-load-date",
+      "title": "Business date vs load date",
+      "shelf": "pipelines-ingestion",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "The business date is the day a record belongs to in the real world — the order date, the trading day; the load date is merely when your pipeline happened to ingest it. Reports must group by the first and audit by the second.",
+      "analogy": "A shopkeeper's ledger. Monday's sales written up on Wednesday, because Tuesday was a festival and the shop was shut, still belong on Monday's page. If she files them under Wednesday because that is when the pen moved, Monday looks like a disaster and Wednesday looks like a miracle, and neither is true. Load date is when the pen moved; business date is which page the sale belongs on. Where the picture breaks: Ledger entries are written once, by one person, in order. Pipeline records arrive late, out of order, and corrected: a Monday order refunded on Friday, a backfill replaying last month today. So a table needs both dates, kept separate forever — collapsing them into one date column destroys the ability to explain either number.",
+      "howItWorks": "Stamp every row at ingestion with load timestamp and batch id for lineage and freshness checks. Carry the source's business or event date as its own column, in the business's timezone, and partition and report on that. Daily jobs then process 'business date = yesterday' explicitly, so a rerun or backfill targets a named day rather than 'whatever arrived since midnight', and late records land in their true day with the load stamp proving when you learned about them.",
+      "deExample": "Orders placed 11:40 p.m. IST on 31 March sync after midnight, so a load-date report books them into April. Finance closes March short, April opens inflated, and the quarter boundary makes it a board-level question. Grouping by business date in IST puts each order in its real month; the load timestamp still shows why the March number moved on 2 April.",
+      "confusion": "The classic bug is one ambiguous created_date that is business time for some sources and load time for others. Name columns honestly — order_date, loaded_at — and never let a dashboard filter on load date while calling it sales. When a number changes after close, both dates together are how you answer 'what changed, and when did we know?'",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/dbt-analytics-engineer/q/ist-utc-business-date-food-delivery/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "late-arriving-data",
+        "watermark",
+        "incremental-load",
+        "date-trunc",
+        "airflow-logical-date"
+      ],
+      "illustration": "/technical-dictionary/business-date-vs-load-date-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/business-date-vs-load-date-hero-real-v1-640.webp 640w, /technical-dictionary/business-date-vs-load-date-hero-real-v1-960.webp 960w, /technical-dictionary/business-date-vs-load-date-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Crates of bread outside a bakery while a man carries another crate toward the shop."
+    },
+    {
       "slug": "change-data-capture",
       "title": "Change data capture (CDC)",
       "shelf": "pipelines-ingestion",
@@ -3490,6 +3668,53 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/data-ingestion-hero-real-v1-640.webp 640w, /technical-dictionary/data-ingestion-hero-real-v1-960.webp 960w, /technical-dictionary/data-ingestion-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "Aerial view of a harbour where fishing boats, a ferry and a barge unload unlike crates onto one quay, dockworkers stacking them unopened by boat while one pile goes uncounted."
+    },
+    {
+      "slug": "dead-letter-queue",
+      "title": "Dead letter queue (DLQ)",
+      "shelf": "pipelines-ingestion",
+      "status": "published",
+      "aliases": [
+        "DLQ"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "A holding queue where messages or records that repeatedly fail processing are parked — with their error attached — instead of blocking the pipeline or vanishing silently.",
+      "analogy": "The undeliverable-mail cage at a sorting office. Most letters flow through; the one with a torn address and no postcode does not stop the whole conveyor, and nobody throws it in a bin either. It goes in the cage, labelled with why it failed, for a human to inspect, fix, and re-send. A DLQ is that cage for poison records: the malformed JSON, the order referencing a deleted customer, the amount sent as the word 'free'. Where the picture breaks: Paper letters wait patiently and unchanged. Parked records age: the customer they reference may be created tomorrow, or the bug that rejected them gets fixed next sprint. A DLQ nobody drains is just a slower bin, and replaying it blindly after a schema change can re-poison the target. The cage needs an owner, an alarm on its depth, and a replay procedure.",
+      "howItWorks": "After a configured number of failed attempts, the consumer routes the record to the DLQ with metadata: original payload, error, attempt count, first-seen time. The main flow keeps moving. Operators inspect patterns — one bad record is noise, ten thousand with the same error is a producer deploy — fix the cause, then replay from the DLQ through the same validation path, never by hand-editing the target table.",
+      "deExample": "Your Kafka-to-Snowflake loader hits events where amount arrives as a string with a currency symbol after a mobile release. Without a DLQ, one poison event stalls the partition and freshness SLA burns. With one, 99.9% of payments land on time, the bad slice sits quarantined with its error, and you replay it after the parser fix — with counts proving nothing was lost.",
+      "confusion": "A DLQ is not error handling by itself; it is error postponement with evidence. Alert on DLQ depth and age, cap its retention so personal data does not live forever in a side queue, and never let 'sent to DLQ' count as success in reconciliation. If the same record fails replay twice, the fix was not a fix.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/dead-letter-queue/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/kafka-fundamentals/q/kafka-connect-dlq-and-error-tolerance/",
+          "kind": "practice"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/aws-de-associate/q/sqs-dlq/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "queue",
+        "retry-policy",
+        "data-quality-check",
+        "pipeline",
+        "consumer-lag"
+      ],
+      "illustration": "/technical-dictionary/dead-letter-queue-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/dead-letter-queue-hero-real-v1-640.webp 640w, /technical-dictionary/dead-letter-queue-hero-real-v1-960.webp 960w, /technical-dictionary/dead-letter-queue-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A wire cage full of parcels beside sorting tables in a parcel depot."
     },
     {
       "slug": "deduplication",
@@ -3911,6 +4136,45 @@
       "illustrationAlt": "Cutaway of an ice-core archive freezer with untouched cores racked in tubes, a scientist shaving a sample from one core while another core thaws on the bench."
     },
     {
+      "slug": "soft-delete-vs-hard-delete",
+      "title": "Soft delete vs hard delete",
+      "shelf": "pipelines-ingestion",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "A hard delete removes the row for good; a soft delete keeps the row and stamps it deleted — is_deleted or deleted_at — so history, audit, and downstream reconciliation still have something to point at.",
+      "analogy": "Crossing a name out of a guest list in pencil versus tearing the page out of the notebook. The crossed-out name still answers 'was she invited, and when was she removed?' The torn page answers nothing, and anyone who copied the list earlier now disagrees with you and neither of you can prove why. Warehouses live on that proof. Where the picture breaks: A notebook has one copy. Your data has many: source, raw layer, dimensions, marts, exports, backups. Soft-deleting in one place while a mart still counts the row is not a delete at all, and a legal erasure request does not accept 'we flagged it' — personal data sometimes must actually go, flag or no flag.",
+      "howItWorks": "Sources that soft-delete emit an update you can capture: the row arrives with deleted_at set, and your merge marks it inactive, ends its SCD Type 2 validity, or filters it from gold while keeping it in silver. Hard deletes are invisible to incremental loads — the row simply stops appearing — so you need CDC delete events, periodic full-snapshot anti-joins, or tombstone records to notice at all. That invisibility is why warehouse counts drift above source counts.",
+      "deExample": "A CRM hard-deletes merged duplicate accounts. Your nightly incremental load never sees a delete, so the warehouse keeps 40,000 phantom customers and marketing mails people who no longer exist. Switching the feed to CDC with delete events — or reconciling against a weekly full extract — finally lets the dimension close those rows instead of immortalising them.",
+      "confusion": "Decide per table, in writing: who may hard-delete, how deletes propagate, and what 'deleted' means in every layer a dashboard touches. Test the delete path explicitly; it is the least-tested branch in most pipelines. And keep soft-deleted personal data on a retention clock — a flag is not a privacy strategy.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/dimensional-modeling/q/soft-delete-versus-hard-delete-in-dimensions/",
+          "kind": "practice"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/cdc-into-snowflake-streams-merge-deletes-replay/",
+          "kind": "article"
+        }
+      ],
+      "related": [
+        "change-data-capture",
+        "scd-type-2",
+        "deduplication",
+        "upsert"
+      ],
+      "illustration": "/technical-dictionary/soft-delete-vs-hard-delete-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/soft-delete-vs-hard-delete-hero-real-v1-640.webp 640w, /technical-dictionary/soft-delete-vs-hard-delete-hero-real-v1-960.webp 960w, /technical-dictionary/soft-delete-vs-hard-delete-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A paper shredder beside an open notebook on a desk, shredded strips below."
+    },
+    {
       "slug": "source-system",
       "title": "Source system",
       "shelf": "pipelines-ingestion",
@@ -4013,6 +4277,52 @@
       "illustrationAlt": "Aerial view of a tram network at rush hour with trams moving continuously through junctions, signals changing as they pass and two trams bunched at one junction."
     },
     {
+      "slug": "upsert",
+      "title": "Upsert",
+      "shelf": "pipelines-ingestion",
+      "status": "published",
+      "aliases": [
+        "merge"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Insert-or-update as one operation: if a row with this key exists, update it; if not, insert it — the verb that makes re-running a load safe instead of duplicative.",
+      "analogy": "Updating a contacts book. When Priya gets a new number, you do not add a second Priya on a fresh page and hope future-you picks the right one. You find her entry and overwrite the number; if she is not in the book yet, you add her. The name is the key, and the book holds exactly one current truth per person. Where the picture breaks: A contacts book has one writer and forgiving stakes. Pipelines have concurrent loads, late corrections, and keys that turn out not to be unique. An upsert is only as correct as its match key and its rule for which version wins — merge on a non-unique key and one source row can update five targets, or error out mid-load.",
+      "howItWorks": "In SQL this is usually MERGE INTO target USING source ON key WHEN MATCHED THEN UPDATE WHEN NOT MATCHED THEN INSERT, or a dialect's INSERT ... ON CONFLICT DO UPDATE. dbt incremental models with a unique_key generate the same shape. The design questions are the key (stable business key, not a row number), the update columns (never overwrite audit fields like first-seen time), and delete handling, which plain upsert does not do.",
+      "deExample": "Your hourly orders load re-reads a three-day window to catch late status changes. Because it upserts on order_id, reprocessing Tuesday's orders updates their status in place instead of triplicating revenue. When the job fails and reruns, the result is identical — that idempotency is what lets you retry at 3 a.m. without a cleanup script.",
+      "confusion": "Upsert hides duplicates; it does not prevent them. If the source batch itself contains the same key twice, many engines error or pick arbitrarily — deduplicate before merging, keeping the latest by a real timestamp. And watch merge cost on huge targets: an unpruned merge scanning the whole table hourly is a warehouse bill wearing a correctness costume.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/upsert/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Try the free tool",
+          "href": "/tools/sql-merge-generator/",
+          "kind": "tool"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/databricks-de/q/delta-merge-upsert/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "merge-statement",
+        "incremental-load",
+        "idempotency",
+        "deduplication"
+      ],
+      "illustration": "/technical-dictionary/upsert-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/upsert-hero-real-v1-640.webp 640w, /technical-dictionary/upsert-hero-real-v1-960.webp 960w, /technical-dictionary/upsert-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A hotel clerk placing a card into one pigeonhole of a large wooden key wall."
+    },
+    {
       "slug": "watermark",
       "title": "Watermark",
       "shelf": "pipelines-ingestion",
@@ -4089,6 +4399,45 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/bronze-layer-hero-real-v1-640.webp 640w, /technical-dictionary/bronze-layer-hero-real-v1-960.webp 960w, /technical-dictionary/bronze-layer-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "A clerk in an evidence locker sealing a muddy bag with a blank pictorial tag, shelves of sealed bags behind her and one torn bag leaking mud on the table — raw data kept exactly as it arrived."
+    },
+    {
+      "slug": "columnar-storage",
+      "title": "Columnar storage",
+      "shelf": "warehouse-modeling",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Storing a table column by column instead of row by row, so a query reads only the columns it names — and compresses them hard, because neighbouring values in one column look alike.",
+      "analogy": "A library that shelves all the title pages together, all the chapter ones together, all the indexes together. Odd for reading one book cover to cover; brilliant for 'show me every book's publication year' — you walk to one shelf instead of opening ten thousand books. Row storage is the normal library: whole books, whole rows, everything fetched even when you wanted one fact. Where the picture breaks: Books do not get rewritten nightly. Columnar files make updates and single-row lookups awkward — changing one value can mean rewriting a whole column chunk — which is why columnar suits analytical scans and append-heavy loads, not checkout traffic. The analogy also hides compression, which is half the win.",
+      "howItWorks": "Parquet, Snowflake micro-partitions, and BigQuery all group values by column, encode them (dictionary, run-length, delta), and keep min/max statistics per chunk. A query filtering on order_date and summing amount touches two columns and skips chunks whose date range cannot match. That is partition pruning's close cousin, and why SELECT * on a wide table is a bill, not a style choice: you just ordered every shelf in the library.",
+      "deExample": "Your events table has 180 columns; the dashboard needs four. In row storage the warehouse reads entire rows to answer; columnar, it reads four narrow, well-compressed columns and the query drops from minutes and real credits to seconds. Adding a 181st column costs storage, not every existing query's runtime.",
+      "confusion": "Columnar rewards narrow, selective queries and punishes SELECT *, row-by-row updates, and tiny files that drown the engine in metadata. Watch file or partition size, cluster or sort on the columns you filter by, and remember compression ratios lie when a column is high-cardinality free text.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/columnar-storage/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/sql-de/q/select-star-columnar-cost/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "parquet",
+        "partition-pruning",
+        "query-cost",
+        "clustering"
+      ],
+      "illustration": "/technical-dictionary/columnar-storage-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/columnar-storage-hero-real-v1-640.webp 640w, /technical-dictionary/columnar-storage-hero-real-v1-960.webp 960w, /technical-dictionary/columnar-storage-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A long aisle between tall archive shelves filled with uniform boxes and files."
     },
     {
       "slug": "data-lake",
@@ -4220,6 +4569,51 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/dimension-table-hero-real-v1-640.webp 640w, /technical-dictionary/dimension-table-hero-real-v1-960.webp 960w, /technical-dictionary/dimension-table-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "A researcher in a natural-history specimen room opening drawers of birds, butterflies and shells, each with a pictorial descriptor card, beside one empty drawer — the who, what and where behind measurements."
+    },
+    {
+      "slug": "dimensional-modeling",
+      "title": "Dimensional modeling",
+      "shelf": "warehouse-modeling",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Designing warehouse tables around business questions: fact tables holding measurable events at a declared grain, dimension tables holding the descriptive context you slice those measures by.",
+      "analogy": "Organising a warehouse — the physical kind — by how people actually pick stock. Fast-moving goods near the door, everything labelled by aisle, size, and season, so any question like 'how many red mediums left this week?' is a short walk, not a treasure hunt. Dimensional modeling does that labelling for data: revenue is the stock movement; product, store, and date are the labels on the shelves. Where the picture breaks: Shelves are arranged once and goods do not change identity. Dimensions do: customers move cities, products get recategorised, hierarchies get redrawn. The model needs explicit answers — overwrite, or keep history with effective dates — and a physical shelf never has to join to itself at query time to explain last year's report.",
+      "howItWorks": "Start from the process and the grain: one row per order line, per day-account snapshot, per click. Facts carry foreign keys plus additive measures; dimensions carry attributes, often denormalised into a star so BI tools join simply and predictably. Conformed dimensions — one shared dim_date, one dim_customer — let different fact tables be compared without each team inventing its own calendar. Kimball's bus matrix is just this discipline written down before building.",
+      "deExample": "Sales asks why revenue dipped in the south region for premium products. Because fact_order_line joins cleanly to conformed dim_product, dim_store, and dim_date, the analyst slices by region, tier, and week in one query — and trusts it, because grain and keys were decided once, not re-derived in every dashboard.",
+      "confusion": "The failure mode is modeling the source system instead of the question: normalised tables copied into the warehouse, grain left vague, measures that cannot be summed sitting beside ones that can. Declare the grain in the table's documentation, test key uniqueness at that grain, and treat 'just add a column to the fact' as a design decision, not a favour.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "The production decision in Concepts",
+          "href": "/concepts/dimensional-modeling/",
+          "kind": "concept"
+        },
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/dimensional-modeling/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/dimensional-modeling-kimball-fact-dimension-bus-matrix/",
+          "kind": "article"
+        }
+      ],
+      "related": [
+        "fact-table",
+        "dimension-table",
+        "star-schema",
+        "grain",
+        "scd-type-2"
+      ],
+      "illustration": "/technical-dictionary/dimensional-modeling-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/dimensional-modeling-hero-real-v1-640.webp 640w, /technical-dictionary/dimensional-modeling-hero-real-v1-960.webp 960w, /technical-dictionary/dimensional-modeling-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A detailed architectural scale model of a campus on a table under a lamp."
     },
     {
       "slug": "effective-dating",
@@ -4492,6 +4886,53 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/natural-key-hero-real-v1-640.webp 640w, /technical-dictionary/natural-key-hero-real-v1-960.webp 960w, /technical-dictionary/natural-key-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "A village clerk at a register desk pointing between two nearly identical men in matching shawls while a third wears a different ribbon — meaningful source identifiers that repeat and drift."
+    },
+    {
+      "slug": "oltp-vs-olap",
+      "title": "OLTP vs OLAP",
+      "shelf": "warehouse-modeling",
+      "status": "published",
+      "aliases": [
+        "OLTP",
+        "OLAP"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "OLTP systems run the business transaction by transaction — place order, debit account; OLAP systems analyse the accumulated history — revenue by region by quarter. Same data, opposite workloads, different machinery.",
+      "analogy": "A bank teller versus the bank's annual-report team. The teller handles one customer at a time, needs the exact current balance instantly, and must never lose or double-count a deposit. The report team reads millions of finished transactions to find patterns and would happily wait a minute for the answer. Asking the teller to compute regional trends between customers helps nobody; asking the report team to approve your withdrawal is worse. Where the picture breaks: Real banks blur the line with read replicas and operational reporting, and modern warehouses ingest near-real-time. But the physics does not blur: row-at-a-time writes with strict consistency fight against wide scans over billions of rows, and a system tuned for one makes the other slow, expensive, or both.",
+      "howItWorks": "OLTP databases (Postgres, MySQL, Oracle) store normalised rows, index for point lookups, and optimise for many small concurrent writes with ACID guarantees. OLAP warehouses (Snowflake, BigQuery, DuckDB) store columnar, denormalised data, scan huge ranges, aggregate hard, and load in batches or micro-batches. Data flows one way — replicated or CDC-streamed from OLTP into OLAP — so analysts never lock the checkout while exploring.",
+      "deExample": "An analyst runs a year-long cohort query directly on the production orders database during a sale. It scans millions of rows, evicts the cache, and checkout latency triples. The fix is not a bigger production box; it is the same query against the warehouse replica, where scanning a year is the entire point and nobody's payment waits behind it.",
+      "confusion": "'Just query the source, it's fresher' is how incidents start. If a report matters, replicate it properly and state its freshness honestly. Conversely, do not run transactional writes against the warehouse because the data is already there — no row locks and no point-lookup indexes will make that a good afternoon.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/oltp/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/olap/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/what-is-oltp-online-transaction-processing/",
+          "kind": "article"
+        }
+      ],
+      "related": [
+        "data-warehouse",
+        "database",
+        "data-mart",
+        "columnar-storage"
+      ],
+      "illustration": "/technical-dictionary/oltp-vs-olap-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/oltp-vs-olap-hero-real-v1-640.webp 640w, /technical-dictionary/oltp-vs-olap-hero-real-v1-960.webp 960w, /technical-dictionary/oltp-vs-olap-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A split scene: customers at a bank counter on one side, a reader at a library desk on the other."
     },
     {
       "slug": "scd-type-1",
@@ -5105,6 +5546,53 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/group-by-hero-real-v1-640.webp 640w, /technical-dictionary/group-by-hero-real-v1-960.webp 960w, /technical-dictionary/group-by-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "In a laundromat a worker sorts laundry into colour piles on a long table, each pile on its own blank-dialled scale, one reading per pile."
+    },
+    {
+      "slug": "join-fan-out",
+      "title": "Join fan-out",
+      "shelf": "sql-query",
+      "status": "published",
+      "aliases": [
+        "fanout",
+        "fan-out"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "When a join matches one row to many, silently multiplying it — so sums, counts, and revenue inflate while the query still runs clean and looks plausible.",
+      "analogy": "Photocopying an invoice once for every item on it, then adding up the photocopies. A ₹10,000 order with four line items becomes four invoices totalling ₹40,000. Nobody forged anything; the copying step multiplied the header, and the total faithfully summed the copies. That is fan-out: the join duplicated the grain you meant to measure. Where the picture breaks: Paper copies are visibly copies. Fanned-out rows look like legitimate data — same order id, different item columns — so nothing in the output screams error. The result is not obviously broken, just confidently wrong, which is why fan-out survives code review and reaches the board deck.",
+      "howItWorks": "It happens whenever you join a table to a one-to-many child and then aggregate a column from the parent side, or join two many-sided tables on a shared key. The fixes are structural: aggregate the child to the parent grain before joining, join on the full key including the distinguishing column, use COUNT(DISTINCT order_id) where distinct is truly meant, or keep measures at their native grain in separate facts. Checking row counts before and after each join catches it mechanically.",
+      "deExample": "Revenue jumps 38% after someone joins orders to payments to 'add payment method'. Some orders have three payment attempts, so those orders' amounts now count three times. Finance celebrates for a day. The correction — pick the successful payment per order first, then join one-to-one — brings revenue back and the celebration with it.",
+      "confusion": "Any aggregate after a join deserves suspicion: state the grain before and after, and test that a known order appears once. DISTINCT sprinkled on top is a bandage that also hides real duplicates. If a metric moved after a join change and nobody can explain the multiplier, assume fan-out until proven innocent.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/grain-and-join-fanout-sql-duplicate-rows-metrics/",
+          "kind": "article"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/sql-de/q/fan-out-sums-header-twice/",
+          "kind": "practice"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/dimensional-modeling/q/join-cardinality-guard-before-fanout/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "join-types",
+        "grain",
+        "aggregation",
+        "group-by"
+      ],
+      "illustration": "/technical-dictionary/join-fan-out-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/join-fan-out-hero-real-v1-640.webp 640w, /technical-dictionary/join-fan-out-hero-real-v1-960.webp 960w, /technical-dictionary/join-fan-out-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A printer outputting a thick stack of printed sheets onto a desk."
     },
     {
       "slug": "join-types",
@@ -5735,6 +6223,48 @@
       "illustrationAlt": "A grain silo farm with separate compartments, one chute open pouring this month's grain while the other compartments stay closed, a row of tiny compartments crumbling at the edge."
     },
     {
+      "slug": "timezone-conversion-utc",
+      "title": "Timezone conversion (UTC)",
+      "shelf": "sql-query",
+      "status": "published",
+      "aliases": [
+        "UTC conversion",
+        "timezone"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Storing timestamps in UTC and converting to a local timezone only for display or business-day grouping — because an instant is universal, but 'which day was it?' depends on where you stand.",
+      "analogy": "Two friends on a call, one in Hyderabad, one in Toronto, agreeing to meet 'at 9'. The moment itself is one thing; the clock reading is two. UTC is agreeing to name the moment in one shared reference — like quoting a flight in elapsed hours — and letting each person translate to their own wall clock. Pipelines that store wall-clock readings without saying whose wall are scheduling meetings by shouting '9!' across oceans. Where the picture breaks: Wall clocks also jump: daylight saving makes some local times occur twice and others never. India does not observe DST, which breeds false confidence — your US and EU sources do, and a conversion that worked all winter breaks on the March Sunday the clocks spring forward.",
+      "howItWorks": "Store instants as UTC timestamps (TIMESTAMP_TZ / timestamptz), keep the source timezone if the business meaning needs it, and convert at the edge: CONVERT_TIMEZONE('Asia/Kolkata', ts) for IST reporting, or the equivalent in your dialect. Date truncation must happen after conversion — truncating a UTC timestamp to a day and calling it the IST business day shifts everything between midnight and 5:30 a.m. into yesterday.",
+      "deExample": "Orders placed at 2 a.m. IST on 1 April are 31 March in UTC. The monthly revenue job truncates in UTC, so the first five and a half hours of April IST sales land in March. Every month-end is slightly wrong, always in the same direction, until someone converts to IST before truncating and March finally closes clean.",
+      "confusion": "Never store naive local timestamps from multiple regions in one column, and never add fixed offsets by hand where DST exists — use named timezones so the rules travel with the conversion. Test the boundary hours explicitly: midnight IST, DST transition days, and leap seconds if you are feeling thorough. Timezone bugs do not crash; they quietly move money across days.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/python-de/q/timezone-aware-datetimes-and-dst/",
+          "kind": "practice"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/dbt-analytics-engineer/q/ist-utc-business-date-food-delivery/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "date-trunc",
+        "late-arriving-data",
+        "watermark",
+        "business-date-vs-load-date"
+      ],
+      "illustration": "/technical-dictionary/timezone-conversion-utc-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/timezone-conversion-utc-hero-real-v1-640.webp 640w, /technical-dictionary/timezone-conversion-utc-hero-real-v1-960.webp 960w, /technical-dictionary/timezone-conversion-utc-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Travellers with luggage waiting in an airport terminal at sunset."
+    },
+    {
       "slug": "type-casting",
       "title": "Type casting",
       "shelf": "sql-query",
@@ -5944,6 +6474,41 @@
       "illustrationAlt": "Cutaway of a frozen lake: plain storage blocks sit in rows beneath clear ice, bright blocks in front and faded grey blocks behind, with a brass pointer indicating exactly which blocks belong to the current collection."
     },
     {
+      "slug": "backpressure",
+      "title": "Backpressure",
+      "shelf": "streaming-spark-dbt",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "When a slow consumer signals upstream to slow down, instead of silently drowning in more work than it can handle.",
+      "analogy": "A single-lane toll booth at rush hour. Cars arrive faster than the operator can take payment, so the queue grows backwards down the highway — and eventually the on-ramp meters start holding cars back before they even join. That holding-back signal, travelling opposite to the flow of traffic, is backpressure: the bottleneck telling its suppliers \"not yet.\" Where the picture breaks: Cars in a queue just wait; data in a queue consumes memory, disk, and freshness. A toll queue can grow for an hour and nobody's car disappears — a pipeline buffer that grows unbounded eventually crashes the consumer or drops events. So systems need an explicit policy for a full queue: block, buffer to disk, sample, or shed load — \"wait forever\" is not one of the safe options.",
+      "howItWorks": "Producers and consumers rarely run at the same speed, and both speeds change. Backpressure mechanisms propagate the consumer's real capacity upstream: bounded queues that block the producer when full, credit/flow-control protocols that grant permission to send N more items, Kafka consumer lag used as a scaling signal, or rate limits at an API edge. The alternative — unbounded buffering — only moves the failure later and makes it bigger, because the backlog itself becomes the outage.",
+      "deExample": "A Kafka consumer enriches clickstream events by calling a profile API, then writes to the warehouse. During a sale, event volume triples but the profile API rate-limits you, so each event takes ten times longer. With backpressure, consumer lag grows visibly, autoscaling adds consumers, and upstream producers keep writing to Kafka (which is built to buffer) instead of overwhelming the enrichment service. Without it, the service's in-memory queue balloons, the process is OOM-killed, and you lose the very events you were trying to protect.",
+      "confusion": "Backpressure is not the same as \"add a bigger buffer.\" A bigger buffer hides a sustained speed mismatch until it fails all at once. Watch the trend, not the snapshot: lag that grows for ten minutes during a spike is the system working; lag that grows every day at the same hour is a capacity problem wearing a buffer as a disguise. Also decide in advance what gets shed first if you must shed — dropping debug events is a policy, dropping payment events is an incident.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "The production decision in Concepts",
+          "href": "/concepts/stream-processing/",
+          "kind": "concept"
+        }
+      ],
+      "related": [
+        "queue",
+        "kafka-consumer",
+        "consumer-group",
+        "rate-limit",
+        "stream-processing"
+      ],
+      "illustration": "/technical-dictionary/backpressure-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/backpressure-hero-real-v1-640.webp 640w, /technical-dictionary/backpressure-hero-real-v1-960.webp 960w, /technical-dictionary/backpressure-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A long queue of cars with brake lights on a highway at dusk, held back before a toll area."
+    },
+    {
       "slug": "consumer-group",
       "title": "Consumer group",
       "shelf": "streaming-spark-dbt",
@@ -5986,6 +6551,46 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/consumer-group-hero-real-v1-640.webp 640w, /technical-dictionary/consumer-group-hero-real-v1-960.webp 960w, /technical-dictionary/consumer-group-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "Three markers at a long table each grading a distinct tall stack of blank exam papers, a fourth marker idle with an empty desk, and a second team behind grading duplicate copies at its own pace."
+    },
+    {
+      "slug": "consumer-lag",
+      "title": "Consumer lag",
+      "shelf": "streaming-spark-dbt",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "How far behind a Kafka consumer group is: the difference between the newest message in a partition and the last offset the consumer has processed. Lag is backlog, measured in messages or in time.",
+      "analogy": "A ticket counter with a queue. If 500 people are waiting and each takes a minute, the last person waits hours even though the counter is 'working fine'. Lag is the queue length; the fix is more counters, faster service, or fewer arrivals — and a queue that grows every hour means arrivals permanently outrun service, no matter how cheerful the counter staff look. Where the picture breaks: People in a queue eventually give up and leave; messages do not. They sit in retention, ageing toward deletion — fall far enough behind and the messages you have not read expire, turning lag into data loss. Lag also hides inside partitions: one hot partition can drown while the average looks calm.",
+      "howItWorks": "For each partition, lag is log-end offset minus committed offset; tools sum or max it per consumer group and increasingly express it as time — how old is the oldest unprocessed message. Healthy systems hold lag near zero with headroom; alerts fire on lag growth rate and age, not just raw count, because 100,000 messages is nothing at high throughput and a disaster at low. Scaling means more consumers up to the partition count, faster processing per message, or both.",
+      "deExample": "A product launch triples event volume. The orders consumer's lag climbs from seconds to 40 minutes, so the 'real-time' dashboard is quietly showing the past and support sees orders the warehouse has not. Adding consumers helps only to the partition limit; the real fix pairs that with batching the downstream writes that made each message slow.",
+      "confusion": "Zero lag is not the goal — headroom is. A consumer exactly keeping up has no capacity for deploys, rebalances, or spikes. Watch per-partition lag, set retention with your worst recovery time in mind, and remember a stopped consumer and a slow consumer look identical on a lag graph until you check whether offsets are moving at all.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/consumer-lag/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Try the free tool",
+          "href": "/tools/kafka-consumer-lag-calculator/",
+          "kind": "tool"
+        }
+      ],
+      "related": [
+        "kafka-consumer",
+        "kafka-offset",
+        "consumer-group",
+        "kafka-partition",
+        "dead-letter-queue"
+      ],
+      "illustration": "/technical-dictionary/consumer-lag-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/consumer-lag-hero-real-v1-640.webp 640w, /technical-dictionary/consumer-lag-hero-real-v1-960.webp 960w, /technical-dictionary/consumer-lag-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A warehouse worker packing cardboard boxes onto a conveyor among stacks of parcels."
     },
     {
       "slug": "data-sharing",
@@ -6156,6 +6761,45 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/delta-lake-hero-real-v1-640.webp 640w, /technical-dictionary/delta-lake-hero-real-v1-960.webp 960w, /technical-dictionary/delta-lake-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "In a warehouse, a clerk places round green tokens on bright plain crates that count as current stock, faded grey crates stand behind without tokens, and older tokens trail across the floor."
+    },
+    {
+      "slug": "event-time",
+      "title": "Event time",
+      "shelf": "streaming-spark-dbt",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "The moment something actually happened in the real world, as recorded inside the event itself — as opposed to the moment your pipeline happened to receive or process it.",
+      "analogy": "A postcard written on a train on Monday, dropped in a mailbox Tuesday, and delivered to you Friday. The date scribbled in the corner — Monday — is the event time. Tuesday is when the postal system picked it up, Friday is when you read it. If you are reconstructing the trip, you sort the postcards by the scribbled date, not by the order they landed in your letterbox. Where the picture breaks: A postcard's date is written by a human who can lie, forget, or use the wrong timezone. Event timestamps come from devices and apps with clock skew, retries, and offline queues — so event time is more truthful than arrival time, but it is not automatically correct. It still needs sanity checks (no events from next year, no timestamps in seconds where milliseconds were expected).",
+      "howItWorks": "Every event usually carries at least two clocks: when it occurred (event time, inside the payload) and when the system saw it (ingestion/processing time, stamped on arrival). Streaming and incremental pipelines window, order, and deduplicate by event time so results describe reality rather than network weather. Because events arrive out of order, the pipeline must decide how long to wait for stragglers before finalising a window — that waiting rule is the watermark's job, and anything arriving after it is late-arriving data with its own policy.",
+      "deExample": "A payments app emits payment_completed events from phones. On a train through a tunnel, a phone queues events for 40 minutes, then flushes them all at once. If the hourly revenue job groups by arrival time, the tunnel hour looks empty and the next hour spikes — finance asks why revenue \"doubled.\" Grouping by the event timestamp inside each payload puts every payment back in the hour it actually happened, and the dashboard stays boring, which is the goal.",
+      "confusion": "Event time is only as good as the clock that wrote it. A client sending local time without timezone, or epoch seconds into a milliseconds field, will quietly place events in 1970 or next week. Validate event timestamps at ingestion (plausible range, timezone present, unit checked) before you trust them for windowing — and never silently fall back to arrival time, or two clocks get mixed in one column and no query can untangle them later.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/event-time/",
+          "kind": "glossary"
+        },
+        {
+          "label": "The production decision in Concepts",
+          "href": "/concepts/stream-processing/",
+          "kind": "concept"
+        }
+      ],
+      "related": [
+        "watermark",
+        "late-arriving-data",
+        "stream-processing",
+        "exactly-once"
+      ],
+      "illustration": "/technical-dictionary/event-time-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/event-time-hero-real-v1-640.webp 640w, /technical-dictionary/event-time-hero-real-v1-960.webp 960w, /technical-dictionary/event-time-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A woman writing in a notebook on a train as sunset countryside passes the window."
     },
     {
       "slug": "file-compaction",
@@ -6952,6 +7596,42 @@
       "illustrationAlt": "An interviewer and studio camera facing a frosted glass screen behind which a guest is only a soft blurred silhouette."
     },
     {
+      "slug": "data-observability",
+      "title": "Data observability",
+      "shelf": "quality-governance-orchestration",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Knowing the health of your data — freshness, volume, shape, and distribution — well enough to notice breakage before your consumers do, and to find the cause quickly when it happens.",
+      "analogy": "The dashboard and warning lights in a car, versus only checking the engine when it stops on the highway. A data quality test is the mechanic's inspection at service time; observability is the fuel gauge, temperature needle, and check-engine light while you drive — continuous signals that something is drifting, plus enough history to say when it started. Where the picture breaks: A car has one manufacturer who decided which sensors matter. Your data platform has dozens of producers, and nobody ships you the right gauges by default — you choose what to monitor, and every alert threshold is a judgement call. Too few gauges and you drive blind; too many twitchy ones and the team learns to ignore the dashboard entirely.",
+      "howItWorks": "Observability combines signals across the pipeline: freshness (did the table update when expected?), volume (row counts versus the usual pattern for this weekday), schema (columns added, renamed, retyped), distribution (null rates, value ranges, category mix shifting), and lineage (which upstream change explains this downstream symptom). The shift from testing is timing and coverage: tests check known rules at build time, observability watches for unknown problems continuously, using history to tell \"unusual\" from \"Tuesday.\"",
+      "deExample": "The revenue dashboard looks fine at 9 a.m. — values are plausible, no job failed. But observability flags that the orders table's row count is 40% below its normal Monday pattern and one region's share dropped to zero. Lineage points to an upstream ingestion change an hour earlier; the region filter broke silently while every job stayed green. You fix it before finance's 11 a.m. review, instead of after they ask why a region \"had no sales.\"",
+      "confusion": "Green pipelines are not healthy data — most damaging incidents are silent: partial loads, shifted distributions, a join quietly dropping rows. But observability without ownership becomes alert theatre: every signal needs an owner, a severity, and a runbook, or the channel gets muted within a month. Start with freshness and volume on the tables that feed decisions, and earn the right to more signals by acting on the first ones.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/data-observability/",
+          "kind": "glossary"
+        }
+      ],
+      "related": [
+        "data-quality-check",
+        "data-lineage",
+        "freshness-sla",
+        "sla-miss",
+        "data-contract",
+        "schema-drift"
+      ],
+      "illustration": "/technical-dictionary/data-observability-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/data-observability-hero-real-v1-640.webp 640w, /technical-dictionary/data-observability-hero-real-v1-960.webp 960w, /technical-dictionary/data-observability-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A driver's view over a car dashboard and steering wheel toward a road at sunrise."
+    },
+    {
       "slug": "data-quality-check",
       "title": "Data quality check",
       "shelf": "quality-governance-orchestration",
@@ -7240,6 +7920,52 @@
       "illustrationAlt": "Scattered plain jigsaw pieces on a table, many fitted together in the centre gradually revealing a human face."
     },
     {
+      "slug": "rbac",
+      "title": "RBAC",
+      "shelf": "quality-governance-orchestration",
+      "status": "published",
+      "aliases": [
+        "role-based access control"
+      ],
+      "fullForm": "Role-based access control",
+      "pronunciation": null,
+      "tldr": "Role-based access control: permissions are granted to roles, roles are granted to people and services — so access is managed by job function, not by hand-editing every user's grants.",
+      "analogy": "Hotel key cards by staff type. Housekeeping cards open guest rooms on their floors, maintenance cards open plant rooms, the manager's card opens nearly everything — and when someone changes jobs, you swap their card type instead of re-keying every door in the building. RBAC is that card system for tables: ANALYST, DEVELOPER, PII_READER roles hold the grants; people hold roles. Where the picture breaks: Hotel doors are few and physical. Warehouse objects number in the thousands and multiply nightly, so grants on existing tables do nothing for tomorrow's new table unless future grants are set. Roles also nest — a role granted to another role inherits quietly — and nobody's key card ever accidentally opened the safe because of a hierarchy nobody drew.",
+      "howItWorks": "In Snowflake and similar platforms you create roles, grant privileges on databases, schemas, and tables to roles, then grant roles to users and service accounts, ideally in a hierarchy where functional roles inherit from access roles. Ownership matters: the role that creates an object owns it, so pipelines should run as a dedicated owner role, not as whoever wrote the DAG. Future grants on a schema keep new tables reachable without a ticket per table.",
+      "deExample": "A new analyst needs read access to the gold schema. With RBAC she gets the ANALYST role and is querying in minutes, with exactly the access every analyst has — no PII schema, no write grants. Without it, someone copies a senior engineer's grants 'to save time', including production write access nobody remembers granting.",
+      "confusion": "Audit role membership like money: who holds ACCOUNTADMIN-equivalents, which service accounts never expire, which roles were granted 'temporarily' in 2024. Least privilege is the default, break-glass access is logged, and removing a leaver's roles is part of offboarding — not a quarterly cleanup if someone remembers.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/role-based-access-control/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/snowflake-rbac-least-privilege-small-data-team-audit/",
+          "kind": "article"
+        },
+        {
+          "label": "Try the free tool",
+          "href": "/tools/snowflake-rbac-grant-generator/",
+          "kind": "tool"
+        }
+      ],
+      "related": [
+        "row-level-security",
+        "data-masking",
+        "permission-scope",
+        "data-governance"
+      ],
+      "illustration": "/technical-dictionary/rbac-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/rbac-hero-real-v1-640.webp 640w, /technical-dictionary/rbac-hero-real-v1-960.webp 960w, /technical-dictionary/rbac-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A hand selecting one colour-coded key from a wall cabinet of labelled keys."
+    },
+    {
       "slug": "reconciliation",
       "title": "Reconciliation",
       "shelf": "quality-governance-orchestration",
@@ -7511,6 +8237,50 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/airflow-connection-hero-real-v1-640.webp 640w, /technical-dictionary/airflow-connection-hero-real-v1-960.webp 960w, /technical-dictionary/airflow-connection-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "An operator's hands plugging a braided cord into a vintage telephone exchange switchboard, with a ring of plain brass keys in the open drawer below — one named line connected on demand, credentials kept in one place."
+    },
+    {
+      "slug": "airflow-logical-date",
+      "title": "Airflow logical date",
+      "shelf": "snowflake-dbt-airflow",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "The date a DAG run is for — the start of the data interval it processes — not the wall-clock moment it happens to execute. A daily run for Monday's data typically starts after Monday ends.",
+      "analogy": "A newspaper's edition date. Tuesday morning's paper is the Tuesday edition, but it reports Monday's events, and the printing happened overnight. If the press breaks and Tuesday's edition prints on Wednesday, it is still Tuesday's edition — you do not relabel Monday's news as Wednesday's because the truck was late. The logical date is the edition date; execution time is when the truck rolled. Where the picture breaks: Newspapers never reprint last month's editions on demand. Airflow does — that is a backfill — and each backfilled run must behave as if it were that day, reading that day's partition and writing that day's output. Code that secretly uses 'today' instead of the logical date makes backfills overwrite the present with the past.",
+      "howItWorks": "For a @daily DAG, the run with logical date 2026-12-28 covers the interval [28 Dec, 29 Dec) and is created after that interval ends. Templates expose it as {{ ds }} and {{ data_interval_start }}; tasks should filter source data by that interval, name partitions from it, and be idempotent for it. Catchup and backfill then become safe replays of named days rather than archaeology.",
+      "deExample": "Your daily sales DAG fails Friday night and you clear it Monday. With logical-date discipline, the rerun processes Friday's interval into Friday's partition and the weekend reports heal. If the SQL used CURRENT_DATE, Monday's rerun would load Monday's partial data into a Friday-shaped hole — and Friday would stay wrong while looking green.",
+      "confusion": "The classic bug is datetime.now() inside a task: works every normal day, corrupts every backfill, retry-after-midnight, and timezone edge. Grep for it in review. Also agree the interval semantics with the business — a 'daily' DAG in UTC processing IST business days needs its schedule and offsets chosen deliberately, not inherited from defaults.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Try the free tool",
+          "href": "/tools/airflow-data-interval-calculator/",
+          "kind": "tool"
+        },
+        {
+          "label": "Try the free tool",
+          "href": "/tools/airflow-backfill-planner/",
+          "kind": "tool"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/airflow-fundamentals/q/data-interval-not-datetime-now/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "dag",
+        "backfill",
+        "orchestration",
+        "business-date-vs-load-date"
+      ],
+      "illustration": "/technical-dictionary/airflow-logical-date-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/airflow-logical-date-hero-real-v1-640.webp 640w, /technical-dictionary/airflow-logical-date-hero-real-v1-960.webp 960w, /technical-dictionary/airflow-logical-date-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "An open illustrated herb book on a market stall surrounded by crates of vegetables in morning light."
     },
     {
       "slug": "airflow-variable",
@@ -8597,6 +9367,52 @@
       "illustrationAlt": "A chef plates a finished dish carefully at a restaurant pass while a waiter carries an identical plate to diners, a blank menu card beside the pass."
     },
     {
+      "slug": "finops",
+      "title": "FinOps",
+      "shelf": "aws-bi",
+      "status": "published",
+      "aliases": [
+        "cloud cost management"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "The practice of making cloud and warehouse spend visible, attributable, and owned by the teams causing it — so cost is an engineering metric, not a monthly surprise from finance.",
+      "analogy": "A shared house where the electricity bill arrives as one number and everyone leaves the AC running. FinOps is sub-meters per room plus a house rule: you can run your AC, but your room's usage is on the fridge chart, and the person who left it on all weekend hears about it. Nobody is banned from comfort; nobody gets to pretend it is free, either. Where the picture breaks: A house bill is small and the culprits are obvious. Warehouse spend hides inside shared compute, auto-scaling clusters, and queries nobody remembers writing, and the 'room' boundaries — team, product, pipeline — have to be tagged into existence before any meter works. Attribution is a data engineering problem before it is a finance one.",
+      "howItWorks": "Tag or label resources by team, environment, and workload; separate warehouses or projects so usage has an owner; publish showback dashboards (what each team spent) before chargeback (actually billing them). Set budgets and alerts on the same grain, review idle compute and oversized warehouses weekly, and put cost per pipeline run or per dashboard next to freshness in the same report. The cultural rule matters most: the team that ships the query owns its bill.",
+      "deExample": "Snowflake credits jump 40% in a month. Showback by warehouse and query tag traces it to one BI dashboard refreshing every five minutes against an XL warehouse that never auto-suspends. The fix — smaller warehouse, hourly refresh, result cache — costs an afternoon, but only because the spend had a name attached instead of arriving as one anonymous invoice.",
+      "confusion": "FinOps is not a cost-cutting drive; cutting the warehouse that runs month-end close is expensive in a different currency. Optimise unit cost — credits per order processed, per active user — so growth spending looks different from waste. And beware savings that move cost elsewhere: a cheaper pipeline that breaks freshness SLA is not cheaper.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/snowflake-cost-guardrails-budgets-alerts-resource-monitors-showback/",
+          "kind": "article"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/aws-data-pipeline-cost-optimization-strategies/",
+          "kind": "article"
+        },
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/warehouse-cost-optimization/",
+          "kind": "glossary"
+        }
+      ],
+      "related": [
+        "warehouse-credits",
+        "query-cost",
+        "virtual-warehouse",
+        "auto-suspend"
+      ],
+      "illustration": "/technical-dictionary/finops-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/finops-hero-real-v1-640.webp 640w, /technical-dictionary/finops-hero-real-v1-960.webp 960w, /technical-dictionary/finops-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A couple reviewing papers and bills together at a kitchen table with a calculator."
+    },
+    {
       "slug": "funnel-analysis",
       "title": "Funnel analysis",
       "shelf": "aws-bi",
@@ -8773,6 +9589,485 @@
       "illustrativeScenario": true,
       "illustrationSrcSet": "/technical-dictionary/s3-bucket-hero-real-v1-640.webp 640w, /technical-dictionary/s3-bucket-hero-real-v1-960.webp 960w, /technical-dictionary/s3-bucket-hero-real-v1-1200.webp 1200w",
       "illustrationAlt": "Interior of a vast warehouse godown with sealed unlabelled crates stacked on high shelves, a forklift carrying one whole crate down a wide aisle."
+    },
+    {
+      "slug": "chunking",
+      "title": "Chunking",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Splitting documents into smaller passages before embedding and retrieval, so a search can return the one relevant section instead of an entire manual.",
+      "analogy": "Imagine answering questions from a 400-page operations manual. You would not photocopy the whole book for every question; you would tear it — carefully — into sections, each covering one procedure, and file them so the right section can be pulled in seconds. Chunking is that tearing. Tear mid-sentence and the section is useless; keep whole chapters together and every answer drags in pages of irrelevant material that bury the useful paragraph. Where the picture breaks: A human tearing a manual understands where one procedure ends and another begins. Naive chunkers cut by character count and will happily split a table from its heading or a warning from the step it warns about. The boundaries are a modelling decision, not a mechanical one.",
+      "howItWorks": "Documents are parsed into text (with headings, tables, and metadata preserved where possible), then split by structure first — headings, sections, paragraphs — and by size second, aiming for chunks large enough to carry context but small enough to be specific. Neighbouring chunks often overlap slightly so a fact straddling a boundary survives in at least one chunk. Each chunk is embedded, stored with metadata (source, section, permissions, freshness), and retrieved independently; the model sees the top few chunks, not the document.",
+      "deExample": "Your RAG assistant over dbt docs and runbooks answers confidently but vaguely, citing whole pages. Inspection shows 2,000-token chunks mixing three unrelated procedures, so retrieval returns \"roughly relevant\" slabs and the model averages them. You re-chunk by heading at roughly 400 tokens with small overlap, keep the heading path as metadata, and re-embed. The same questions now retrieve the exact procedure section, citations point at the right paragraph, and answer quality jumps without changing the model at all.",
+      "confusion": "Chunk size is a trade-off you must measure, not a default you inherit: too small loses context and floods retrieval with fragments; too large dilutes relevance and wastes token budget. Tables, code blocks, and lists need structure-aware handling, and every re-chunking means re-embedding the corpus — version your chunking strategy like schema, or you will not know which corpus an answer came from.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/llm-data-pipelines-chunking-embeddings-metadata/",
+          "kind": "article"
+        },
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/rag-chunking/",
+          "kind": "glossary"
+        },
+        {
+          "label": "The production decision in Concepts",
+          "href": "/concepts/retrieval-augmented-generation/",
+          "kind": "concept"
+        }
+      ],
+      "related": [
+        "rag",
+        "embedding",
+        "vector-database",
+        "context-window",
+        "hybrid-search",
+        "reranking",
+        "grounding"
+      ],
+      "illustration": "/technical-dictionary/chunking-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/chunking-hero-real-v1-640.webp 640w, /technical-dictionary/chunking-hero-real-v1-960.webp 960w, /technical-dictionary/chunking-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Hands slicing a long loaf into even slices on a wooden board in a kitchen."
+    },
+    {
+      "slug": "cost-per-token",
+      "title": "Cost per token",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "The price charged for each token a model reads or writes — the unit meter behind every AI feature's bill, usually quoted per million tokens, with output priced higher than input.",
+      "analogy": "Packing a carry-on bag with a strict weight limit, except the airline charges by the kilo on every trip, in both directions. The bag's size is fixed (that's the context window), but what you choose to put in it is a budget: shoes or books, not both. Every chunk packed displaces history or answer room — and the return journey, the reply, is billed higher. Where the picture breaks: A suitcase doesn't get worse at holding shirts when it's nearly full. Models often do: as context fills with marginally relevant material, attention dilutes and answers can degrade before any hard limit. So cheaper is not just \"fewer tokens\" — spending fewer, better-chosen tokens frequently beats spending all of them, on quality as well as cost.",
+      "howItWorks": "Providers price input tokens (your prompt, system instructions, retrieved context, tool definitions) and output tokens (the reply, including reasoning tokens on some models) separately, typically per million. Cost per request is therefore tokens in × input price plus tokens out × output price, and feature cost is that multiplied by request volume and retries. Teams manage it with token budgets, top-k limits, prompt caching, smaller models for easy tasks, and output caps.",
+      "deExample": "Your RAG assistant retrieves 20 chunks \"to be safe\" for every question. Answers are fine, but each call carries ~18k input tokens, latency is 6 seconds, and the monthly bill surprises everyone. You budget it properly: top-5 reranked chunks (~4k tokens), compacted history, cached system prompt. Latency halves, cost drops by roughly two-thirds, and answer quality barely moves — because chunks 6–20 were mostly noise the model had to read past. Cost per token turns a vague \"AI is expensive\" into line items you can tune.",
+      "confusion": "Output tokens are usually priced higher and generated serially, so an unbounded \"explain in detail\" can cost more than the entire input — always reserve and cap output explicitly. Count what you don't see: tool schemas, few-shot examples, reasoning tokens, and retries all spend from the same meter. If you only measure the user's message, you will misprice the feature by an order of magnitude.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/snowflake-cortex-ai-hidden-token-costs/",
+          "kind": "article"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/airflow-llm-cost-tracking-reasoning-tokens-compaction/",
+          "kind": "article"
+        },
+        {
+          "label": "Try the free tool",
+          "href": "/tools/snowflake-cortex-ai-cost-calculator/",
+          "kind": "tool"
+        }
+      ],
+      "related": [
+        "token",
+        "context-window",
+        "prompt-caching",
+        "compaction",
+        "query-cost",
+        "warehouse-credits",
+        "rag"
+      ],
+      "illustration": "/technical-dictionary/cost-per-token-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/cost-per-token-hero-real-v1-640.webp 640w, /technical-dictionary/cost-per-token-hero-real-v1-960.webp 960w, /technical-dictionary/cost-per-token-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "An open suitcase neatly packed with folded clothes and a book on a bed."
+    },
+    {
+      "slug": "golden-dataset",
+      "title": "Golden dataset",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "A curated set of representative inputs with known-good expected outputs, kept as the reference every model, prompt, or pipeline change is tested against.",
+      "analogy": "It is the master answer key kept in the examiner's drawer. Students — models, prompts, new chunking strategies — can attempt the paper as often as they like, but marking is always against the same key, so scores are comparable across attempts and across terms. Without the key, every change is graded by vibes: the new prompt \"feels better\" because the three questions you tried happened to work. Where the picture breaks: An exam key is final; a golden dataset decays. Products change, policies change, last quarter's correct answer becomes this quarter's wrong one. The dataset needs ownership and refresh like any production asset, or you end up optimising faithfully for a world that no longer exists.",
+      "howItWorks": "You collect real inputs — user questions, tickets, documents — covering the common cases, the hard cases, and the known failure modes, and pair each with an expected output or grading rubric, usually human-reviewed. Every change then runs the full set automatically: exact-match or schema checks where possible, model-graded or human grading where judgement is needed. Results are tracked over time, so a prompt tweak that fixes five cases and breaks eight is caught before users find it.",
+      "deExample": "Before switching your support assistant to a cheaper model, you run it against 200 golden questions drawn from real tickets, including the awkward ones about refunds and partial outages. The cheaper model matches the old one on easy cases but fails most refund-policy questions. That is a decision-grade fact: you keep the stronger model for billing intents and route the rest to the cheap one, instead of discovering the gap from angry customers a week after launch.",
+      "confusion": "A golden dataset built only from easy, happy-path cases certifies nothing. Include edge cases, adversarial inputs, and \"should refuse / not in sources\" cases; keep it out of training and prompt examples or you will overfit to it; and review it on a schedule with the people who own the answers. Size matters less than coverage — fifty well-chosen cases beat five hundred near-duplicates.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/cortex-analyst-evaluation-accuracy-semantic-view-testing/",
+          "kind": "article"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/dimensional-modeling/q/golden-dataset-for-dq-regression/",
+          "kind": "practice"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/snowpro-genai/q/rag-evaluation/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "eval-benchmark",
+        "data-quality-check",
+        "rag",
+        "grounding",
+        "prompt-engineering",
+        "human-in-the-loop"
+      ],
+      "illustration": "/technical-dictionary/golden-dataset-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/golden-dataset-hero-real-v1-640.webp 640w, /technical-dictionary/golden-dataset-hero-real-v1-960.webp 960w, /technical-dictionary/golden-dataset-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A wooden tray of red, green and blue numbered tokens beside a magnifying loupe."
+    },
+    {
+      "slug": "grounding",
+      "title": "Grounding",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Tying an AI model's answer to specific, checkable sources — so claims come from documents you supplied, not from the model's memory of how such answers usually sound.",
+      "analogy": "A witness in court who must point to the exhibit for every statement: \"The contract, page four, clause two\" — not \"I generally recall we agreed something like that.\" Grounding asks the model to testify the same way: each factual claim should be traceable to a passage in front of it, and \"the exhibits don't say\" is an acceptable answer. Where the picture breaks: A witness who points at the wrong exhibit gets caught by cross-examination. A model can attach a real citation to a claim the cited passage does not actually support — the footnote looks rigorous while the sentence is invented. Grounding therefore needs checking, not just citing: does this passage entail this claim?",
+      "howItWorks": "Grounding is usually built in layers: retrieve relevant passages (RAG), instruct the model to answer only from them and cite them, constrain outputs to values that exist in your data (valid IDs, enum values, tool results), and verify afterwards — citation checks, entailment scoring, or deterministic validation against the source tables. In data work, the strongest grounding is often not prose at all: the model writes the SQL, the warehouse returns the number, and the answer quotes the result set rather than estimating it.",
+      "deExample": "Your team ships an internal assistant over dbt docs and runbooks. Ungrounded, it answers \"retries are set to 3 with exponential backoff\" because that sounds standard — your actual config says 1 retry, no backoff. Grounded, it retrieves the Airflow DAG file and the runbook section, answers from those lines with links, and when asked about a pipeline with no docs, it says the sources don't cover it instead of improvising. The second behaviour is less impressive in a demo and far more useful on call.",
+      "confusion": "Grounding to bad sources produces confidently-cited wrong answers — a stale runbook retrieved perfectly is still stale. Freshness, ownership, and deletion of source documents are part of grounding, not housekeeping after it. And measure it: sample answers, check whether citations support the claims, and track the \"not in sources\" rate. A grounded system you never audit is just a hallucination with footnotes.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "The production decision in Concepts",
+          "href": "/concepts/retrieval-augmented-generation/",
+          "kind": "concept"
+        }
+      ],
+      "related": [
+        "rag",
+        "hallucination",
+        "embedding",
+        "vector-database",
+        "eval-benchmark"
+      ],
+      "illustration": "/technical-dictionary/grounding-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/grounding-hero-real-v1-640.webp 640w, /technical-dictionary/grounding-hero-real-v1-960.webp 960w, /technical-dictionary/grounding-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A hand resting on a thick bound book on a courtroom desk beside a microphone."
+    },
+    {
+      "slug": "human-in-the-loop",
+      "title": "Human-in-the-loop (HITL)",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [
+        "HITL"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Designing an automated or AI system so a person reviews, approves, or can override its actions at defined points — especially before anything irreversible, expensive, or customer-facing happens.",
+      "analogy": "It is the difference between a self-driving car with no steering wheel and one where the driver supervises, hands near the wheel, taking over in roadworks and bad weather. The automation does the long, boring motorway stretches; the human handles judgement calls and edge cases. Well-designed HITL is not \"a human watches everything\" — it is choosing, in advance, exactly which moments deserve a human's attention. Where the picture breaks: A supervising driver who is never needed stops paying attention, and approval queues have the same failure: if 99% of items are fine, reviewers rubber-stamp, and the one dangerous item sails through with a human signature on it. The loop only works if the human sees a curated, decision-ready slice — not a firehose.",
+      "howItWorks": "You classify actions by risk and reversibility. Low-risk, reversible actions run automatically and are sampled for audit. High-risk actions — sending customer email, deleting data, spending money, publishing numbers — pause for approval, presenting the reviewer with the proposed action, the evidence behind it, and a one-click approve, edit, or reject. Overrides and rejections are logged and fed back into evals, so the boundary between automatic and supervised can move as measured reliability improves.",
+      "deExample": "An agent drafts data-quality incident summaries and proposes remediation SQL. Reading and drafting run freely; executing the SQL does not. The on-call engineer sees the proposed statement, the affected rows count, and a dry-run result, then approves or edits. Most approvals take twenty seconds, but twice in the first month the reviewer catches a delete with a missing partition filter — exactly the class of mistake the gate exists for, at a cost of minutes per week.",
+      "confusion": "HITL is not a substitute for guardrails, validation, or evals; it is the last line, not the only one. Design the review screen for decision speed — show the diff, the blast radius, and the evidence, not a wall of logs — and measure reviewer agreement rates. If humans approve everything, either the system is ready for more autonomy or the review has become theatre; the data will tell you which.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Step-by-step how-to guide",
+          "href": "/how-to/how-to-human-in-the-loop-approval-gates-in-airflow/",
+          "kind": "guide"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/cortex-agents-evaluation-guardrails-production/",
+          "kind": "article"
+        }
+      ],
+      "related": [
+        "agent",
+        "guardrails",
+        "tool-function-calling",
+        "permission-scope",
+        "grounding",
+        "golden-dataset",
+        "blast-radius"
+      ],
+      "illustration": "/technical-dictionary/human-in-the-loop-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/human-in-the-loop-hero-real-v1-640.webp 640w, /technical-dictionary/human-in-the-loop-hero-real-v1-960.webp 960w, /technical-dictionary/human-in-the-loop-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "An engineer supervising a large robotic arm inside a guarded factory cell."
+    },
+    {
+      "slug": "hybrid-search",
+      "title": "Hybrid search",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Combining keyword search and vector (meaning-based) search in one retrieval step, so exact terms and paraphrases both find the right documents.",
+      "analogy": "Think of asking two librarians at once. One is a meticulous indexer who finds exactly the pages containing your words — perfect for an error code, a SKU, or a person's name, useless when you describe the thing instead of naming it. The other has read everything and finds pages about your topic even when none of your words appear — but she occasionally brings back something merely adjacent. Hybrid search asks both, merges their piles, and ranks the combined result, because each librarian covers the other's blind spot. Where the picture breaks: Two librarians would negotiate. Search systems merge ranked lists with arithmetic — score fusion or rank fusion — and the weighting is a tuning choice. Weight keywords too heavily and paraphrases vanish; weight vectors too heavily and exact identifiers get buried under semantically similar noise.",
+      "howItWorks": "The query runs down two paths: a lexical path (typically BM25 over an inverted index) scoring exact term matches, and a vector path embedding the query and finding nearest chunk embeddings. Results are combined, commonly with reciprocal rank fusion, which rewards documents both paths ranked highly without needing comparable raw scores. Metadata filters — permissions, freshness, document type — apply to both paths. The merged top candidates then go to the model, often after reranking.",
+      "deExample": "Engineers search your internal assistant for \"ORA-12154\" and for \"database connection timing out after deploy\". Pure vector search handles the second and fumbles the first, returning generic connection docs. Pure keyword search nails the error code and misses the paraphrase. Hybrid retrieval returns the exact runbook for the code and the relevant incident write-up for the description — which is why production RAG systems converge on hybrid as the default rather than treating it as an upgrade.",
+      "confusion": "Hybrid is not automatically better; it is better when your queries mix exact identifiers with natural language, which most internal corpora do. Measure retrieval quality on a golden dataset before and after, tune the fusion weight, and make sure both indexes are equally fresh — a hybrid system where the keyword index lags a day behind produces confusing, half-updated answers.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Precise definition in the Glossary",
+          "href": "/glossary/hybrid-search/",
+          "kind": "glossary"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/vector-search-snowflake-embeddings-similarity/",
+          "kind": "article"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/snowpro-genai/q/cortex-search-hybrid/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "rag",
+        "embedding",
+        "vector-database",
+        "chunking",
+        "reranking",
+        "grounding"
+      ],
+      "illustration": "/technical-dictionary/hybrid-search-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/hybrid-search-hero-real-v1-640.webp 640w, /technical-dictionary/hybrid-search-hero-real-v1-960.webp 960w, /technical-dictionary/hybrid-search-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A man searching a card-catalogue drawer in a wood-panelled library, a dog beside him."
+    },
+    {
+      "slug": "reranking",
+      "title": "Reranking",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "A second, slower, more careful pass that re-orders the candidates retrieval found, so the few passages the model actually reads are the most relevant ones.",
+      "analogy": "Retrieval is the casting call: a thousand hopefuls, quickly shortlisted to fifty by headshot. Reranking is the audition, where each of the fifty actually performs the scene — the query — in front of a judge who scores how well this passage, specifically, answers this question. The headshot round is cheap and approximate by design; the audition is expensive per person, which is exactly why you only audition the shortlist. Where the picture breaks: A human judge can notice that the best answer needs two passages together, or that a passage is relevant but outdated. A reranker scores query–passage pairs largely in isolation, so it can promote a fluent, on-topic, stale chunk above a terse current one. Freshness and permissions still need handling outside the score.",
+      "howItWorks": "First-stage retrieval (keyword, vector, or hybrid) is optimised for recall: fetch, say, the top 50 candidates fast. A cross-encoder reranker then reads the query and each candidate together — unlike embeddings, which encode them separately — and scores true relevance. You keep the top 3–8 for the prompt. Because the reranker sees both texts jointly, it catches negation, exact-entity matches, and \"mentions the words but answers a different question\" cases that vector similarity misses.",
+      "deExample": "Your docs assistant retrieves twenty chunks per question and stuffs them all into the prompt; answers wander because half the chunks are near-misses. You add a reranker, retrieve fifty candidates, and pass only the top five. Token cost per call falls, latency stays acceptable because scoring fifty short passages is fast, and answer accuracy on your golden dataset rises — the model finally reads the right paragraph first instead of averaging twenty maybes.",
+      "confusion": "Reranking cannot rescue bad retrieval: if the right chunk is not in the candidate fifty, no re-ordering invents it, so measure recall at the first stage separately. Watch latency and cost per query as candidate counts grow, and evaluate the reranker on your own questions — a model tuned on web search may rank your runbooks oddly.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/rag-retrieval-augumented-generation-production-guide/",
+          "kind": "article"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/snowpro-genai/q/rag-reranking/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "rag",
+        "embedding",
+        "chunking",
+        "hybrid-search",
+        "grounding",
+        "golden-dataset"
+      ],
+      "illustration": "/technical-dictionary/reranking-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/reranking-hero-real-v1-640.webp 640w, /technical-dictionary/reranking-hero-real-v1-960.webp 960w, /technical-dictionary/reranking-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Servers placing plated cakes along a long banquet table set for guests."
+    },
+    {
+      "slug": "structured-output",
+      "title": "Structured output",
+      "shelf": "llm-apps-evals-mlops",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "Making a model reply in a fixed, machine-readable shape — usually JSON matching a schema you define — instead of free-flowing prose your code then has to guess at.",
+      "analogy": "It is the difference between a colleague emailing you a rambling paragraph about an order and the same colleague filling in a form: order ID here, amount there, status chosen from a dropdown. The paragraph might contain everything, but every reader must re-extract it. The form can be checked automatically before it reaches your tables. Where the picture breaks: A form physically cannot be submitted with a made-up dropdown value. A model asked for JSON can still produce valid-looking JSON with invented values inside it, and weaker \"JSON mode\" settings only guarantee parseable syntax, not your schema. Structure makes output checkable; it does not make it true.",
+      "howItWorks": "You define a schema — field names, types, required fields, allowed enum values — and pass it to the model API, which constrains generation to match it (providers call this structured outputs, JSON mode, or tool/function calling with typed arguments). Your code then parses the result into typed objects and validates it again: ranges, cross-field rules, and existence checks against your own tables. Failures get a defined path — retry, human review, or quarantine — instead of a silent bad row.",
+      "deExample": "An enrichment job reads product reviews and writes sentiment, defect category, and severity into a warehouse table. With prose replies, your parser breaks every time the model adds a friendly preamble or renames a field. With structured output, every call returns the same three fields, severity is one of four allowed values, and anything failing validation lands in a quarantine table with the raw response attached. The model still occasionally misjudges sentiment — but now that is a quality metric you can measure, not a parsing outage.",
+      "confusion": "Schema-valid is not correct: an invented order ID fits a string field perfectly. Validate values against source data, keep enums tight, and version your schema like an API contract, because downstream tables will depend on it. Also budget for retries — a small percentage of calls will fail validation, and an unbounded retry loop turns a quality safeguard into a cost incident.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Try the free tool",
+          "href": "/tools/json-schema-inference-validator/",
+          "kind": "tool"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/snowpro-genai/q/structured-output-still-needs-schema-validation/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "json",
+        "schema",
+        "tool-function-calling",
+        "type-type-error",
+        "prompt-engineering",
+        "llm",
+        "human-in-the-loop"
+      ],
+      "illustration": "/technical-dictionary/structured-output-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/structured-output-hero-real-v1-640.webp 640w, /technical-dictionary/structured-output-hero-real-v1-960.webp 960w, /technical-dictionary/structured-output-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Glowing orange metal ingots moving along a conveyor in a foundry."
+    },
+    {
+      "slug": "blast-radius",
+      "title": "Blast radius",
+      "shelf": "work-meetings",
+      "status": "published",
+      "aliases": [],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "How much else breaks if this change, deploy, or failure goes wrong — the size of the affected area, judged before you pull the trigger.",
+      "analogy": "Dropping a stone in a pond versus dropping it in a swimming pool versus dropping it in a reservoir that feeds a town. The stone is the same; what differs is what the ripples reach. In a change review, asking about blast radius is asking which pond you are standing at — one team's internal report, or the table that finance, billing, and three customer-facing features all drink from. Where the picture breaks: Ripples fade with distance and are visible while they spread. Software and data dependencies don't fade politely — a renamed column breaks a dashboard four hops away at full strength, and nobody sees the ripple until someone opens that dashboard in a meeting. The affected area is defined by the dependency graph, not by how small the change feels.",
+      "howItWorks": "You estimate blast radius by tracing dependents: which pipelines, models, dashboards, APIs, and teams consume this thing, how critical and time-sensitive they are, and whether the change is reversible. Then you shrink it deliberately — feature flags, staged rollouts, shadow tables, backward-compatible schema changes, deploying to one region or a small percentage first, and a tested rollback. The goal is rarely zero risk; it is making the worst case small, known, and recoverable, and saying so explicitly in the change description.",
+      "deExample": "In a change review, an engineer proposes \"just renaming a column\" in a dbt model. The blast-radius question changes the meeting: lineage shows 14 downstream models, two executive dashboards, and a reverse-ETL sync to the CRM. So the rename ships as an additive change — new column alongside the old, consumers migrated over two weeks, old column dropped last. Same end state, but at no point could one merge break the Monday board pack.",
+      "confusion": "Blast radius is underestimated most often at the edges you don't own: the spreadsheet someone refreshes from your table, the ML feature built on your output, the alert threshold tuned to your old definition. Lineage tools help, but ask consumers directly before breaking changes — and treat \"nobody complained last time\" as luck, not evidence. Also separate likelihood from radius: a very unlikely failure with a huge radius still deserves a rollback plan.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/schema-change-playbook-snowflake-dbt-additive-breaking/",
+          "kind": "article"
+        },
+        {
+          "label": "Try the free tool",
+          "href": "/tools/dbt-manifest-lineage-viewer/",
+          "kind": "tool"
+        }
+      ],
+      "related": [
+        "data-lineage",
+        "feature-flag",
+        "rollback",
+        "deploy",
+        "schema-evolution"
+      ],
+      "illustration": "/technical-dictionary/blast-radius-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/blast-radius-hero-real-v1-640.webp 640w, /technical-dictionary/blast-radius-hero-real-v1-960.webp 960w, /technical-dictionary/blast-radius-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Concentric ripples spreading across a still lake at sunrise, hills on the far shore."
+    },
+    {
+      "slug": "design-doc",
+      "title": "Design doc (RFC)",
+      "shelf": "work-meetings",
+      "status": "published",
+      "aliases": [
+        "RFC",
+        "request for comments"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "A short written proposal describing a problem, the options considered, and the chosen approach — circulated for comment before building, so disagreements surface on paper instead of in production.",
+      "analogy": "It is showing the architect's drawing to the family before pouring concrete. Moving a wall on paper costs an eraser; moving it after the house is built costs a demolition crew. The drawing forces questions verbal plans skip: where does the water go, who wanted this room? A design doc does the same — grain, freshness, failure modes, consumers — while changing your mind is cheap. Where the picture breaks: A house drawing is a near-complete specification; a good design doc deliberately is not. It fixes the decisions that are expensive to reverse and leaves implementation detail to the builder. Treating it as a contract to be followed blindly, or writing one for a two-line change, turns a thinking tool into paperwork.",
+      "howItWorks": "A useful design doc is a few pages: context and problem, goals and explicit non-goals, the proposed design, alternatives considered and why they lost, risks and open questions, and how success will be measured. RFC — request for comments — is the same idea with the review ritual emphasised: share it, give people time to comment asynchronously, address the comments, then record the decision. It outlives the meeting, so new joiners learn why other options lost.",
+      "deExample": "You propose replacing nightly full loads with incremental merge logic for the orders pipeline. In the doc, a reviewer spots that late-arriving refunds would be missed by your watermark, and finance notes the dashboard needs intraday freshness during sale week. Both change the design — a lookback window and a sale-week schedule — for the cost of two comments. Without the doc, both discoveries happen after launch, as incidents with an audience.",
+      "confusion": "A design doc nobody reads is a diary. Keep it short, name the decision needed and the deadline for comments, and chase the two or three people whose systems it touches. Beware the opposite failure too: endless comment cycles used to delay a decision. The author owns the final call, records dissent honestly, and updates the doc when reality changes the design.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/requirements-discovery-data-projects-stakeholder-questions-acceptance-criteria/",
+          "kind": "article"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/data-engineer-system-design-interview/",
+          "kind": "article"
+        }
+      ],
+      "related": [
+        "pull-request",
+        "data-contract",
+        "technical-debt",
+        "blast-radius",
+        "root-cause-analysis"
+      ],
+      "illustration": "/technical-dictionary/design-doc-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/design-doc-hero-real-v1-640.webp 640w, /technical-dictionary/design-doc-hero-real-v1-960.webp 960w, /technical-dictionary/design-doc-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "Two people pinning and discussing large architectural drawings on a studio wall."
+    },
+    {
+      "slug": "root-cause-analysis",
+      "title": "Root cause analysis (RCA)",
+      "shelf": "work-meetings",
+      "status": "published",
+      "aliases": [
+        "RCA"
+      ],
+      "fullForm": null,
+      "pronunciation": null,
+      "tldr": "The structured investigation after an incident that finds why it really happened — past the immediate trigger — and produces fixes that stop the same class of failure recurring.",
+      "analogy": "A leaking pipe floods the kitchen. Mopping is the fix; the wet floor is the symptom. Root cause analysis asks why the pipe leaked (a corroded joint), why nobody noticed (the damp patch was painted over twice), and why that was possible (no inspection ever happened). Replace the joint and you have fixed this leak; add the inspection and you have fixed the next five. Stopping at \"the pipe leaked\" guarantees a reunion. Where the picture breaks: Houses rarely have one cause, and neither do incidents. Real failures usually need several conditions to line up — a bad deploy, a missing alert, a holiday rota. An RCA that crowns a single root cause, especially a single person, is usually a story told for comfort rather than an explanation.",
+      "howItWorks": "A good RCA reconstructs the timeline from logs and messages, separates trigger from contributing factors, and keeps asking why until answers turn from events into system properties: missing tests, unclear ownership, alerts nobody owned. Techniques like the five whys help, provided they branch rather than march in a line. It ends with action items that have owners and dates — detection, prevention, and faster recovery — and it is blameless about people while being unsparing about systems.",
+      "deExample": "The revenue dashboard is wrong on Monday morning. The trigger: an upstream source renamed a column on Friday. The contributing causes: the ingestion job silently loaded nulls instead of failing, the freshness check passed because rows still arrived, and the one alert that fired went to a channel muted months ago. The RCA's fixes are not \"be careful with renames\" but schema validation that fails loudly, a null-rate check on key columns, and an owned alert route — each aimed at a layer that let the failure through.",
+      "confusion": "Beware the RCA written to close a ticket rather than change a system: vague causes (\"human error\"), action items like \"be more vigilant\", no owners, no follow-up. If the same incident can recur next month with a different person on call, the analysis stopped too early. Track action items to completion, or the document is theatre.",
+      "tryIt": null,
+      "goDeeper": [
+        {
+          "label": "Read the production article",
+          "href": "/articles/data-pipeline-incident-runbook-triage-communication-recovery/",
+          "kind": "article"
+        },
+        {
+          "label": "Read the production article",
+          "href": "/articles/on-call-data-pipeline-rotation-runbooks-alerts/",
+          "kind": "article"
+        },
+        {
+          "label": "Drill it in practice",
+          "href": "/practice/behavioural-situational/q/a-blameless-postmortem-you-led/",
+          "kind": "practice"
+        }
+      ],
+      "related": [
+        "sla-miss",
+        "data-lineage",
+        "freshness-sla",
+        "data-observability",
+        "blast-radius",
+        "design-doc"
+      ],
+      "illustration": "/technical-dictionary/root-cause-analysis-hero-real-v1-1200.webp",
+      "diagram": null,
+      "diagramCaption": null,
+      "illustrativeScenario": true,
+      "illustrationSrcSet": "/technical-dictionary/root-cause-analysis-hero-real-v1-640.webp 640w, /technical-dictionary/root-cause-analysis-hero-real-v1-960.webp 960w, /technical-dictionary/root-cause-analysis-hero-real-v1-1200.webp 1200w",
+      "illustrationAlt": "A plumber with a torch inspecting pipes along a basement wall, toolbox beside him."
     }
   ]
 }

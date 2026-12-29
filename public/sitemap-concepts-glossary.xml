@@ -1306,6 +1306,9 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/inference/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/llm/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/mcp/</loc>
   </url>
   <url>
@@ -1316,6 +1319,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/prompt-caching/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/prompt-engineering/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/prompt-injection/</loc>
@@ -1355,6 +1361,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/api/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/api-pagination/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/cookie/</loc>
@@ -1576,6 +1585,9 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/batch-processing/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/business-date-vs-load-date/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/change-data-capture/</loc>
   </url>
   <url>
@@ -1583,6 +1595,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/data-ingestion/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dead-letter-queue/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/deduplication/</loc>
@@ -1618,6 +1633,9 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/raw-layer/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/soft-delete-vs-hard-delete/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/source-system/</loc>
   </url>
   <url>
@@ -1627,10 +1645,16 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/stream-processing/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/upsert/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/watermark/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/bronze-layer/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/columnar-storage/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/data-lake/</loc>
@@ -1643,6 +1667,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/dimension-table/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/dimensional-modeling/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/effective-dating/</loc>
@@ -1667,6 +1694,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/natural-key/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/oltp-vs-olap/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/scd-type-1/</loc>
@@ -1724,6 +1754,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/group-by/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/join-fan-out/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/join-types/</loc>
@@ -1786,6 +1819,9 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/table-partition/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/timezone-conversion-utc/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/type-casting/</loc>
   </url>
   <url>
@@ -1804,7 +1840,13 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/apache-iceberg/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/backpressure/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/consumer-group/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/consumer-lag/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/data-sharing/</loc>
@@ -1820,6 +1862,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/delta-lake/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/event-time/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/file-compaction/</loc>
@@ -1885,6 +1930,9 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/data-masking/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/data-observability/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/data-quality-check/</loc>
   </url>
   <url>
@@ -1906,6 +1954,9 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/pii/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/rbac/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/reconciliation/</loc>
   </url>
   <url>
@@ -1925,6 +1976,9 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/airflow-connection/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/airflow-logical-date/</loc>
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/airflow-variable/</loc>
@@ -2008,6 +2062,9 @@
     <loc>https://dataengineerhub.blog/technical-dictionary/data-product/</loc>
   </url>
   <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/finops/</loc>
+  </url>
+  <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/funnel-analysis/</loc>
   </url>
   <url>
@@ -2018,5 +2075,38 @@
   </url>
   <url>
     <loc>https://dataengineerhub.blog/technical-dictionary/s3-bucket/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/chunking/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/cost-per-token/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/golden-dataset/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/grounding/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/human-in-the-loop/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/hybrid-search/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/reranking/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/structured-output/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/blast-radius/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/design-doc/</loc>
+  </url>
+  <url>
+    <loc>https://dataengineerhub.blog/technical-dictionary/root-cause-analysis/</loc>
   </url>
 </urlset>
