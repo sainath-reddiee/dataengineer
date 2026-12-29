@@ -1,0 +1,31 @@
+# Native newsletter runbook + Cloudflare migration map
+29 Dec 2026. No Buttondown. List = WordPress MySQL `wp_newsletter_subscribers` (phpMyAdmin is only the viewer).
+
+## Live state now
+- Jetpack: 1 subscriber, 0 email; "Email new posts by default" OFF verified. Per-post editor can re-enable — don't.
+- Custom native: Sending LIVE, Active 4 (1 test-flagged), Pending 0, Unsubscribed 0, no mode toggle in old UI.
+- **Until plugin installed+activated: WP publish/backfill unsafe** (old functions.php auto-queues +20min to active list).
+
+## Install (owner, ~15 min)
+1. Backup DB + functions.php (Hostinger File Manager copy). Never Theme Editor.
+2. WP Admin → Plugins → Add New → Upload Plugin → `dehub-newsletter.zip` → Install → Activate.
+   Activation: idempotent dbDelta extends subscriber table (4 rows preserved, frequency=weekly_only), creates candidates/queue/ledger/suppressions, mode=test default, legacy auto-send hook superseded + legacy cron cleared (no double-send window).
+3. Tools → Newsletter gate: confirm big MODE: TEST banner. Set From name, monitored From email, Reply-To, postal address (owner-supplied, never invented), confirm expiry 48h or 7d (pick one, copy agrees).
+4. Seed test: create/approve a test candidate → [TEST] preview to admin only. Check phone inbox, dark mode, unsubscribe/preferences links.
+5. DNS (Cloudflare is DNS host): enable Hostinger DKIM, publish its CNAMEs in Cloudflare; SPF currently `include:_spf.mail.hostinger.com ~all`; DMARC `p=none` rua currently Brevo — move rua to owner mailbox, verify Authentication-Results on seed, then tighten SPF `-all`, DMARC quarantine→reject in stages. Remove Brevo DKIM/mail records only after native proof.
+6. Flip mode LIVE only after seed pass. First Weekly: Friday assembly creates pending candidate → owner approves in gate (Send/Friday/Both/Skip by candidate type) Fri 08:00–10:00 IST.
+Rollback: deactivate plugin (data kept), mode test on reactivate. Never re-arm Jetpack Everyone.
+
+## Portability checklist
+- [x] Schema plain columns, UUID public_id, JSON topics text, no WP serialized, no WP user IDs as subscriber keys (approved_by is audit only) → D1/SQLite 1:1
+- [x] Pure policy class separated; WP hooks thin adapter; templates standalone {{vars}}
+- [x] Transport interface `Dehub_NL2_Transport`, wp_mail/SMTP implementation; swap SES/Brevo/relay later
+- [x] REST contracts dehub-nl2/v1 subscribe/confirm/preferences/unsubscribe/candidates → Workers same shapes
+- [x] Signed tokens HMAC-SHA256 documented, secret options/wp-config/env
+- [x] One-click export JSON all tables + CSV subscribers in gate admin (tested code path static; runtime test on install)
+- [ ] Runtime proof on WP install + seed inbox (owner)
+- [ ] Hostinger DKIM publish (owner DNS)
+
+## Cloudflare migration later (bridge, not trap)
+Registrar can stay Hostinger; nameservers already Cloudflare. Keep domain there, drop Hostinger hosting when ready.
+Pages = frontend (already), Workers = gate/API endpoints same contracts, D1 = tables 1:1 import from JSON export (subscribers/candidates/queue/ledger/suppressions), Cron Triggers = queue dispatch, R2 = media, Email Routing = inbound, outbound = SMTP relay (SES/Brevo) behind transport interface (Cloudflare does not send bulk mail natively). DNS SPF/DKIM/DMARC move with sender. Cutover: export → D1 import → Workers test mode → seed → flip endpoints → keep Hostinger 30–60d rollback → cancel hosting, keep domain registration.
