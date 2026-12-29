@@ -18,6 +18,7 @@ class Dehub_NL2_Admin
         add_action('admin_notices', array(__CLASS__, 'legacy_page_notice'));
         add_action('admin_post_dehub_nl2_settings', array(__CLASS__, 'save_settings'));
         add_action('admin_post_dehub_nl2_gate', array(__CLASS__, 'gate_action'));
+        add_action('admin_post_dehub_nl2_seed_test', array(__CLASS__, 'seed_test_action'));
     }
 
     public static function meta_box()
@@ -107,14 +108,25 @@ class Dehub_NL2_Admin
             wp_die('Not allowed.');
         }
         check_admin_referer('dehub_nl2_settings');
-        Dehub_NL2_Settings::update(array(
+        $patch = array(
             'mode' => sanitize_key(wp_unslash($_POST['mode'] ?? 'test')),
             'from_name' => sanitize_text_field(wp_unslash($_POST['from_name'] ?? '')),
             'from_email' => sanitize_email(wp_unslash($_POST['from_email'] ?? '')),
             'reply_to' => sanitize_email(wp_unslash($_POST['reply_to'] ?? '')),
             'postal_address' => sanitize_textarea_field(wp_unslash($_POST['postal_address'] ?? '')),
-        ));
-        wp_safe_redirect(admin_url('tools.php?page=dehub-nl2-newsletter&saved=1'));
+        );
+        $live_blocked = $patch['mode'] === 'live'
+            && Dehub_NL2_Settings::postal_is_placeholder($patch['postal_address']);
+        if ($live_blocked) {
+            $patch['mode'] = 'test';
+        }
+        Dehub_NL2_Settings::update($patch);
+        $url = admin_url('tools.php?page=dehub-nl2-newsletter&saved=1');
+        if ($live_blocked) {
+            $url = admin_url('tools.php?page=dehub-nl2-newsletter&notice_type=error&notice=' . rawurlencode(
+                'LIVE blocked: postal address is empty or a TEST placeholder. Mode kept TEST — save a real postal address before flipping to LIVE.'));
+        }
+        wp_safe_redirect($url);
         exit;
     }
 
@@ -137,6 +149,35 @@ class Dehub_NL2_Admin
         exit;
     }
 
+    public static function seed_test_action()
+    {
+        if (!current_user_can('manage_options')) {
+            wp_die('Not allowed.');
+        }
+        check_admin_referer('dehub_nl2_seed_test');
+        $template = sanitize_key(wp_unslash($_POST['seed_template'] ?? ''));
+        $receiver = strtolower(sanitize_email(wp_unslash($_POST['seed_receiver'] ?? '')));
+        if (empty($_POST['seed_confirm'])) {
+            $notice = 'Seed test refused: confirm the seed inbox is one you control.';
+            $type = 'error';
+        } else {
+            $result = Dehub_NL2_Dispatch::send_seed_test($template, $receiver);
+            if (is_wp_error($result)) {
+                $notice = 'Seed test failed: ' . $result->get_error_message();
+                $type = 'error';
+            } elseif ($result) {
+                $notice = 'Seed [TEST] ' . $template . ' sent to ' . $receiver . '. Check inbox + headers.';
+                $type = 'success';
+            } else {
+                $notice = 'Seed [TEST] ' . $template . ' to ' . $receiver . ': wp_mail returned false.';
+                $type = 'error';
+            }
+        }
+        wp_safe_redirect(admin_url('tools.php?page=dehub-nl2-newsletter&notice_type=' . $type
+            . '&notice=' . rawurlencode($notice)));
+        exit;
+    }
+
     public static function page()
     {
         if (!current_user_can('manage_options')) {
@@ -147,9 +188,22 @@ class Dehub_NL2_Admin
         $blocker = Dehub_NL2_Settings::send_blocker();
         echo '<div class="wrap"><h1>Newsletter gate</h1>';
         if (!empty($_GET['notice'])) {
-            echo '<div class="notice notice-info"><p>' . esc_html(sanitize_text_field(wp_unslash($_GET['notice']))) . '</p></div>';
+            $notice_type = sanitize_key(wp_unslash($_GET['notice_type'] ?? 'info'));
+            if (!in_array($notice_type, array('error', 'warning', 'success', 'info'), true)) {
+                $notice_type = 'info';
+            }
+            echo '<div class="notice notice-' . esc_attr($notice_type) . '"><p>' . esc_html(sanitize_text_field(wp_unslash($_GET['notice']))) . '</p></div>';
         }
         echo '<div class="notice ' . (Dehub_NL2_Settings::is_live() ? 'notice-warning' : 'notice-success') . '"><p><strong>MODE: ' . esc_html(Dehub_NL2_Settings::is_live() ? 'LIVE — subscribers receive approved mail' : 'TEST — admin only, subscribers receive nothing') . '</strong> · Legacy auto-send superseded by plugin. Change mode in Settings below.</p></div>';
+        if (Dehub_NL2_Settings::postal_is_placeholder()) {
+            $live_now = Dehub_NL2_Settings::is_live();
+            echo '<div class="notice ' . ($live_now ? 'notice-error' : 'notice-warning') . '"><p><strong>'
+                . esc_html($live_now ? 'POSTAL ADDRESS MISSING — LIVE SENDS ARE BLOCKED. ' : 'POSTAL ADDRESS MISSING — TEST ONLY. ')
+                . '</strong>' . esc_html('TEST previews show "' . Dehub_NL2_Settings::TEST_POSTAL_PLACEHOLDER
+                    . '" in the footer. LIVE flip and LIVE sends are blocked until a real postal address is saved below. Leave the field blank until then — do not type placeholder text.')
+                . (defined('DEHUB_NL2_MODE') ? ' <strong>DEHUB_NL2_MODE is set in wp-config and overrides the Mode select.</strong>' : '')
+                . '</p></div>';
+        }
         echo '<p>Mode: <strong>' . esc_html(Dehub_NL2_Settings::is_live() ? 'LIVE' : 'TEST (admin only)') . '</strong>'
             . ' · Sent today: ' . (int) Dehub_NL2_Dispatch::sent_today_count()
             . ' / ' . (int) $settings['daily_cap']
@@ -171,10 +225,31 @@ class Dehub_NL2_Admin
         }
         echo '<tr><th>Postal address</th><td><textarea class="regular-text" rows="3" name="postal_address">'
             . esc_textarea($settings['postal_address']) . '</textarea>'
-            . '<p class="description">Required before any send. Appears in every footer.</p></td></tr>';
+            . '<p class="description">Required before LIVE. Blank is fine in TEST (labelled TEST ONLY placeholder footer); LIVE blocked while blank or placeholder wording present. Appears in every footer.</p></td></tr>';
         echo '</table>';
         submit_button('Save settings');
         echo '</form>';
+
+        echo '<h2>Seed test send</h2>';
+        if (Dehub_NL2_Settings::is_live()) {
+            echo '<p>Seed test is disabled in LIVE mode. Flip to TEST to send seeds.</p>';
+        } else {
+            echo '<p>One [TEST] mail to one receiver you control. TEST enforced, signed test token, ledger type seed_test, no subscriber rows touched. Bypasses quiet hours/cap.</p>'
+                . '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
+            wp_nonce_field('dehub_nl2_seed_test');
+            echo '<input type="hidden" name="action" value="dehub_nl2_seed_test">'
+                . '<table class="form-table">'
+                . '<tr><th>Template</th><td><select name="seed_template">'
+                . '<option value="weekly">E Weekly</option>'
+                . '<option value="article">D Article</option>'
+                . '<option value="confirm">G Confirm</option>'
+                . '<option value="welcome">G Welcome</option></select></td></tr>'
+                . '<tr><th>Receiver</th><td><input type="email" class="regular-text" name="seed_receiver" required placeholder="seed receiver email"></td></tr>'
+                . '<tr><th>Confirm</th><td><label><input type="checkbox" name="seed_confirm" value="1" required> Seed inbox I control</label></td></tr>'
+                . '</table>';
+            submit_button('Send [TEST] seed');
+            echo '</form>';
+        }
 
         $candidates = $wpdb->get_results(
             'SELECT * FROM ' . Dehub_NL2_Schema::candidates_table() . ' ORDER BY id DESC LIMIT 50'

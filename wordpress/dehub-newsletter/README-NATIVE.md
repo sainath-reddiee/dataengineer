@@ -10,7 +10,7 @@
 1. Backup DB + functions.php (Hostinger File Manager copy). Never Theme Editor.
 2. WP Admin → Plugins → Add New → Upload Plugin → `dehub-newsletter.zip` → Install → Activate.
    Activation: idempotent dbDelta extends subscriber table (4 rows preserved, frequency=weekly_only), creates candidates/queue/ledger/suppressions, mode=test default, legacy auto-send hook superseded + legacy cron cleared (no double-send window).
-3. Tools → Newsletter gate: confirm big MODE: TEST banner. Set From name, monitored From email, Reply-To, postal address (owner-supplied, never invented), confirm expiry 48h or 7d (pick one, copy agrees).
+3. Tools → Newsletter gate: confirm big MODE: TEST banner. Set From name, monitored From email, Reply-To, postal address (owner-supplied, never invented; blank OK in TEST with labelled placeholder footer, required before LIVE), confirm expiry 48h or 7d (pick one, copy agrees).
 4. Seed test: create/approve a test candidate → [TEST] preview to admin only. Check phone inbox, dark mode, unsubscribe/preferences links.
 5. DNS (Cloudflare is DNS host): enable Hostinger DKIM, publish its CNAMEs in Cloudflare; SPF currently `include:_spf.mail.hostinger.com ~all`; DMARC `p=none` rua currently Brevo — move rua to owner mailbox, verify Authentication-Results on seed, then tighten SPF `-all`, DMARC quarantine→reject in stages. Remove Brevo DKIM/mail records only after native proof.
 6. Flip mode LIVE only after seed pass. First Weekly: Friday assembly creates pending candidate → owner approves in gate (Send/Friday/Both/Skip by candidate type) Fri 08:00–10:00 IST.
@@ -30,3 +30,5 @@ Update 0.1.1: legacy Tools → Newsletter subscribers page shows a mode-correcti
 ## Cloudflare migration later (bridge, not trap)
 Registrar can stay Hostinger; nameservers already Cloudflare. Keep domain there, drop Hostinger hosting when ready.
 Pages = frontend (already), Workers = gate/API endpoints same contracts, D1 = tables 1:1 import from JSON export (subscribers/candidates/queue/ledger/suppressions), Cron Triggers = queue dispatch, R2 = media, Email Routing = inbound, outbound = SMTP relay (SES/Brevo) behind transport interface (Cloudflare does not send bulk mail natively). DNS SPF/DKIM/DMARC move with sender. Cutover: export → D1 import → Workers test mode → seed → flip endpoints → keep Hostinger 30–60d rollback → cancel hosting, keep domain registration.
+
+Update 0.1.2: TEST seed-unblock — placeholder postal allowed in TEST only, LIVE flip/send blocked while postal empty/placeholder; Seed test send form in Newsletter gate (E/D/G-confirm/G-welcome to one admin-specified receiver, TEST enforced, signed test token for RFC 8058/preferences, ledger type seed_test, no subscriber rows touched).

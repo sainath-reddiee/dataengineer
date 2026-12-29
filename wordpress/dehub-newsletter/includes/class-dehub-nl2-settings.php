@@ -5,13 +5,32 @@ if (!defined('ABSPATH')) {
 
 /**
  * Options and the hard send preconditions. Mode defaults to 'test'
- * (admin-only). No plugin mail of any type leaves until a real postal
- * address and From identity are configured — the templates' footer promise
- * and anti-spam law both depend on them, so this fails closed.
+ * (admin-only). TEST seed previews may use a labelled placeholder postal
+ * footer; LIVE fails closed until a real postal address and From identity
+ * are configured — the footer promise and anti-spam law depend on them.
  */
 class Dehub_NL2_Settings
 {
     const OPTION = 'dehub_nl2_settings';
+    const TEST_POSTAL_PLACEHOLDER = 'DataEngineer Hub — postal address to be added before live send (TEST ONLY)';
+
+    /** Empty, or placeholder wording anywhere (case-insensitive). */
+    public static function postal_is_placeholder($value = null)
+    {
+        $postal = trim((string) ($value === null ? self::get('postal_address') : $value));
+        return $postal === ''
+            || (bool) preg_match('/test[\s\-_]+only|placeholder|to[\s\-_]+be[\s\-_]+added/i', $postal);
+    }
+
+    /** Footer value: canonical placeholder in TEST, never persisted. */
+    public static function postal_for_footer()
+    {
+        $postal = trim((string) self::get('postal_address'));
+        if (!self::is_live() && self::postal_is_placeholder($postal)) {
+            return self::TEST_POSTAL_PLACEHOLDER;
+        }
+        return $postal;
+    }
 
     public static function defaults()
     {
@@ -53,6 +72,10 @@ class Dehub_NL2_Settings
     {
         $next = array_merge(self::all(), $patch);
         $next['mode'] = ($next['mode'] === 'live') ? 'live' : 'test';
+        if ((array_key_exists('mode', $patch) || array_key_exists('postal_address', $patch))
+            && $next['mode'] === 'live' && self::postal_is_placeholder($next['postal_address'])) {
+            $next['mode'] = 'test'; // LIVE flip refused without real postal
+        }
         $next['daily_cap'] = max(1, min(1000, (int) $next['daily_cap']));
         $next['batch_size'] = max(1, min(100, (int) $next['batch_size']));
         update_option(self::OPTION, $next, false);
@@ -86,8 +109,8 @@ class Dehub_NL2_Settings
         if ($reply !== '' && !is_email($reply)) {
             return 'reply_to option is not a valid email address';
         }
-        if (trim((string) self::get('postal_address')) === '') {
-            return 'postal_address option is not set (required in every footer)';
+        if (self::is_live() && self::postal_is_placeholder()) {
+            return 'postal_address is empty or a TEST placeholder — LIVE send blocked until a real postal address is saved (required in every footer)';
         }
         return '';
     }
