@@ -13,9 +13,12 @@
  * Collision contract: every class is Dehub_NL2_*, every option/hook/meta key
  * is dehub_nl2_*, REST namespace is dehub-nl2/v1. Nothing here redeclares the
  * legacy dehub_newsletter_* functions or dehub/v1 routes in functions.php, so
- * the plugin can be activated beside them during cutover. The legacy
- * auto-send-on-publish and ESP forwarding MUST still be removed at cutover
- * (see README) or subscribers get two systems mailing them.
+ * the plugin can be activated beside them during cutover. On activation the
+ * plugin supersedes the legacy auto-send: it reflection-removes the theme
+ * functions.php transition_post_status closures, clears the legacy batch
+ * cron, and defaults to mode=test (admin-only) — no double-send window.
+ * Removing the now-inert legacy code from functions.php is optional cleanup,
+ * not a cutover requirement (see README).
  */
 
 if (!defined('ABSPATH')) {

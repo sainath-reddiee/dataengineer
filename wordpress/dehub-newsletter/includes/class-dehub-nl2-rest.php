@@ -495,12 +495,12 @@ class Dehub_NL2_Rest
         }
         $html = preg_replace('/<!--.*?-->/s', '', $html);
         $html = preg_replace_callback(
-            '/\{\{\s*([a-z0-9_]+)(?:\|default:"([^"]*)")?\s*\}\}/i',
+            '/\{\{\s*([a-z0-9_]+)\s*\}\}/i',
             function ($m) use ($vars) {
                 if (isset($vars[$m[1]])) {
                     return esc_attr((string) $vars[$m[1]]);
                 }
-                return isset($m[2]) ? esc_attr($m[2]) : '';
+                return '';
             },
             $html
         );

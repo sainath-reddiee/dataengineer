@@ -20,7 +20,7 @@ p.06  Interview - Design a backfill, earn trust
 ----------------------------------------------------------------
 FROM THE EDITOR
 
-Hi {{first_name|default:"there"}},
+Hi {{first_name}},
 
 This issue is about bills that arrive disguised as good
 engineering: reclustering credits, worker slots spent waiting,
