@@ -135,7 +135,7 @@ if (ADSENSE_REVIEW_MODE) {
 assert(headers.includes('https://:project.pages.dev/*'), '_headers must noindex pages.dev');
 assert(headers.includes('X-Robots-Tag: noindex, follow'), '_headers must keep utility noindex (reading-list)');
 assert(headers.includes('/assets/*'), '_headers must long-cache hashed /assets/*');
-assert(headers.includes('Cache-Control: public, max-age=0, must-revalidate'), '_headers must make HTML revalidate: cached HTML points at lazy chunks that the next deploy deletes');
+assert(headers.includes('Cache-Control: public, max-age=0, must-revalidate, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400'), '_headers HTML: browser revalidates (max-age=0), edge may serve 5min + SWR; chunkReload/watchdog covers stale-chunk window');
 assert(headers.includes('rel=api-catalog'), '_headers must advertise the agent catalog on /');
 
 // Pages merges every matching rule, so an allowlisted (indexable) page must have NO noindex

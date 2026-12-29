@@ -568,11 +568,11 @@ const CONSENT_MODE_V2_HTML = `    <!-- Google Consent Mode v2: region-gated. Res
 // crawl). Accidental template omission, not a section policy: no comment
 // or gate ever singled those sections out, and the React shells for the
 // same routes inherit manifest + delayed loader from index.html.
+const ADSENSE_LOADER_HTML = `    <script>(function(){var src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}';function inject(){var p=location.pathname;if(p.indexOf('/admin')===0||p==='/debug'||p.indexOf('/sponsors/dashboard')===0)return;if(document.querySelector('script[src*="adsbygoogle.js"]'))return;var s=document.createElement('script');s.async=true;s.src=src;s.crossOrigin='anonymous';document.head.appendChild(s);}window.addEventListener('load',function(){if('requestIdleCallback' in window)requestIdleCallback(inject,{timeout:2500});else setTimeout(inject,2500);},{once:true});})();</script>`;
 const HEAD_ASSETS_HTML = `    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
     <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
-      crossorigin="anonymous"></script>
+${ADSENSE_LOADER_HTML}
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
     <link rel="manifest" href="/manifest.json">
@@ -1153,6 +1153,7 @@ function buildToolsHubPage() {
   ).join('\n');
   const faqs = getToolsHubFaqs().map((f) => '\n      <h3>' + escToolText(f.q) + '</h3>\n      <p>' + escToolText(f.a) + '</p>').join('');
   const content = '\n      <p class="hybrid-kicker">Tools \u00b7 Free \u00b7 No signup</p>\n      <h1>Small tools for expensive problems.</h1>\n      <p>Calculators and utilities for working data engineers: cost calculators, sizing tools, SQL and format utilities. Every tool opens on a worked example, explains its result in plain English before the raw output, and runs in your browser with no login \u2014 the values you enter are not sent to our servers.</p>\n'
+    + '\n      <div class="hub-stats"><div class="hub-stat"><b>' + visible.length + '</b><span>tools</span></div><div class="hub-stat"><b>' + CATALOG_DOMAINS.length + '</b><span>shelves</span></div><div class="hub-stat"><b>0</b><span>signups required</span></div></div>\n'
     + '\n      <h2>How the tools connect</h2>\n      <p>The tools follow the path data takes through a stack. Each tool page lists what usually comes before it and what uses its output.</p>\n      <ul class=\"hybrid-related-list\">\n' + stages + '\n      </ul>\n'
     + sections
     // W3 (27 Dec 2026): DE agent skills cross-link, SSG parity with the
@@ -1727,7 +1728,9 @@ const ESSENTIAL_PAGES = [
     title: 'Free Data Engineering Practice Tests - SnowPro, Fabric, GCP, dbt',
     description: 'Free practice tests for SnowPro, Databricks, AWS, Microsoft Fabric DP-700, Google Professional Data Engineer, and dbt Analytics Engineering, plus Airflow, PySpark, Kafka, SQL, and dimensional modeling.',
     content: `
-      <h1>Free Data Engineering Practice Tests</h1>
+      <p>Practice · Free · No account</p>
+      <h1>Practice that explains the wrong answers too.</h1>
+      <div class="hub-stats"><div class="hub-stat"><b>15</b><span>tracks</span></div><div class="hub-stat"><b>1,995</b><span>explained questions</span></div><div class="hub-stat"><b>73</b><span>topic guides</span></div></div>
       <p>Practice for data-engineering certifications with question banks written to match official exam style: scenario stems, multiple choice, and a rationale that explains both the correct answer and the tempting wrong ones. No account is required. Progress stays in your browser.</p>
       <p>These tests are study diagnostics, not leaked dumps. Memorizing items will not get you through a live exam pool. Use each miss as a pointer back to vendor docs, a <a href="/cheatsheets/">cheat sheet</a>, or the <a href="/interview-prep/">interview prep tracks by stack</a>.</p>
 
@@ -4495,6 +4498,17 @@ function findCriticalChunks(distDir) {
   return chunks;
 }
 
+function findChunkMap(distDir) {
+  const jsDir = path.join(distDir, 'assets', 'js');
+  const map = {};
+  if (!fs.existsSync(jsDir)) return map;
+  for (const f of fs.readdirSync(jsDir)) {
+    const m = f.match(/^(.+)-[A-Za-z0-9_-]{8}\.js$/);
+    if (m) map[m[1]] = `/assets/js/${f}`;
+  }
+  return map;
+}
+
 async function fetchFromWP(endpoint, fields = '') {
   const isPostsEndpoint = endpoint === '/posts' || endpoint.startsWith('/posts?');
   const isCategoriesEndpoint = endpoint === '/categories';
@@ -5082,7 +5096,7 @@ function getHybridSSGCSS(variant) {
     css += `
       /* D tool gallery cards */
       .hybrid-tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem; }
-      .hybrid-tool-card { background: #fff; border: 1px solid rgba(27,26,23,0.1); border-radius: 14px; padding: 1.3rem; box-shadow: 0 1px 2px rgba(27,26,23,0.05); }
+      .hybrid-tool-card { background: #fffdf6; border: 2.5px solid #3b2314; border-radius: 28px; padding: 1.5rem; box-shadow: 5px 5px 0 #3b2314; } .hub-stats{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0}.hub-stat{padding:14px 20px;border-radius:16px;background:#fffdf6;border:2.5px solid #3b2314;box-shadow:3px 3px 0 #3b2314}.hub-stat b{font-size:24px;display:block;line-height:1.1}.hub-stat span{font-size:13px} html.dark .hub-stat{background:#261e16;border-color:#f3e7d7;box-shadow:3px 3px 0 rgba(0,0,0,.55)}
       .hybrid-tool-card:hover { border-color: rgba(180,68,31,0.55); }
       .hybrid-tool-card h3 { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.2rem; margin: 0 0 0.5rem; }
       .hybrid-tool-card h3 a { color: #1B1A17 !important; text-decoration: none; }
@@ -5367,7 +5381,7 @@ function canonicalUrl(pagePath) {
 // and schema. Bump PSEO_TEMPLATE_VERSION whenever pSEO templates change so
 // incremental cache hashes invalidate.
 // ============================================================================
-const PSEO_TEMPLATE_VERSION = 98; // 98: Technical Dictionary perf phase 2 — v2 image ladder (400w thumb + re-encoded 640/960w, 1200w v1 og), sized icons (apple-touch 180) — cache must rebuild dictionary + shells; 97: Technical Dictionary image perf — hub/hero sizes corrected to actual slot (retina 960w->640w), first hub card eager+fetchpriority=high, term hero preload (imagesrcset/imagesizes exact match), favicon.ico icon in all shells (was 48KB logo.png) — cache must rebuild dictionary + shells; 96: Technical Dictionary drop 11 diagrams (principle/property terms, diagram:null honoured SSG+React+sync), git-shipping related filled, old SVG assets stripped from dist (plain-english duplicates, *-hero.svg, superseded -diagram.svg, dropped diagrams) — cache must rebuild dictionary; 95: Technical Dictionary flags — git-shipping copy layer (251/251 illustrative), async/MCP analogy-scene match, 121 diagram directionality fixes, per-term og:image/twitter:image 1200w hero (hub=Pipeline) React+SSG parity — cache must rebuild dictionary hub/terms; 94: Sections menu A + footer C shared navDestinations (header/footer/SSG grouped parity) — cache must rebuild; 93: Technical Dictionary A-real full rollout 251 terms (real heroes+srcset+alt, revised copy/Watch out/illustrative scenarios, batch-0 diagram-v2, hub-card thumbnails) React+SSG parity — cache must rebuild dictionary hub/terms; 92: practice sole-home question pages + slim topic/track hubs + declared breadcrumb/schema shell support — cache must rebuild practice; 91: stale /plain-english dist cleanup (CI cache duplicate-description deploy failure) — cache must rebuild; 90: Technical Dictionary rename (was Plain English, /plain-english/ 301s to /technical-dictionary/) hub/term SSG + nav/footer — cache must rebuild; 89: Technical Dictionary +150 DE-core terms (251 total) hub chips + term SSG — cache must rebuild; 88: Plain English dictionary (design A cream cute + diagram v2) hub/term SSG + nav/footer Technical Dictionary — cache must rebuild; 87: W2+W3 DE agent skills — 36 skill guide cards (React+SSG) + homepage pill + footer DE Agent Skills + /tools/ card, React+SSG parity — cache must rebuild; 86: stackpile.dev first-party exemption from guest-article nofollow (6 companion-tool links follow again, author card too, guard asserts follow) — cache must rebuild guest articles; 85: guest hidden empty-anchor external links stripped (CDC gist heading artifacts); 84: guest-article link policy — spam outbound links stripped, every surviving external guest link nofollow (author card too), React+SSG parity — cache must rebuild guest articles; 83: Person schema single-source (authorEntity) — knowsAbout production/earlier/building only, Azure + flat adjacent removed, nested author = @id reference, one Person definition per page; 82: About What I work with revised — production now / earlier / building incl. custom tools / adjacent decision-level, Stackpile highlight card, React+SSG parity — cache must rebuild About; 81: menu audit residuals — SSG mobile nav hide cascade, menu focus trap/return, resize-while-open unlock; 80: mobile menu Concept A compact grouped index — grouped 2-col tiles, Weekly/Interview Prep exactly once, visible Close + iOS lock + internal scroll + restore, real search palette; 79: author citing/About de-duplicated — concise practitioner line, no employer/client/cert dump in React/SSG/schema/catalogs, About unique sections — cache must rebuild; 78: footer one-line rails reverted to prior detailed footer (owner), articles.json public footer link stays removed, endpoint kept — cache must rebuild; 77: defect batch + queued footer/articles.json batch (single reconciled bump from 76) — reading-list essential shell + footer parity, practice answers behind Reveal details, interview compare SSG CSS, consent/reader reserve stack, Read/Diagram exactly-one-pressed, Keep-going dedupe into existing section, dark overscroll html bg, code copy/font/wrap parity — cache must rebuild; 76: crisp SaaS homepage A — lead/latest first, Weekly+newsletter band, chip directory absorbs five directory blocks, trust strip, SSG parity — cache must rebuild homepage; 75: tab-lag + error-recovery — intent prefetch, SilentBoundary enhancements, SSG boundary fallback, windowed chunk reload, dead retry fixed; 74: Replay/Zoom delegated taps + pre-engine early-tap queue, inline stages only code/table/figure (list/numbers generic cards removed), sequential stage numbering + kind labels, 44px stage buttons — cache must rebuild articles; 73: UX audit batch — dark table contrast, stage Replay/Zoom 44px coarse + card without JS, support modal backdrop visible/outside-click, menu scroll-lock, tools search hides connect wall, concepts/copy/FAQ/A-Z 44px targets, how-to result no verbatim standfirst — cache must rebuild; 72: prose-only chapters get NO stage/beat card (heading+first-sentence duplication removed sitewide; inline stage only real artifact), stage flush under bar (no 14px transform gap), magazine prose 17px/1.68 mobile + H2 26px/ghost clear of text — cache must rebuild articles; 71: homepage ticker continuous scroll, Play/Pause UI/state + hover/focus/touch pause removed (React + index shell mirror), OS reduced-motion static; intrusive auto support popup removed sitewide (header coffee + /support/ + newsletter kept), support dialog backdrop blur removed — cache must rebuild homepage; 70: homepage Editorial Cinema — SSG ledger ghost numerals, shell ticker + compact terminal geometry 500/538 (index.html mirror) — cache must rebuild homepage; 69: chapter nav label neutral "Chapters" (React TOC + SSG beats strip, no story wording); Diagram Close/Esc/toggle-off/Read URL removes diagram+chapter+#chapter-N residue (engine, panel, flagship, bootstrap mirror) — cache must rebuild articles; 68: Living first-paint — head-bootstrap MutationObserver microtask flip() presses Diagram (aria/is-on, exactly one pressed, host open) on toggle insertion, closing the parser-yield frame between flagship ds-mode bar and its boot script (index.html mirror); 67: Living Diagram residuals — flagship host reserve 886/1005 in scrolly.css (was stale 636/624 overriding mirrors), bootstrap ensure/sync host when React swap drops it (toggle parity pre-engine), close anchor only when host above viewport (mode bar in view stays); 66: Living Diagram interaction fixes — flagship ds-mode parser boot flip (Diagram pressed first frame), early-tap bootstrap owns static Read/Diagram (capture, React/controller guards), host reserve = fixed settled height 886/1005; 65: former-flagship SSG bakes Read+Diagram bar+host; 64: Story mode removed — Read inline stages + Diagram only (shell = mode bar + diagram host, legacy ?mode=story degrades to Read, no stored story preference, homepage strip relabelled worked example, sqlite guest-editorial patch removed so exactly one guest chip) — cache must rebuild articles; 63: article detail exactly one hybrid newsletter before ladder (announcements 0, dedupe-guarded, scoped .deh-mag hybrid-news CSS capped 784px prose width) — cache must rebuild articles; 62: companion tools wrap 2 rows no overlap + Exit diagram-off; 61: compact guest disclosure chip+details all guest articles; 60: Option C Magazine SSG mirror (deh-mag article, mag-head/kicker/title/standfirst-dedupe/byline, mag-lede/mag-pull, magazine.css inlined in article shell, TL;DR preserveOverflow + announcement no-elevate) — cache must rebuild articles; 59: companion preview whole-line clamp + fade/Expand reserve, taller sheet, one-row tools, code nowrap/schema hidden (SHELL mirror); 58: zoom wrap OFF h-scroll specificity, companion clip fade+Expand, terminal wrap; 57: tools row wrap 44px labels fit, zoom above support prompt; // 56: zoom overlay UX (auto-story/scrolly header Close+Wrap, dark code panel in zoom/diagram clones, compact gutter/lines, scroll-not-clip; inlined scrolly.css changed) — cache must rebuild flagship/articles; 55: companion Run button in auto-story shell tools (shell markup baked by SSG) — cache must rebuild articles; 54: cold-load boot DOM state (parser script after shell flips is-on/aria/is-story-open/is-open, ArticlePage shell transform, boot panel geometry + diagram host reserve, ds-mode critical/boot in SHELL, flagship static ds-read geometry, bootstrap engine-owns guards + chapter validation, print/focus inline final state, coarse 44px taps, header border token; SHELL mirror) — cache must rebuild articles; 53: Living Diagram audit residuals (land retry ladder, resize re-centre, zoom cap, goTo preserves query, close-in-Read URL, boot companion paint, mode-bar stacking; SHELL mirror) — cache must rebuild articles; 52: Living Diagram phone defects (deeplink lands diagram, companion pauses non-sticky while diagram open, boot Story/Diagram state no Read flash, URL sync; SHELL mirror) — cache must rebuild articles; 51: Living Diagram opt-in (◈ Diagram button + hidden in-flow host in mode bar, early-tap bootstrap, SHELL mirror) — cache must rebuild articles; 50: final B+C residuals (pinned clone final-state/no armed opacity, Read inline stage table fits mobile no clipped column; SHELL mirror) — cache must rebuild articles; 49: audit gaps (SSG table stage scroll, hash-over-query deeplink, ds-kpis minmax) — cache must rebuild; 48: B+C live residuals (tools wrap fully visible 44px, phone panel 44dvh, inline stage width locked to bar/no breakout protrusion, deeplink ?chapter + hashchange; SHELL mirror) — cache must rebuild articles; 47/46: auto-story B+C defect fixes (mode bar clickable + above prose, Read reserve/rail/breakout gated on story-open, inline stage bar baked as sibling + beat card, pref write explicit-toggle only, Replay morph label/current-chapter replay, no-JS panel hidden, tools single scroll row; SHELL mirror) — cache must rebuild articles; 45/44: flagship reduced-motion single sticky panel + SSG first dot aria-current/active fill (inlined scrolly.css changed) + auto-story panel code wrap / breakout-under-companion fix (SHELL mirror) — cache must rebuild articles; 43: Concept-8 auto-story companion panel every article (shell baked at body start + data-auto-story-heading/stage tags, beats superseded when panel present, registered mini/flagship yields, announcement/sponsored plain, critical CSS mirror in SHELL_UX_CSS — cache must rebuild articles); 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive-chapter chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
+const PSEO_TEMPLATE_VERSION = 99; // 99: Design A batch1 perf — AdSense deferred to load+idle in all SSG shells (was eager 211KB), modulepreload route chunks on essential (tools/practice) shells, edge-cache HTML s-maxage — cache must rebuild shells; 98: // 98: Technical Dictionary perf phase 2 — v2 image ladder (400w thumb + re-encoded 640/960w, 1200w v1 og), sized icons (apple-touch 180) — cache must rebuild dictionary + shells; 97: Technical Dictionary image perf — hub/hero sizes corrected to actual slot (retina 960w->640w), first hub card eager+fetchpriority=high, term hero preload (imagesrcset/imagesizes exact match), favicon.ico icon in all shells (was 48KB logo.png) — cache must rebuild dictionary + shells; 96: Technical Dictionary drop 11 diagrams (principle/property terms, diagram:null honoured SSG+React+sync), git-shipping related filled, old SVG assets stripped from dist (plain-english duplicates, *-hero.svg, superseded -diagram.svg, dropped diagrams) — cache must rebuild dictionary; 95: Technical Dictionary flags — git-shipping copy layer (251/251 illustrative), async/MCP analogy-scene match, 121 diagram directionality fixes, per-term og:image/twitter:image 1200w hero (hub=Pipeline) React+SSG parity — cache must rebuild dictionary hub/terms; 94: Sections menu A + footer C shared navDestinations (header/footer/SSG grouped parity) — cache must rebuild; 93: Technical Dictionary A-real full rollout 251 terms (real heroes+srcset+alt, revised copy/Watch out/illustrative scenarios, batch-0 diagram-v2, hub-card thumbnails) React+SSG parity — cache must rebuild dictionary hub/terms; 92: practice sole-home question pages + slim topic/track hubs + declared breadcrumb/schema shell support — cache must rebuild practice; 91: stale /plain-english dist cleanup (CI cache duplicate-description deploy failure) — cache must rebuild; 90: Technical Dictionary rename (was Plain English, /plain-english/ 301s to /technical-dictionary/) hub/term SSG + nav/footer — cache must rebuild; 89: Technical Dictionary +150 DE-core terms (251 total) hub chips + term SSG — cache must rebuild; 88: Plain English dictionary (design A cream cute + diagram v2) hub/term SSG + nav/footer Technical Dictionary — cache must rebuild; 87: W2+W3 DE agent skills — 36 skill guide cards (React+SSG) + homepage pill + footer DE Agent Skills + /tools/ card, React+SSG parity — cache must rebuild; 86: stackpile.dev first-party exemption from guest-article nofollow (6 companion-tool links follow again, author card too, guard asserts follow) — cache must rebuild guest articles; 85: guest hidden empty-anchor external links stripped (CDC gist heading artifacts); 84: guest-article link policy — spam outbound links stripped, every surviving external guest link nofollow (author card too), React+SSG parity — cache must rebuild guest articles; 83: Person schema single-source (authorEntity) — knowsAbout production/earlier/building only, Azure + flat adjacent removed, nested author = @id reference, one Person definition per page; 82: About What I work with revised — production now / earlier / building incl. custom tools / adjacent decision-level, Stackpile highlight card, React+SSG parity — cache must rebuild About; 81: menu audit residuals — SSG mobile nav hide cascade, menu focus trap/return, resize-while-open unlock; 80: mobile menu Concept A compact grouped index — grouped 2-col tiles, Weekly/Interview Prep exactly once, visible Close + iOS lock + internal scroll + restore, real search palette; 79: author citing/About de-duplicated — concise practitioner line, no employer/client/cert dump in React/SSG/schema/catalogs, About unique sections — cache must rebuild; 78: footer one-line rails reverted to prior detailed footer (owner), articles.json public footer link stays removed, endpoint kept — cache must rebuild; 77: defect batch + queued footer/articles.json batch (single reconciled bump from 76) — reading-list essential shell + footer parity, practice answers behind Reveal details, interview compare SSG CSS, consent/reader reserve stack, Read/Diagram exactly-one-pressed, Keep-going dedupe into existing section, dark overscroll html bg, code copy/font/wrap parity — cache must rebuild; 76: crisp SaaS homepage A — lead/latest first, Weekly+newsletter band, chip directory absorbs five directory blocks, trust strip, SSG parity — cache must rebuild homepage; 75: tab-lag + error-recovery — intent prefetch, SilentBoundary enhancements, SSG boundary fallback, windowed chunk reload, dead retry fixed; 74: Replay/Zoom delegated taps + pre-engine early-tap queue, inline stages only code/table/figure (list/numbers generic cards removed), sequential stage numbering + kind labels, 44px stage buttons — cache must rebuild articles; 73: UX audit batch — dark table contrast, stage Replay/Zoom 44px coarse + card without JS, support modal backdrop visible/outside-click, menu scroll-lock, tools search hides connect wall, concepts/copy/FAQ/A-Z 44px targets, how-to result no verbatim standfirst — cache must rebuild; 72: prose-only chapters get NO stage/beat card (heading+first-sentence duplication removed sitewide; inline stage only real artifact), stage flush under bar (no 14px transform gap), magazine prose 17px/1.68 mobile + H2 26px/ghost clear of text — cache must rebuild articles; 71: homepage ticker continuous scroll, Play/Pause UI/state + hover/focus/touch pause removed (React + index shell mirror), OS reduced-motion static; intrusive auto support popup removed sitewide (header coffee + /support/ + newsletter kept), support dialog backdrop blur removed — cache must rebuild homepage; 70: homepage Editorial Cinema — SSG ledger ghost numerals, shell ticker + compact terminal geometry 500/538 (index.html mirror) — cache must rebuild homepage; 69: chapter nav label neutral "Chapters" (React TOC + SSG beats strip, no story wording); Diagram Close/Esc/toggle-off/Read URL removes diagram+chapter+#chapter-N residue (engine, panel, flagship, bootstrap mirror) — cache must rebuild articles; 68: Living first-paint — head-bootstrap MutationObserver microtask flip() presses Diagram (aria/is-on, exactly one pressed, host open) on toggle insertion, closing the parser-yield frame between flagship ds-mode bar and its boot script (index.html mirror); 67: Living Diagram residuals — flagship host reserve 886/1005 in scrolly.css (was stale 636/624 overriding mirrors), bootstrap ensure/sync host when React swap drops it (toggle parity pre-engine), close anchor only when host above viewport (mode bar in view stays); 66: Living Diagram interaction fixes — flagship ds-mode parser boot flip (Diagram pressed first frame), early-tap bootstrap owns static Read/Diagram (capture, React/controller guards), host reserve = fixed settled height 886/1005; 65: former-flagship SSG bakes Read+Diagram bar+host; 64: Story mode removed — Read inline stages + Diagram only (shell = mode bar + diagram host, legacy ?mode=story degrades to Read, no stored story preference, homepage strip relabelled worked example, sqlite guest-editorial patch removed so exactly one guest chip) — cache must rebuild articles; 63: article detail exactly one hybrid newsletter before ladder (announcements 0, dedupe-guarded, scoped .deh-mag hybrid-news CSS capped 784px prose width) — cache must rebuild articles; 62: companion tools wrap 2 rows no overlap + Exit diagram-off; 61: compact guest disclosure chip+details all guest articles; 60: Option C Magazine SSG mirror (deh-mag article, mag-head/kicker/title/standfirst-dedupe/byline, mag-lede/mag-pull, magazine.css inlined in article shell, TL;DR preserveOverflow + announcement no-elevate) — cache must rebuild articles; 59: companion preview whole-line clamp + fade/Expand reserve, taller sheet, one-row tools, code nowrap/schema hidden (SHELL mirror); 58: zoom wrap OFF h-scroll specificity, companion clip fade+Expand, terminal wrap; 57: tools row wrap 44px labels fit, zoom above support prompt; // 56: zoom overlay UX (auto-story/scrolly header Close+Wrap, dark code panel in zoom/diagram clones, compact gutter/lines, scroll-not-clip; inlined scrolly.css changed) — cache must rebuild flagship/articles; 55: companion Run button in auto-story shell tools (shell markup baked by SSG) — cache must rebuild articles; 54: cold-load boot DOM state (parser script after shell flips is-on/aria/is-story-open/is-open, ArticlePage shell transform, boot panel geometry + diagram host reserve, ds-mode critical/boot in SHELL, flagship static ds-read geometry, bootstrap engine-owns guards + chapter validation, print/focus inline final state, coarse 44px taps, header border token; SHELL mirror) — cache must rebuild articles; 53: Living Diagram audit residuals (land retry ladder, resize re-centre, zoom cap, goTo preserves query, close-in-Read URL, boot companion paint, mode-bar stacking; SHELL mirror) — cache must rebuild articles; 52: Living Diagram phone defects (deeplink lands diagram, companion pauses non-sticky while diagram open, boot Story/Diagram state no Read flash, URL sync; SHELL mirror) — cache must rebuild articles; 51: Living Diagram opt-in (◈ Diagram button + hidden in-flow host in mode bar, early-tap bootstrap, SHELL mirror) — cache must rebuild articles; 50: final B+C residuals (pinned clone final-state/no armed opacity, Read inline stage table fits mobile no clipped column; SHELL mirror) — cache must rebuild articles; 49: audit gaps (SSG table stage scroll, hash-over-query deeplink, ds-kpis minmax) — cache must rebuild; 48: B+C live residuals (tools wrap fully visible 44px, phone panel 44dvh, inline stage width locked to bar/no breakout protrusion, deeplink ?chapter + hashchange; SHELL mirror) — cache must rebuild articles; 47/46: auto-story B+C defect fixes (mode bar clickable + above prose, Read reserve/rail/breakout gated on story-open, inline stage bar baked as sibling + beat card, pref write explicit-toggle only, Replay morph label/current-chapter replay, no-JS panel hidden, tools single scroll row; SHELL mirror) — cache must rebuild articles; 45/44: flagship reduced-motion single sticky panel + SSG first dot aria-current/active fill (inlined scrolly.css changed) + auto-story panel code wrap / breakout-under-companion fix (SHELL mirror) — cache must rebuild articles; 43: Concept-8 auto-story companion panel every article (shell baked at body start + data-auto-story-heading/stage tags, beats superseded when panel present, registered mini/flagship yields, announcement/sponsored plain, critical CSS mirror in SHELL_UX_CSS — cache must rebuild articles); 42: H2 story spine on articles (in-body chapter kickers data-story-spine + data-story=section h2s, story-in-four-beats replacing TOC strip, Interactive-chapter chip on registered chapter, flagship signpost deleted — cache must rebuild articles); 41: Tier1 story-lite SSG mirror (data-story units in guide/compare/glossary/cheatsheet/concepts generators + essential shells, inline final-state CSS in SHELL_UX_CSS — cache must rebuild pSEO/essential shells); 40: scrolly mobile animated order fix (--ds-i on chapter+stage, stage-before-chapter flex order ≤899px in inlined scrolly.css) — cache must rebuild flagship; 39: scrolly F1 CSS (static geometry mirror for CLS, no nested scroll capture, table fits card, opaque dots) — inlined scrolly.css changed, cache must rebuild flagship; 38: phase3 scrollytelling flagship (registry-gated static stacked story SSG inject + story JSON in pageData/cache hash); 37: mixed animation phase1 (query schema chips SSG, hero cinema shell, motion prune); 36: native-marker li resets in SSG shells (ladder/related) + tools stage hash links; 35: lead single-anchor (drop duplicate Read article link, front-page census 4); 34: desktop Editorial Wide frame 1400/gutter + code breakout 784 + lead figure SSG parity; 33: hero centred + pipeline strip removed, haptics/reduce-motion toggle UI removed (silent OS behaviour); 32: motion system A+B+C shell parity (pre-paint deh-motion-off, haptics/motion toggle wiring, pipeline final-state CSS); 31: fitLongTitle <=70 on article/guide/essential <title>+og (H1/schema headline full), home title/description fit; 30: residuals A-D rebased (tools back-link 44px+dark, credential/alumniOf SSG parity, cheatsheet TL;DR); 29: pending-review labelling in SSG shells (practice + interview units); 28: SEO refresh tranche 1 (patches before takeaways/FAQ extraction, OG raster fallback, calculator pricing copy); 27: announcements SSG-prerendered details + hub Latest list, shell rule dropped; 26: manifest/AdSense head assets on guide+concepts shells, meta descriptions capped at 155, concept title suffix fit; 25: taxonomy hub linking (footer Article Tags, /articles browse-by-category, full /tag index, cheatsheet category header links) so no sitemap archive is orphaned; 24: cannibalisation/duplication dedupe (choose-lists once, how-to intro, glossary/reference guards); 23: UX7 combined (dark vars/consent/shell nav + reference/errors ladder parity)
 
 // Batch 1 static parity: facet records shipped in src/data/pseo/facets/
 // (same files the React hubs lazy-load). Missing file -> empty map, hubs
@@ -6522,8 +6536,7 @@ ${categoryNames.length > 0 ? `    <meta property="article:section" content="${es
     <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
     <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
-      crossorigin="anonymous"></script>
+  ${ADSENSE_LOADER_HTML}
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
     <link rel="manifest" href="/manifest.json">
@@ -7563,8 +7576,7 @@ function generateArticlesListingHTML(allArticleSummaries, categories, bundleFile
     <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
     <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
-            crossorigin="anonymous"></script>
+    ${ADSENSE_LOADER_HTML}
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
     <link rel="manifest" href="/manifest.json">
@@ -7789,8 +7801,7 @@ function generateCategoryPageHTML(category, categoryArticles, bundleFiles) {
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -8087,8 +8098,7 @@ function generateGlossaryHubPageHTML(allGlossaryTerms, bundleFiles) {
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -8382,8 +8392,7 @@ function generateGlossaryPageHTML(term, allGlossaryTerms, bundleFiles, allArticl
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -8564,7 +8573,7 @@ function technicalDictionaryShellHTML({ title, description, pagePath, robots, bo
   html += '    <meta name="twitter:image" content="' + ogImageUrl + '" />\n';
   html += '    <meta name="twitter:image:alt" content="' + escapeHtmlAttrSSG(ogImageAlt) + '" />\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '" crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -8788,8 +8797,7 @@ function generateCompareHubPageHTML(allComparisons, bundleFiles) {
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -9149,8 +9157,7 @@ function generateComparePageHTML(comparison, allComparisons, bundleFiles) {
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -9606,8 +9613,7 @@ function generateCheatsheetHubPageHTML(allCheatsheets, categories, bundleFiles) 
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -9911,8 +9917,7 @@ function generateCheatsheetPageHTML(sheet, allCheatsheets, bundleFiles) {
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -10054,8 +10059,7 @@ function generateTagPageHTML(tag, tagArticles, bundleFiles) {
   html += '    <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">\n';
   html += '    <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">\n';
   html += CONSENT_MODE_V2_HTML + '\n';
-  html += '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_PUBLISHER_ID + '"\n';
-  html += '            crossorigin="anonymous"></script>\n';
+  html += ADSENSE_LOADER_HTML + '\n';
   html += '    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />\n';
   html += '    <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">\n';
   html += '    <link rel="manifest" href="/manifest.json">\n';
@@ -10173,6 +10177,17 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
   new Date().toISOString();
 
   const isToolsPage = pagePath === '/tools' || pagePath.startsWith('/tools/');
+  const chunkMap = bundleFiles.chunkMap || {};
+  const routeChunkNames =
+    pagePath === '/practice' ? ['PracticeHubPage'] :
+    /^\/practice\/[^/]+\/mock-exam$/.test(pagePath) ? ['PracticeMockExamPage'] :
+    /^\/practice\/[^/]+\/topics\//.test(pagePath) ? ['PracticeTopicPage'] :
+    /^\/practice\/[^/]+\/q\//.test(pagePath) ? ['PracticeQuestionPage'] :
+    /^\/practice\/[^/]+$/.test(pagePath) ? ['PracticeQuizPage'] :
+    pagePath === '/tools' ? ['ToolsHubPage', 'toolsCatalog'] : [];
+  const routePreloadHtml = ['react-vendor', ...routeChunkNames]
+    .map(n => chunkMap[n]).filter(Boolean)
+    .map(h => `    <link rel="modulepreload" crossorigin href="${h}">`).join('\n');
   const isInterviewPage = pagePath === '/interview-prep' || pagePath.startsWith('/interview-prep/');
   const interviewCrumbLabel = pagePath === '/interview-prep' ? 'Interview Prep'
     : pagePath === '/interview-prep/questions' ? 'Question bank'
@@ -10285,13 +10300,13 @@ function generateEssentialPageHTML(pageData, bundleFiles) {
     <link rel="dns-prefetch" href="//pagead2.googlesyndication.com">
     <link rel="dns-prefetch" href="//googleads.g.doubleclick.net">
 ${CONSENT_MODE_V2_HTML}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
-          crossorigin="anonymous"></script>
+        ${ADSENSE_LOADER_HTML}
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#EFEAE1">
     <link rel="alternate" type="application/rss+xml" title="DataEngineer Hub RSS Feed" href="https://dataengineerhub.blog/rss.xml" />
+${routePreloadHtml}
     ${productionCssFile ? `<link rel="stylesheet" crossorigin href="${productionCssFile}">` : ''}
 
     <style>
@@ -10643,6 +10658,7 @@ async function buildIncremental(options = {}) {
   const bundleFiles = findBundleFiles(distDir);
   const criticalChunks = findCriticalChunks(distDir);
   bundleFiles.modulePreloadHtml = criticalChunks.map(c => `    <link rel="modulepreload" href="${c}" />`).join('\n');
+  bundleFiles.chunkMap = findChunkMap(distDir);
   const articlesDir = path.join(distDir, 'articles');
   const articlesExist = fs.existsSync(articlesDir) && fs.readdirSync(articlesDir).some(entry => {
     return fs.statSync(path.join(articlesDir, entry)).isDirectory();

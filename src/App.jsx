@@ -569,7 +569,11 @@ function App() {
       [/^\/compare(\/|$)/, () => import('./pages/ComparisonHubPage')],
       [/^\/cheatsheets(\/|$)/, () => import('./pages/CheatSheetHubPage')],
       [/^\/interview-prep(\/|$)/, () => import('./pages/InterviewPrepHubPage')],
-      [/^\/practice(\/|$)/, () => import('./pages/PracticeHubPage')],
+      [/^\/practice\/[^/]+\/mock-exam\/?$/, () => import('./pages/PracticeMockExamPage')],
+      [/^\/practice\/[^/]+\/topics\//, () => import('./pages/PracticeTopicPage')],
+      [/^\/practice\/[^/]+\/q\//, () => import('./pages/PracticeQuestionPage')],
+      [/^\/practice\/[^/]+\/?$/, () => import('./pages/PracticeQuizPage')],
+      [/^\/practice\/?$/, () => import('./pages/PracticeHubPage')],
       [/^\/support\/?$/, () => import('./pages/SupportPage')],
       [/^\/about\/?$/, () => import('./pages/AboutPage')],
     ];
