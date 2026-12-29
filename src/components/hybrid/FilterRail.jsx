@@ -99,7 +99,7 @@ function RailBody({ groups, children, mobile = false }) {
   );
 }
 
-export default function FilterRail({ groups, activeChips = [], onClearAll, sort = null, scrollable = false, children }) {
+export default function FilterRail({ groups, activeChips = [], onClearAll, sort = null, scrollable = false, variant = 'rail', children }) {
   const [open, setOpen] = useState(false);
   const sortSelect = sort && (
     <label className="flex items-center gap-2 text-[13px] font-semibold text-ink-body">
@@ -116,7 +116,7 @@ export default function FilterRail({ groups, activeChips = [], onClearAll, sort 
   return (
     <div className="min-w-0">
       {/* Mobile: disclosure + sort row */}
-      <div className="flex flex-wrap items-center gap-3 lg:hidden">
+      <div className={`flex flex-wrap items-center gap-3 ${variant === 'panel' ? '' : 'lg:hidden'}`}>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-paper-500 bg-paper-50 px-4 text-[14px] font-semibold text-ink">
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -126,7 +126,7 @@ export default function FilterRail({ groups, activeChips = [], onClearAll, sort 
         <span className="ml-auto">{sortSelect}</span>
       </div>
       {open && (
-        <div className="mt-4 rounded-2xl border border-paper-500 bg-paper-50 p-5 pb-3 lg:hidden">
+        <div className={`mt-4 rounded-2xl border border-paper-500 bg-paper-50 p-5 pb-3 ${variant === 'panel' ? '' : 'lg:hidden'}`}>
           <RailBody groups={groups} mobile>{children}</RailBody>
           <div className="sticky bottom-0 -mx-5 mt-5 flex items-center gap-3 border-t border-paper-500 bg-paper-50 px-5 py-3">
             {activeChips.length > 0 && (
@@ -144,11 +144,11 @@ export default function FilterRail({ groups, activeChips = [], onClearAll, sort 
       )}
       {/* Desktop rail (rendered by caller inside the grid's first column;
           this block is the sticky card itself) */}
-      <aside className={`sticky top-24 hidden self-start rounded-2xl border border-paper-500 bg-paper-50 p-5 lg:block${scrollable ? ' max-h-[calc(100vh-7rem)] overflow-y-auto' : ''}`}
+      {variant !== 'panel' && (<aside className={`sticky top-24 hidden self-start rounded-2xl border border-paper-500 bg-paper-50 p-5 lg:block${scrollable ? ' max-h-[calc(100vh-7rem)] overflow-y-auto' : ''}`}
         aria-label="Filters">
         {sort && <div className="mb-6">{sortSelect}</div>}
         <RailBody groups={groups}>{children}</RailBody>
-      </aside>
+      </aside>)}
     </div>
   );
 }

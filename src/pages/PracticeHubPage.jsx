@@ -10,7 +10,8 @@ import Newsletter from '@/components/Newsletter';
 import FilterRail, { ActiveFilterChips } from '@/components/hybrid/FilterRail';
 import { chipsFor, labelize, parseList, railGroups, railSearchInputClass, railSearchLabelClass, toggleValue, withList, withValue } from '@/lib/sectionsRevamp/facetState';
 import { PRACTICE_TRACK_FACETS } from '@/data/sectionsRevamp/batch4Facets';
-import { getAllQuizMeta } from '@/data/practice';
+import { getAllQuizMeta, PRACTICE_TOTALS } from './practiceHubData';
+import { hubVisual } from '@/lib/hubVisuals';
 import { useQuizStore } from '@/hooks/useQuizStore';
 import { useStreak } from '@/hooks/useStreak';
 import { useStoryLite } from '@/hooks/useStoryLite';
@@ -335,7 +336,7 @@ const PracticeHubPage = () => {
         <script type="application/ld+json">{JSON.stringify(hubSchema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+      <div className="hub-cream min-h-screen">
         <div ref={storyRef} className="deh-frame mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
@@ -345,9 +346,20 @@ const PracticeHubPage = () => {
             <div className="flex flex-wrap items-center gap-3 mb-3">
               <StreakBadge current={streak.current} longest={streak.longest} />
             </div>
-            <h1 className="text-3xl md:text-5xl font-bold text-white mb-3 leading-tight">
-              Free Certification Practice Tests
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em]">Practice · Free · No account</p>
+            <h1 className="text-4xl md:text-6xl font-semibold mb-3 leading-[1.05] mt-3">
+              Practice that explains the wrong answers too.
             </h1>
+            <div className="hub-stats" aria-label="Practice at a glance">
+              <div className="hub-stat"><b>{PRACTICE_TOTALS.tracks}</b><span>tracks</span></div>
+              <div className="hub-stat"><b>{PRACTICE_TOTALS.questions.toLocaleString('en-IN')}</b><span>explained questions</span></div>
+              <div className="hub-stat"><b>{PRACTICE_TOTALS.topics}</b><span>topic guides</span></div>
+            </div>
+            <div className="hub-chips" role="group" aria-label="Practice shelves">
+              <button type="button" className="hub-shelf-chip" aria-pressed={!selections.goal.length} onClick={clearTrackFilters}>All tracks · {PRACTICE_TOTALS.tracks}</button>
+              <button type="button" className="hub-shelf-chip" aria-pressed={selections.goal.includes('certification')} onClick={() => setParams(withList(params, 'goal', ['certification']), { replace: true })}>Certification · 7</button>
+              <button type="button" className="hub-shelf-chip" aria-pressed={selections.goal.includes('skill-drill')} onClick={() => setParams(withList(params, 'goal', ['skill-drill']), { replace: true })}>Skill tracks · 8</button>
+            </div>
             <p className="text-lg text-slate-300 max-w-3xl">
               Interactive, instantly-scored practice exams for data engineering certifications.
               Built with detailed explanations, topic-level analysis, and shareable results.
@@ -374,7 +386,7 @@ const PracticeHubPage = () => {
               className="w-full min-h-11 pl-9 pr-3 py-2 text-sm bg-slate-800/70 border border-slate-700 rounded-lg text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500"
             />
           </label>
-          <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 mb-12">
+          <div className="grid gap-6 mb-12">
             <FilterRail
               groups={railGroups(trackGroups, selections, onTrackToggle)}
               activeChips={chips}
@@ -388,6 +400,7 @@ const PracticeHubPage = () => {
                   { value: 'shortest', label: 'Shortest first' },
                 ],
               }}
+              variant="panel"
             >
               <div className="hidden lg:block">
                 <label className={railSearchLabelClass}>
@@ -405,7 +418,7 @@ const PracticeHubPage = () => {
                   {' '}to see every track.
                 </p>
               )}
-              <section data-story="stagger" className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <section data-story="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {visibleQuizzes.map((q) => {
               const best = getBestScore(q.slug);
               const facet = facetOf(q);
@@ -414,10 +427,13 @@ const PracticeHubPage = () => {
                 <Link
                   key={q.slug}
                   to={`/practice/${q.slug}`}
-                  className="group relative bg-slate-900/80 border border-slate-800 hover:border-slate-600 rounded-xl overflow-hidden transition-all hover:-translate-y-1"
+                  className="hub-card group relative"
                 >
-                  <div className={`bg-gradient-to-br ${q.heroGradient} p-5`}>
-                    <Icon name={q.icon} className="w-8 h-8 text-white mb-2" />
+                  <div className="hub-tile" style={{ '--hub-accent': hubVisual('practice', q.slug).accent, '--hub-tint': hubVisual('practice', q.slug).tint }} aria-hidden="true">
+                    <span className="hub-glyph">{hubVisual('practice', q.slug).glyph}</span>
+                    <span className="hub-bars"><i /><i /><i /></span>
+                  </div>
+                  <div>
                     <div className="text-xs uppercase tracking-wider text-white/80">
                       {isCert ? `${q.provider} · ${q.examCode}` : `Skill drill · ${q.provider}`}
                     </div>
@@ -425,8 +441,8 @@ const PracticeHubPage = () => {
                       {q.shortTitle}
                     </h2>
                   </div>
-                  <div className="p-5">
-                    <p className="text-sm text-slate-300 leading-relaxed mb-4 line-clamp-3">
+                  <div>
+                    <p className="hub-card-desc text-sm leading-relaxed mb-4">
                       {q.description}
                     </p>
                     <div className="grid grid-cols-2 gap-2 text-xs mb-3">

@@ -1,0 +1,44 @@
+/* Design A — Dictionary cream shelves for Tools + Practice hubs.
+   Tokenised cream: light = dictionary look, dark = deep-brown variant.
+   Scoped under .hub-cream; SSG mirrors critical rules as HUB_CSS. */
+:root{
+  --hub-bg:#fff6e8; --hub-dot:#f3dfc2; --hub-surface:#fffdf6;
+  --hub-ink:#3b2314; --hub-ink-soft:#54382a; --hub-muted:#6b4a33;
+  --hub-faint:#8a6a52; --hub-accent:#c4532a;
+  --hub-border:2.5px solid var(--hub-ink);
+  --hub-shadow:5px 5px 0 var(--hub-ink); --hub-radius:28px;
+}
+html.dark{
+  --hub-bg:#1c1712; --hub-dot:#2a2119; --hub-surface:#261e16;
+  --hub-ink:#f3e7d7; --hub-ink-soft:#e6d5bf; --hub-muted:#c9b299;
+  --hub-faint:#a68d72; --hub-accent:#e8936f;
+  --hub-shadow:5px 5px 0 rgba(0,0,0,.55);
+}
+.hub-cream{background:var(--hub-bg);background-image:radial-gradient(var(--hub-dot) 1.6px,transparent 1.7px);background-size:26px 26px;color:var(--hub-ink)}
+.hub-cream h1,.hub-cream .hub-shelf-head h2{font-family:Georgia,'Source Serif 4',serif}
+.hub-stats{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0}
+.hub-stat{padding:14px 20px;border-radius:16px;background:var(--hub-surface);border:var(--hub-border);box-shadow:3px 3px 0 var(--hub-ink)}
+.hub-stat b{font-size:24px;display:block;line-height:1.1}
+.hub-stat span{font-size:13px;color:var(--hub-muted)}
+.hub-chips{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.hub-shelf-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:999px;background:var(--hub-surface);border:2px solid var(--hub-ink);font-size:14px;font-weight:600;color:var(--hub-ink);cursor:pointer}
+.hub-shelf-chip[aria-pressed="true"]{background:var(--hub-ink);color:var(--hub-bg)}
+.hub-shelf-chip:focus-visible,.hub-card:focus-visible{outline:2px solid var(--hub-accent);outline-offset:2px}
+.hub-card{display:flex;flex-direction:column;gap:10px;height:100%;background:var(--hub-surface);border:var(--hub-border);border-radius:var(--hub-radius);padding:20px;box-shadow:var(--hub-shadow);transition:transform .18s;color:var(--hub-ink)}
+.hub-card:hover{transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){.hub-card{transition:none}.hub-card:hover{transform:none}}
+.hub-tile{height:120px;border-radius:20px;position:relative;display:flex;align-items:center;justify-content:center;background:var(--hub-tint,#fde8d7);background:linear-gradient(135deg,color-mix(in srgb,var(--hub-accent) 14%,#fff),color-mix(in srgb,var(--hub-accent) 38%,#fff));color:var(--hub-accent);overflow:hidden}
+html.dark .hub-tile{background:color-mix(in srgb,var(--hub-accent) 22%,var(--hub-surface))}
+.hub-tile .hub-glyph{font-size:52px;font-weight:800;line-height:1}
+.hub-tile svg{width:54px;height:54px}
+.hub-bars{position:absolute;left:20px;bottom:16px;display:flex;gap:5px;align-items:flex-end}
+.hub-bars i{display:block;width:26px;height:7px;border-radius:4px;background:var(--hub-accent);opacity:.45}
+.hub-bars i:nth-child(2){width:40px;opacity:.7}
+.hub-bars i:nth-child(3){width:18px;opacity:1}
+.hub-card-meta{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--hub-faint)}
+.hub-card-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hub-shelf{content-visibility:auto;contain-intrinsic-size:auto 640px}
+.hub-featured{display:grid;grid-template-columns:1fr;gap:26px;margin:34px 0}
+@media(min-width:900px){.hub-featured{grid-template-columns:1fr 1fr}.hub-featured .hub-tile{height:180px}}
+/* Practice re-skin: semantic surfaces inside cream root */
+.hub-cream .pr-surface{background:var(--hub-surface);border:var(--hub-border);border-radius:var(--hub-radius);box-shadow:var(--hub-shadow);color:var(--hub-ink)}

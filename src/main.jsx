@@ -7,6 +7,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import App from '@/App';
 import '@/index.css';
 import '@/u2t3.css';
+import '@/hub.css';
 import '@/motion.css';
 import '@/query-motion.css';
 import '@/story-lite.css';

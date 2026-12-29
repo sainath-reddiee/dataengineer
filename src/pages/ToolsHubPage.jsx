@@ -69,6 +69,7 @@ import { getToolFacets, TOOL_FACET_VOCAB, toolFacetLabel } from '@/data/toolFace
 import { TOOL_ICONS } from '@/data/toolIcons';
 import { hubCrossLinks } from '@/data/hubCrossLinks';
 import { examplesForTool } from '@/data/toolArticleLinks';
+import { hubVisual } from '@/lib/hubVisuals';
 
 // Pairing sublabels for the audit-mapped cheat-sheet cards below
 // (all 7 allowlisted sheets; titles/hrefs come from the audit map).
@@ -97,8 +98,7 @@ const POPULAR_TASKS = [
   { label: 'dbt schema YAML', params: { platform: 'dbt', out: 'yaml-config' } },
 ];
 
-const CARD_CLASS =
-  'group flex h-full flex-col rounded-[18px] border border-paper-500 bg-paper-50 p-6 lg:p-7 shadow-[0_1px_2px_rgba(80,55,20,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-rust-300 hover:shadow-[0_14px_34px_rgba(80,55,20,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rust-500';
+const CARD_CLASS = 'hub-card group';
 
 function isNewTool(tool, now = Date.now()) {
   if (!tool.addedAt) return false;
@@ -195,11 +195,10 @@ function ToolCard({ tool, showAddedDate = false }) {
   const preview = tool.popularityRank ? examplesForTool(tool.slug)[0] : null;
   return (
     <Link to={toolHref(tool)} className={CARD_CLASS} data-magnetic>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <span className="flex h-[42px] w-[42px] items-center justify-center rounded-[11px] border border-rust-100 bg-rust-50">
-          <Icon className="h-[21px] w-[21px] text-rust-500" aria-hidden="true" />
-        </span>
-        <ToolBadge tool={tool} />
+      <div className="hub-tile" style={{ '--hub-accent': hubVisual('tool', facets.domain).accent, '--hub-tint': hubVisual('tool', facets.domain).tint }} aria-hidden="true">
+        <Icon aria-hidden="true" />
+        <span className="hub-bars"><i /><i /><i /></span>
+        <span className="absolute right-3 top-3"><ToolBadge tool={tool} /></span>
       </div>
       <h3 className="font-serif text-[1.3rem] font-semibold leading-snug text-ink transition-colors [overflow-wrap:anywhere] group-hover:text-rust-600 lg:text-[23px]">
         {tool.title}
@@ -214,7 +213,7 @@ function ToolCard({ tool, showAddedDate = false }) {
           <b>{facets.outputTypes.map(toolFacetLabel).join(' / ')}</b>
         </p>
       )}
-      <p className="mt-2 text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere] lg:text-[16px]">
+      <p className="hub-card-desc mt-2 text-sm leading-relaxed text-ink-muted [overflow-wrap:anywhere] lg:text-[16px]">
         {tool.description}
       </p>
       {preview && (
@@ -610,7 +609,7 @@ export default function ToolsHubPage() {
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-paper text-ink">
+      <div className="hub-cream min-h-screen">
         <div className="border-b border-paper-500">
           <div className="mx-auto deh-frame px-4 py-3 sm:px-6">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
@@ -644,6 +643,19 @@ export default function ToolsHubPage() {
                 jobs. Every tool runs in your browser; nothing is uploaded.
               </p>
 
+              <div className="hub-stats" aria-label="Tools at a glance">
+                <div className="hub-stat"><b>{baseTools.length}</b><span>tools</span></div>
+                <div className="hub-stat"><b>{TOOL_DOMAINS.length}</b><span>shelves</span></div>
+                <div className="hub-stat"><b>0</b><span>signups required</span></div>
+              </div>
+              <div className="hub-chips" role="group" aria-label="Tool shelves">
+                <button type="button" className="hub-shelf-chip" aria-pressed={!selected.domain?.length} onClick={clearFilters}>All tools · {baseTools.length}</button>
+                {TOOL_DOMAINS.map((d) => (
+                  <button key={d.id} type="button" className="hub-shelf-chip" aria-pressed={selected.domain?.includes(d.id)} onClick={() => setDomainOnly(d.id)}>
+                    <span aria-hidden="true">{hubVisual('tool', d.id).glyph}</span> {d.shortLabel || d.label}
+                  </button>
+                ))}
+              </div>
               <div className="relative mt-8 max-w-xl">
                 <Search
                   className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-rust-500"
@@ -813,7 +825,7 @@ export default function ToolsHubPage() {
         )}
         {/* Filter rail + results. Articles stays first above the rail. */}
         <div id="tools-results" ref={resultsRef} className="mx-auto deh-frame scroll-mt-24 px-4 sm:px-6">
-          <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[288px_minmax(0,1fr)] xl:gap-12">
+          <div className="grid gap-6">
             <div>
               <Link
                 to="/articles"
@@ -827,6 +839,7 @@ export default function ToolsHubPage() {
                 activeChips={railChips}
                 onClearAll={clearFilters}
                 scrollable
+                variant="panel"
               />
             </div>
 
