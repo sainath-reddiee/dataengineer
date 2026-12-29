@@ -12,7 +12,7 @@ if (!defined('ABSPATH')) {
 class Dehub_NL2_Settings
 {
     const OPTION = 'dehub_nl2_settings';
-    const TEST_POSTAL_PLACEHOLDER = 'DataEngineer Hub — postal address to be added before live send (TEST ONLY)';
+    const TEST_POSTAL_PLACEHOLDER = '[TEST ONLY — postal address to be added before live send]';
 
     /** Empty, or placeholder wording anywhere (case-insensitive). */
     public static function postal_is_placeholder($value = null)

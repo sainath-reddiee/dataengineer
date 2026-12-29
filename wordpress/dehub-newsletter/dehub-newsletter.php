@@ -3,7 +3,7 @@
  * Plugin Name:       DataEngineer Hub Newsletter (native)
  * Plugin URI:        https://dataengineerhub.blog/newsletter
  * Description:       Native WP/MySQL newsletter: E Weekly magazine, D article changelog, G founder welcome/preferences. Approval-gated, weekly-only fail-closed, WP-Cron queue, send ledger. No third-party ESP.
- * Version:           0.1.3
+ * Version:           0.1.4
  * Author:            Sainath
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -25,7 +25,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('DEHUB_NL2_VERSION', '0.1.3');
+define('DEHUB_NL2_VERSION', '0.1.4');
 define('DEHUB_NL2_DIR', plugin_dir_path(__FILE__));
 define('DEHUB_NL2_SCHEMA_VERSION', '1');
 define('DEHUB_NL2_BATCH', 40);        // queue rows per cron run

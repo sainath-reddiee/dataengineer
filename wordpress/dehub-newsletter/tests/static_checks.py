@@ -103,9 +103,9 @@ check("header documents supersede + test default",
 templates_all = "\n".join(p.read_text() for p in sorted((ROOT / "templates").glob("*")))
 check("templates plain vars only (no filter syntax)",
       ("|def" + "ault:") not in templates_all and ("|def" + "ault:") not in all_src)
-check("plain first_name in templates", templates_all.count("{{first_name}}") >= 8)
+check("plain first_name in templates", templates_all.count("{{first_name}}") >= 4)
 check("renderer supplies first_name default", "'first_name' => 'there'" in all_src)
-check("version pinned 0.1.3", bool(_hv and _dv) and _hv.group(1) == "0.1.3" == _dv.group(1))
+check("version pinned 0.1.4", bool(_hv and _dv) and _hv.group(1) == "0.1.4" == _dv.group(1))
 check("no stale version constant", "DEHUB_NL2_VERSION', '0.1.2'" not in all_src)  # v0.1.2 seed comment is history
 check("postal default empty", "'postal_address' => ''" in all_src)
 check("no hardcoded gmail seed", "bugbuster09" not in all_src)
@@ -201,14 +201,15 @@ for needle, label in [
     ("add_query_arg('token'", "token URLs via add_query_arg"),
 ]:
     check(label, needle in all_src or needle in templates_all)
-check("friday link uses &utm in D html",
-      "{{friday_digest_url}}&amp;utm_" in (ROOT / "templates/D-article.html").read_text())
-check("friday link uses &utm in D txt",
-      "{{friday_digest_url}}&utm_" in (ROOT / "templates/D-article.txt").read_text())
+check("lean D has no friday block", "{{friday_digest_url}}" not in (ROOT / "templates/D-article.html").read_text())
 check("no double-? friday link anywhere", "{{friday_digest_url}}?utm_" not in templates_all)
 check("no /newsletter? redirect without slash", "/newsletter?" not in all_src)
 check("no preview-token assignment", "'token' => 'preview-token'" not in all_src)
-check("E forward relabelled Share", ">Share<" in (ROOT / "templates/E-weekly.html").read_text())
+check("lean E no Share/forward", ">Share<" not in (ROOT / "templates/E-weekly.html").read_text())
+check("footer A brand once E", (ROOT / "templates/E-weekly.txt").read_text().count("DataEngineer Hub") == 1)
+check("no tagline in footers", "vendor documentation" not in (ROOT / "templates/E-weekly.txt").read_text())
+check("sponsor rel E", 'rel="sponsored nofollow"' in (ROOT / "templates/E-weekly.html").read_text())
+check("brand-free TEST postal", "[TEST ONLY" in all_src)
 
 print(f"\n{len(failures)} failure(s)" if failures else "\nALL CHECKS PASSED")
 sys.exit(1 if failures else 0)

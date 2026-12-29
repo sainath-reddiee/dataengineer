@@ -1,87 +1,33 @@
-DataEngineer Hub — Welcome, you're in
-=====================================
+DataEngineer Hub
 
-Hi {{first_name}} — I'm Sainath. I write
-DataEngineer Hub: data engineering explained the way it behaves on
-a real pipeline, not in vendor documentation.
+You're in. See you Friday.
 
-Thanks for confirming. There's no account and no password — this
-letter is the whole product. Tell me what you care about and how
-often you want to hear from me, and I'll stick to it.
+Hi {{first_name}} - I'm Sainath. Thanks for confirming. I
+write about data engineering explained the way they behave
+on a real pipeline, not in vendor documentation.
+
+WHAT HAPPENS FRIDAY
+
+One brief: the week's guide and reads worth your time.
+That's the default - for most readers, it's enough.
 
 Set your preferences:
 {{preferences_url}}
 
-Takes a minute. Do nothing and the default applies: the Friday
-Weekly only, no article emails.
+Takes a minute. Want article emails too, filtered to your
+topics? Choose them there. Do nothing and you get the Friday
+Weekly only - never article emails.
 
-WHAT HAPPENS NEXT
------------------
+Nothing else. No daily digest, no selling your address.
+Replies come straight to me.
 
-01  The Friday Weekly
-    One brief every Friday: the week's guide, reads worth your
-    time with my take, and one practice question. For most
-    readers, this is enough.
+- Sainath
 
-02  Article emails, only if you ask
-    Prefer each new guide as it publishes, filtered to your
-    topics — Snowflake, dbt, Airflow, SQL, Spark, Kafka, AWS?
-    Choose "every article" or "both" in your preferences.
-    Weekly-only readers never get article emails. That's a rule,
-    not a setting I can forget.
+----------------------------------------------------------------
+DataEngineer Hub
 
-03  Nothing else
-    No daily digest, no "we miss you" sequence, no selling your
-    address. Replies to any letter come straight to me.
-
-START HERE, WHILE YOU WAIT FOR FRIDAY
--------------------------------------
-
-Guides & articles — part of {{count_pages}} pages on the Hub,
-written from real pipelines:
-{{guides_url}}?utm_source=newsletter&utm_medium=email&utm_campaign=welcome&utm_content=start-here-guides
-
-Tools — {{count_tools}} tools across {{count_tool_categories}}
-categories, free, in the browser:
-{{tools_url}}?utm_source=newsletter&utm_medium=email&utm_campaign=welcome&utm_content=start-here-tools
-
-The Technical Dictionary — {{count_dictionary_terms}} terms in
-plain English:
-https://dataengineerhub.blog/technical-dictionary/?utm_source=newsletter&utm_medium=email&utm_campaign=welcome&utm_content=start-here-dictionary
-
-Practice questions — {{count_practice_questions}} questions
-across {{count_practice_tracks}} tracks, answers explained:
-{{practice_url}}?utm_source=newsletter&utm_medium=email&utm_campaign=welcome&utm_content=start-here-practice
-
-Glad you're here. See you Friday — or sooner, if that's what
-you pick.
-
-— Sainath
-Data engineer · writes DataEngineer Hub
-
-P.S. One practice question rides along in every Friday Weekly.
-Want a head start? Try one from the {{count_practice_questions}}:
-{{practice_url}}?utm_source=newsletter&utm_medium=email&utm_campaign=welcome&utm_content=ps-practice
-
-[SPONSOR:START — delete this whole block when unsold; never send
-placeholder text]
-SPONSORED
-{{sponsor_name}} — {{sponsor_one_line}}
-{{sponsor_link_text}}: {{sponsor_url}}
-One clearly labelled sponsor keeps the letter free.
-[SPONSOR:END]
-
-------------------------------------------------------------
-DataEngineer Hub · explained the way they behave on a real
-pipeline, not in vendor documentation
-
-Manage preferences:
-{{preferences_url}}
-
-Unsubscribe:
-{{unsubscribe_url}}
-
-View in browser:
-{{view_in_browser_url}}
+Manage preferences: {{preferences_url}}
+Unsubscribe: {{unsubscribe_url}}
+View in browser: {{view_in_browser_url}}
 
 {{postal_address}}
