@@ -17,6 +17,11 @@ src = {p: p.read_text() for p in PHP}
 all_src = "\n".join(src.values())
 
 check("plugin header present", "Plugin Name:" in src[ROOT / "dehub-newsletter.php"])
+_main = src[ROOT / "dehub-newsletter.php"]
+_hv = re.search(r"^\s*\*\s*Version:\s*(\S+)", _main, re.M)
+_dv = re.search(r"DEHUB_NL2_VERSION',\s*'([^']+)'", _main)
+check("header version == DEHUB_NL2_VERSION",
+      bool(_hv and _dv) and _hv.group(1) == _dv.group(1))
 check("no Buttondown/Jetpack code", not re.search(r"buttondown|jetpack", all_src, re.I))
 check("all classes Dehub_NL2_*", all(
     m.startswith("Dehub_NL2_") for m in re.findall(r"^class\s+(\w+)", all_src, re.M)))
@@ -71,6 +76,15 @@ for needle, label in [
     ("postal_address option is not set", "postal blocker"),
     ("List-Unsubscribe-Post: List-Unsubscribe=One-Click", "RFC 8058 header"),
     ("friday_digest", "Friday-digest one-click switch"),
+    ("admin_notices", "legacy-page notice hook"),
+    ("tools_page_dehub-newsletter-subscribers", "notice scoped to legacy screen"),
+    ("legacy_page_notice", "legacy-page notice method"),
+    ("Legacy auto-send superseded by DataEngineer Hub Newsletter plugin", "legacy notice wording"),
+    ("pre_schedule_event", "legacy schedule block"),
+    ("pre_reschedule_event", "legacy reschedule block"),
+    ("block_legacy_schedule", "legacy schedule blocker"),
+    ("dehub_newsletter_process_forward_queue", "legacy retry callback removed"),
+    ("after_setup_theme", "supersede after theme load"),
 ]:
     check(label, needle in all_src)
 

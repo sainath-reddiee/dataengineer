@@ -14,7 +14,8 @@
 4. Seed test: create/approve a test candidate → [TEST] preview to admin only. Check phone inbox, dark mode, unsubscribe/preferences links.
 5. DNS (Cloudflare is DNS host): enable Hostinger DKIM, publish its CNAMEs in Cloudflare; SPF currently `include:_spf.mail.hostinger.com ~all`; DMARC `p=none` rua currently Brevo — move rua to owner mailbox, verify Authentication-Results on seed, then tighten SPF `-all`, DMARC quarantine→reject in stages. Remove Brevo DKIM/mail records only after native proof.
 6. Flip mode LIVE only after seed pass. First Weekly: Friday assembly creates pending candidate → owner approves in gate (Send/Friday/Both/Skip by candidate type) Fri 08:00–10:00 IST.
-Rollback: deactivate plugin (data kept), mode test on reactivate. Never re-arm Jetpack Everyone.
+Rollback: deactivate plugin (data kept), mode test on reactivate. Never re-arm Jetpack Everyone. Note: deactivating revives legacy functions.php auto-send — keep plugin active, mode TEST is the pause.
+Update 0.1.1: legacy Tools → Newsletter subscribers page shows a mode-correction banner (its "Sending is live" line is stale legacy wording); legacy cron scheduling blocked at source, retry callback removed.
 
 ## Portability checklist
 - [x] Schema plain columns, UUID public_id, JSON topics text, no WP serialized, no WP user IDs as subscriber keys (approved_by is audit only) → D1/SQLite 1:1
