@@ -46,7 +46,12 @@ assert(
   'packages must not be flagged popular without real bookings'
 );
 assert(advertisePage.includes('useFormSpamGuard'), 'inquiry form must keep the spam guard');
-assert(advertisePage.includes('newsletter/stats'), 'subscriber count must come from the live endpoint, not a hard-coded number');
+assert(!advertisePage.includes('newsletter/stats') && !advertisePage.includes('newsletter subscribers'),
+  'advertise hero must not display a bare subscriber count or fetch newsletter stats (29 Dec 2026)');
+assert(advertisePage.includes("Reach data engineers while they're solving the problem your product fixes."),
+  'advertise hero H1 must stay the approved Option A headline');
+assert((advertisePage.match(/<DarkNewsletterBlock/g) || []).length === 1,
+  'advertise page must carry exactly one newsletter block');
 
 const header = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../src/components/Header.jsx'),

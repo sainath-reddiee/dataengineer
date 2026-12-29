@@ -6,10 +6,9 @@ import { Link } from 'react-router-dom';
 import MetaTags from '@/components/SEO/MetaTags';
 import { trackEvent } from '@/utils/analytics';
 import { getFAQSchema } from '@/lib/seoConfig';
-import { useStats } from '@/hooks/useStats';
 import advertiseConfig from '@/data/advertiseConfig.json';
 import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
-import { WORDPRESS_API_URL } from '@/apiConfig';
+import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import { getCheckoutOptions } from '@/services/checkoutService';
 
 const OPPORTUNITIES = advertiseConfig.opportunities;
@@ -108,9 +107,6 @@ const Section = ({ id, title, children }) => (
 );
 
 const AdvertisePage = () => {
-  const { totalArticles } = useStats();
-  const articleCount = totalArticles || advertiseConfig.inventory.guides;
-  const [subscribers, setSubscribers] = useState(null);
   const [cardPlans, setCardPlans] = useState([]);
 
   const [formData, setFormData] = useState({ name: '', email: '', company: '', website: '', package: 'resource_reference', message: '' });
@@ -118,16 +114,6 @@ const AdvertisePage = () => {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(null);
   const { checkSpam, recordSuccess, honeypotProps } = useFormSpamGuard('advertise');
-
-  // Real, live subscriber count (confirmed only). Hidden if unavailable.
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`${WORDPRESS_API_URL}/wp-json/dehub/v1/newsletter/stats?t=${Date.now()}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => { if (!cancelled && data && Number.isFinite(data.subscribers)) setSubscribers(data.subscribers); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, []);
 
   // Card checkout buttons appear only for packages with a Dodo product set up.
   useEffect(() => {
@@ -202,13 +188,16 @@ const AdvertisePage = () => {
     }
   };
 
+  // Library counts, labelled by kind and dated; re-verified against the
+  // live sitemap/site on 29 Dec 2026. No subscriber count is claimed here:
+  // sponsors see verified audience numbers directly before paying.
   const facts = [
-    [`${articleCount}+`, 'published articles'],
-    ['120', 'free tools'],
-    ['101', 'concepts'],
-    ['1995', 'practice questions'],
-    ...(subscribers !== null ? [[String(subscribers), 'newsletter subscribers']] : []),
-    ['1', 'person runs it and reads every sponsor request'],
+    ['4,340', 'pages in the sitemap', '29 Dec 2026'],
+    ['1,995', 'practice questions', '15 tracks'],
+    ['120', 'free DE tools', '12 categories'],
+    ['311', 'Technical Dictionary terms', 'live 29 Dec 2026'],
+    ['60', 'DE agent skills', 'cross-linked from guides'],
+    ['101', 'production-depth concept pages', ''],
   ];
 
   return (
@@ -224,34 +213,40 @@ const AdvertisePage = () => {
       <div className="px-4 pb-16 pt-10 sm:px-6">
         <div className="mx-auto max-w-3xl space-y-14">
           <header>
-            <p className="kicker mb-3">Advertise</p>
+            <p className="kicker mb-3">Advertise · Founding sponsors</p>
             <h1 className="font-serif text-[36px] font-semibold leading-tight text-ink sm:text-[46px]">
-              Sponsor DataEngineer Hub
+              Reach data engineers while they're solving the problem your product fixes.
             </h1>
             <div className="mt-5 space-y-4 font-serif text-[19px] leading-relaxed text-ink-body">
               <p>
-                This is a small, specialist site run by one working data engineer. Readers come here to fix a
-                Snowflake bill, debug a dbt or Airflow build, compare warehouses, practise for an interview or learn a concept properly, which makes them a good audience for
-                tools and courses that genuinely help with that work.
+                A working library data engineers actually open mid-task. DataEngineer Hub is where data engineers
+                land when a pipeline breaks, a Snowflake bill spikes, or an interview is on Friday — guides,
+                tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern
+                data stack, explained the way they behave on a real pipeline, not in vendor documentation.
               </p>
               <p>
-                The prices below are founding-sponsor rates that match the current audience. I would rather start
-                small and honest than quote numbers the site cannot back up.
+                This is a small, specialist site run by one working data engineer, and the prices below are
+                founding-sponsor rates that match the current audience. I would rather start small and honest
+                than quote numbers the site cannot back up.
               </p>
             </div>
             <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium">
               <a href="#options" className="inline-flex min-h-11 items-center text-rust-600 underline decoration-rust-200 underline-offset-4 hover:decoration-rust-500">See options and prices</a>
               <a href="#inquiry" className="inline-flex min-h-11 items-center text-rust-600 underline decoration-rust-200 underline-offset-4 hover:decoration-rust-500">Send an inquiry</a>
             </p>
-            <dl className="mt-8 grid grid-cols-2 gap-y-4 border-y border-paper-500 py-5 sm:grid-cols-3">
-              {facts.map(([value, label]) => (
-                <div key={label}>
+            <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {facts.map(([value, label, note]) => (
+                <div key={label} className="rounded-xl border border-paper-500 bg-paper-50 p-4">
                   <dt className="sr-only">{label}</dt>
                   <dd className="font-serif text-3xl font-semibold text-ink">{value}</dd>
-                  <dd className="text-sm text-ink-faint">{label}</dd>
+                  <dd className="mt-1 text-sm text-ink-faint">{label}{note ? <><br />{note}</> : null}</dd>
                 </div>
               ))}
             </dl>
+            <p className="mt-3 text-sm text-ink-faint">
+              Counts labelled by kind and dated; updated as the library grows. Verified audience numbers are
+              shared with sponsors directly before booking — a library is not rounded into a mailing list.
+            </p>
             <p className="mt-3 text-sm text-ink-faint">
               Topics covered: {TECH_STACK.join(', ')}.
             </p>
@@ -427,6 +422,9 @@ const AdvertisePage = () => {
             Writing a tutorial rather than buying a placement? See{' '}
             <Link to="/contribute" className={linkClass}>Write for us</Link>.
           </p>
+
+          {/* Exactly one newsletter block on this page (Layout/Footer render none). */}
+          <DarkNewsletterBlock source="advertise" />
         </div>
       </div>
     </>
