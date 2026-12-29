@@ -252,12 +252,15 @@ class Dehub_NL2_Rest
     // Public subscriber endpoints
     // ------------------------------------------------------------------
 
-    private static function subscriber_by_token($token)
+    private static function subscriber_by_token($token, $allow_test = false)
     {
         global $wpdb;
         $token = sanitize_text_field((string) $token);
         if ($token === '' || $token === 'preview-token') {
             return null;
+        }
+        if (strpos($token, 'test1.') === 0) {
+            return $allow_test ? Dehub_NL2_Dispatch::test_subscriber_from_token($token) : null;
         }
         return $wpdb->get_row($wpdb->prepare(
             'SELECT * FROM ' . Dehub_NL2_Schema::subscribers_table() . ' WHERE token = %s',
@@ -340,6 +343,11 @@ class Dehub_NL2_Rest
     public static function confirm($request)
     {
         global $wpdb;
+        if (Dehub_NL2_Dispatch::test_subscriber_from_token($request->get_param('token'))) {
+            $response = new WP_REST_Response(null, 302);
+            $response->header('Location', Dehub_NL2_Settings::public_site() . '/newsletter?confirm=test');
+            return $response;
+        }
         $subscriber = self::subscriber_by_token($request->get_param('token'));
         $target = Dehub_NL2_Settings::public_site() . '/newsletter?confirm=invalid';
         if ($subscriber && $subscriber->status !== 'unsubscribed') {
@@ -381,9 +389,12 @@ class Dehub_NL2_Rest
     public static function unsubscribe($request)
     {
         global $wpdb;
-        $subscriber = self::subscriber_by_token($request->get_param('token'));
+        $subscriber = self::subscriber_by_token($request->get_param('token'), true);
         if (!$subscriber) {
             return new WP_REST_Response(array('success' => false), 400);
+        }
+        if (!empty($subscriber->is_test)) {
+            return rest_ensure_response(array('success' => true, 'test' => true));
         }
         $wpdb->update(Dehub_NL2_Schema::subscribers_table(), array(
             'status' => 'unsubscribed',
@@ -423,8 +434,8 @@ class Dehub_NL2_Rest
     public static function friday_digest($request)
     {
         global $wpdb;
-        $subscriber = self::subscriber_by_token($request->get_param('token'));
-        if ($subscriber && $subscriber->status === 'active') {
+        $subscriber = self::subscriber_by_token($request->get_param('token'), true);
+        if ($subscriber && empty($subscriber->is_test) && $subscriber->status === 'active') {
             $wpdb->update(Dehub_NL2_Schema::subscribers_table(), array(
                 'frequency' => 'weekly_only',
                 'updated_at' => Dehub_NL2_Settings::mysql_ist(),
@@ -437,7 +448,7 @@ class Dehub_NL2_Rest
 
     public static function preferences_page($request)
     {
-        $subscriber = self::subscriber_by_token($request->get_param('token'));
+        $subscriber = self::subscriber_by_token($request->get_param('token'), true);
         if (!$subscriber) {
             return new WP_REST_Response('This preferences link is not valid.', 400);
         }
@@ -447,12 +458,17 @@ class Dehub_NL2_Rest
     public static function preferences_save($request)
     {
         global $wpdb;
-        $subscriber = self::subscriber_by_token($request->get_param('preferences_token'));
+        $subscriber = self::subscriber_by_token($request->get_param('preferences_token'), true);
         if (!$subscriber) {
             return new WP_REST_Response('This preferences link is not valid.', 400);
         }
         $frequency = Dehub_NL2_Policy::normalize_frequency($request->get_param('frequency'));
         $topics = Dehub_NL2_Policy::normalize_topics($request->get_param('topic'));
+        if (!empty($subscriber->is_test)) {
+            $subscriber->frequency = $frequency;
+            $subscriber->topics = wp_json_encode($topics);
+            return self::render_preferences($subscriber, true);
+        }
         $wpdb->update(Dehub_NL2_Schema::subscribers_table(), array(
             'frequency' => $frequency,
             'topics' => wp_json_encode($topics),

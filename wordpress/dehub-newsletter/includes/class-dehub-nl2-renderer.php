@@ -49,7 +49,7 @@ class Dehub_NL2_Renderer
     public static function base_vars($subscriber = null)
     {
         $vars = array(
-            'postal_address' => (string) Dehub_NL2_Settings::get('postal_address'),
+            'postal_address' => Dehub_NL2_Settings::postal_for_footer(),
             'reply_address' => Dehub_NL2_Settings::reply_to(),
             'from_email' => (string) Dehub_NL2_Settings::get('from_email'),
             'confirm_expiry_label' => ((int) Dehub_NL2_Settings::get('confirm_expiry_hours')) . ' hours',
@@ -120,18 +120,19 @@ class Dehub_NL2_Renderer
 
     private static function substitute($body, array $vars, $is_html)
     {
-        // Template header comments document the variables with literal
-        // {{...}} examples; they are not content and must not trip the scan.
-        if ($is_html) {
-            $body = preg_replace('/<!--.*?-->/s', '', $body);
-        }
         // Unsold sponsor: remove the marked block whole (G-welcome) when no
-        // sponsor copy was supplied. E/D have no markers — there the scan
-        // blocks until sponsor or honest house-fill copy is supplied.
+        // sponsor copy was supplied, BEFORE comment stripping removes the
+        // markers. E/D have no markers — there the scan blocks until
+        // sponsor or honest house-fill copy is supplied.
         $has_sponsor = !empty($vars['sponsor_headline']) || !empty($vars['sponsor_name']);
         if (!$has_sponsor) {
             $body = preg_replace('/<!--\s*SPONSOR:START.*?SPONSOR:END\s*-->/s', '', $body);
             $body = preg_replace('/\[SPONSOR:START.*?\n\[SPONSOR:END\]\n?/s', '', $body);
+        }
+        // Template header comments document the variables with literal
+        // {{...}} examples; they are not content and must not trip the scan.
+        if ($is_html) {
+            $body = preg_replace('/<!--.*?-->/s', '', $body);
         }
         $body = preg_replace_callback(
             '/\{\{\s*([a-z0-9_]+)\s*\}\}/i',

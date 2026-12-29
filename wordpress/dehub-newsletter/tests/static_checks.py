@@ -73,7 +73,16 @@ for needle, label in [
     ("ledger_claim", "ledger dedupe claim"),
     ("placeholder_scan", "placeholder scan"),
     ("'mode' => 'test'", "test mode default"),
-    ("postal_address option is not set", "postal blocker"),
+    ("LIVE send blocked until a real postal address", "postal live blocker"),
+    ("TEST_POSTAL_PLACEHOLDER", "test postal placeholder"),
+    ("postal_is_placeholder", "postal placeholder guard"),
+    ("postal_for_footer", "postal footer"),
+    ("LIVE blocked: postal address", "live flip refusal"),
+    ("admin_post_dehub_nl2_seed_test", "seed test action"),
+    ("check_admin_referer('dehub_nl2_seed_test')", "seed test nonce"),
+    ("send_seed_test", "seed send method"),
+    ("test1.", "signed test token"),
+    ("seed_test", "seed ledger type"),
     ("List-Unsubscribe-Post: List-Unsubscribe=One-Click", "RFC 8058 header"),
     ("friday_digest", "Friday-digest one-click switch"),
     ("admin_notices", "legacy-page notice hook"),
@@ -96,6 +105,10 @@ check("templates plain vars only (no filter syntax)",
       ("|def" + "ault:") not in templates_all and ("|def" + "ault:") not in all_src)
 check("plain first_name in templates", templates_all.count("{{first_name}}") >= 8)
 check("renderer supplies first_name default", "'first_name' => 'there'" in all_src)
+check("version pinned 0.1.2", bool(_hv and _dv) and _hv.group(1) == "0.1.2" == _dv.group(1))
+check("no stale 0.1.1 in PHP", "0.1.1" not in all_src)
+check("postal default empty", "'postal_address' => ''" in all_src)
+check("no hardcoded gmail seed", "bugbuster09" not in all_src)
 
 # Balance check per file, ignoring strings and comments (approximation).
 def strip_php(s):
