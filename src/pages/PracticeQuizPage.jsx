@@ -2,6 +2,7 @@
 // Orchestrates the full quiz flow: mode selection -> question loop -> results.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { hubVisual } from '@/lib/hubVisuals';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { BookOpen, Cloud, Database, Flame, Sparkles } from 'lucide-react';
@@ -207,7 +208,7 @@ const PracticeQuizPage = () => {
         <script type="application/ld+json">{JSON.stringify(schema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+      <div className="hub-cream min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
@@ -216,7 +217,7 @@ const PracticeQuizPage = () => {
           {/* MODE SELECTION */}
           {!mode && (
             <>
-              <header className={`bg-gradient-to-br ${meta.heroGradient} rounded-xl p-6 md:p-8 mb-8`}>
+              <header className="hub-tile !h-auto p-6 md:p-8 mb-8 !justify-start" style={{ '--hub-accent': hubVisual('practice', meta.slug).accent, '--hub-tint': hubVisual('practice', meta.slug).tint }}>
                 <div className="flex items-start gap-4">
                   <div className="bg-white/10 p-3 rounded-lg">
                     <Icon name={meta.icon} className="w-8 h-8 text-white" />

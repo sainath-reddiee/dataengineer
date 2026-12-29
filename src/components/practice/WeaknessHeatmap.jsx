@@ -91,7 +91,7 @@ const WeaknessHeatmap = ({ topics, breakdown, quizSlug, onDrillTopic }) => {
                       </Link>
                     ))}
                   </p>
-                  <RelatedRail related={topicRelated(t)} variant="dark" heading="Read" />
+                  <RelatedRail related={topicRelated(t)} variant="paper" heading="Read" />
                 </div>
               )}
             </li>

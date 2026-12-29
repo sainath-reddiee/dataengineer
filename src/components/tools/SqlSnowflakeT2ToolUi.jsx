@@ -11,7 +11,7 @@ import { copyTextToClipboard } from './copyText';
 export const inputCls =
   'mt-1 w-full rounded-lg border border-paper-600 bg-paper px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-rust-500';
 export const monoInputCls = `${inputCls} font-mono`;
-export const panelCls = 'rounded-2xl border border-paper-500 bg-paper-50 p-5 space-y-4';
+export const panelCls = 'rounded-[22px] border border-paper-500 bg-paper-50 p-6 sm:p-7 space-y-4 shadow-[0_10px_30px_rgba(120,90,30,0.08)]';
 export const presetBtnCls =
   'px-3 py-1.5 text-xs rounded-full border border-paper-600 bg-paper text-ink-muted hover:border-rust-500 hover:text-rust-600 transition-colors';
 

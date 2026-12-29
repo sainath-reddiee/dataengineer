@@ -80,7 +80,7 @@ const PracticeQuestionPage = () => {
         <script type="application/ld+json">{JSON.stringify(qSchema)}</script>
       </Helmet>
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+      <div className="hub-cream min-h-screen">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
@@ -251,7 +251,7 @@ const PracticeQuestionPage = () => {
             )}
           </article>
 
-          <RelatedRail related={topicRelated(topic)} variant="dark" heading="Study this topic" />
+          <RelatedRail related={topicRelated(topic)} variant="paper" heading="Study this topic" />
 
           {related.length > 0 && (
             <nav aria-label="Related practice questions" className="mt-6">

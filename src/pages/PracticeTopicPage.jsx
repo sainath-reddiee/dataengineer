@@ -36,7 +36,7 @@ const PracticeTopicPage = () => {
         breadcrumbs={crumbs}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+      <div className="hub-cream min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
@@ -63,7 +63,7 @@ const PracticeTopicPage = () => {
             </div>
           </header>
 
-          <div className="mb-8"><RelatedRail related={topicRelated(topic)} variant="dark" heading="Study this topic" /></div>
+          <div className="mb-8"><RelatedRail related={topicRelated(topic)} variant="paper" heading="Study this topic" /></div>
 
           {(topic.interviewUnits || []).length > 0 && (
             <section className="bg-slate-900/60 border border-slate-800 rounded-xl p-6 mb-8">

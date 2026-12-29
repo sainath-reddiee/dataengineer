@@ -93,7 +93,7 @@ export function WarningList({ warnings, title = 'Warnings — read before you sh
 }
 
 export const inputCls = 'w-full bg-background border border-border rounded-lg text-foreground px-4 py-3 font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-ring';
-export const panelCls = 'bg-card rounded-2xl border border-border p-4 shadow-sm';
+export const panelCls = 'bg-card rounded-[22px] border border-border p-6 sm:p-7 shadow-[0_10px_30px_rgba(120,90,30,0.08)]';
 export const sectionCls = 'bg-card rounded-2xl border border-border p-6 shadow-sm';
 export const btnCls = 'px-3 py-2 text-xs bg-secondary hover:bg-accent border border-border rounded-lg text-foreground';
 export const selectCls = 'bg-background border border-border rounded-lg text-foreground px-3 py-2 text-sm';

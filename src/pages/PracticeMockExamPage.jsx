@@ -2,6 +2,7 @@
 // Timed mock exam over a practice bank: pick a length, answer under a real
 // exam clock with no feedback, then review every answer with explanations.
 import { useMemo, useState } from 'react';
+import { hubVisual } from '@/lib/hubVisuals';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Flag } from 'lucide-react';
 import MetaTags from '@/components/SEO/MetaTags';
@@ -67,7 +68,7 @@ const PracticeMockExamPage = () => {
         breadcrumbs={crumbs}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+      <div className="hub-cream min-h-screen">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
           <div className="mb-6">
             <Breadcrumbs breadcrumbs={crumbs} />
@@ -75,7 +76,7 @@ const PracticeMockExamPage = () => {
 
           {m.phase === 'setup' && (
             <>
-              <header className={`bg-gradient-to-br ${meta.heroGradient} rounded-xl p-6 md:p-8 mb-8`}>
+              <header className="hub-tile !h-auto p-6 md:p-8 mb-8 !justify-start" style={{ '--hub-accent': hubVisual('practice', meta.slug).accent, '--hub-tint': hubVisual('practice', meta.slug).tint }}>
                 <div className="text-xs uppercase tracking-wider text-white/80 mb-1">
                   {isSkill ? `Skill drill · ${meta.provider}` : `${meta.provider} · ${meta.examCode}`}
                 </div>
