@@ -89,7 +89,13 @@ const manifest = {
   // The old derivation read public/sitemap.xml, which is stale whenever
   // this runs before sitemap:generate — it shipped "Browse all 295
   // articles" against a 304-article archive.
-  articles: articles.filter((a) => !excludedSlugs.has(a.slug)).length,
+  articles: (() => {
+    const seedSlugs = new Set(fs.readdirSync(path.join(dataDir, 'wp-seed'))
+      .filter((f) => /^posts-\d+\.json$/.test(f))
+      .flatMap((f) => JSON.parse(fs.readFileSync(path.join(dataDir, 'wp-seed', f), 'utf8')).posts || [])
+      .map((p) => p.slug).filter(Boolean));
+    return [...seedSlugs].filter((s) => !excludedSlugs.has(s)).length;
+  })(),
   reference: {
     concepts: JSON.parse(fs.readFileSync(path.join(dataDir, 'concepts.json'), 'utf8')).nodes.length,
     'how-to': countJsonDir('pseo/howto'),
