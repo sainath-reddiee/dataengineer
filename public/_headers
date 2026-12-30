@@ -259,3 +259,15 @@ https://:project.pages.dev/*
   Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=86400
+
+/data/runtime/manifest.json
+  Cache-Control: public, max-age=60, must-revalidate
+  Content-Type: application/json
+
+/data/runtime/*.json
+  Cache-Control: public, max-age=300, must-revalidate
+  Content-Type: application/json
+
+/data/runtime/posts/*.json
+  Cache-Control: public, max-age=3600, must-revalidate
+  Content-Type: application/json

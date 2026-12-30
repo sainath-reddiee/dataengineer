@@ -47,3 +47,6 @@ citation-optimization-report.json
 public/technical-dictionary/*-hero-real-v*.webp
 
 .inventory/
+public/data/runtime/
+.runtime-data.tmp/
+.runtime-data.bak/
