@@ -33,7 +33,7 @@ import { ARTICLE_STORY_ENABLED, MIN_CHAPTERS, extractArticleChapters, injectChap
 import { applyAutoStory } from '../src/utils/articleAutoStory.js';
 import { cleanHomepagePaintHtml } from './deferRenderBlockingCss.js';
 import { buildCommunityPages, buildPracticeTrackLinks } from './lib/communityPages.js';
-import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
+import { mergeSeedOnlyPosts, isSeedCanonical, loadSeedTerms } from './lib/seedOnlyPosts.js';
 import { warnSeedFallback } from './lib/seedFreshness.js';
 import { HERO_OVERRIDES } from '../src/data/heroOverrides.js';
 import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
@@ -4530,6 +4530,14 @@ async function fetchFromWP(endpoint, fields = '') {
   const isPostsEndpoint = endpoint === '/posts' || endpoint.startsWith('/posts?');
   const isCategoriesEndpoint = endpoint === '/categories';
   const isTagsEndpoint = endpoint === '/tags';
+
+  // Seed-canonical mode: zero WordPress fetch attempts (Phase 1 parity proof).
+  if (isSeedCanonical()) {
+    if (isPostsEndpoint) return mergeSeedOnlyPosts([]);
+    if (isCategoriesEndpoint) return loadSeedTerms('categories');
+    if (isTagsEndpoint) return loadSeedTerms('tags');
+    return [];
+  }
 
   // Live fetch first; committed seed is the fallback (see WP_SEED_FILES).
   const items = [];
