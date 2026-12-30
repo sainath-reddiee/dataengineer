@@ -58,6 +58,7 @@ class Dehub_NL2_Dispatch
 
     public static function run()
     {
+        self::purge_expired_pendings();
         self::maybe_assemble_friday();
 
         if (Dehub_NL2_Settings::send_blocker() !== '') {
@@ -87,6 +88,18 @@ class Dehub_NL2_Dispatch
      * subject prefixed [TEST]. Queue rows and ledger are untouched, so
      * flipping to live later sends the real thing exactly once.
      */
+    /** Delete pending rows 7 days past confirm expiry; stamp NULL legacy first. */
+    public static function purge_expired_pendings()
+    {
+        global $wpdb;
+        $table = Dehub_NL2_Schema::subscribers_table();
+        $now = Dehub_NL2_Settings::now_ist();
+        $stamp = Dehub_NL2_Settings::mysql_ist($now->modify('+' . (int) Dehub_NL2_Settings::get('confirm_expiry_hours') . ' hours'));
+        $wpdb->query($wpdb->prepare("UPDATE {$table} SET confirm_expires = %s WHERE status = 'pending' AND (confirm_expires IS NULL OR confirm_expires = '')", $stamp));
+        $cutoff = Dehub_NL2_Settings::mysql_ist($now->modify('-7 days'));
+        return (int) $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE status = 'pending' AND confirm_expires IS NOT NULL AND confirm_expires < %s", $cutoff));
+    }
+
     private static function run_test_previews()
     {
         global $wpdb;
@@ -436,6 +449,16 @@ class Dehub_NL2_Dispatch
         if ($blocker !== '') {
             return new WP_Error('dehub_nl2_blocked', 'Send blocked: ' . $blocker);
         }
+        $reason = Dehub_NL2_Policy::suppression_reason((string) $subscriber->email);
+        if ($reason !== '' && $reason !== 'unsubscribe') {
+            return new WP_Error('dehub_nl2_suppressed', 'Suppressed address');
+        }
+        if (isset($subscriber->status) && $subscriber->status === 'unsubscribed') {
+            return new WP_Error('dehub_nl2_suppressed', 'Unsubscribed address');
+        }
+        if (Dehub_NL2_Settings::postal_is_placeholder()) {
+            return new WP_Error('dehub_nl2_blocked', 'Send blocked: postal address not saved');
+        }
         list($subjects, $preheaders) = self::transactional_copy();
         if (!isset($subjects[$type])) {
             return new WP_Error('dehub_nl2_type', 'Unknown transactional type: ' . $type);
@@ -443,24 +466,9 @@ class Dehub_NL2_Dispatch
         if ($type === 'welcome') {
             $vars = array_merge(self::welcome_vars(), $vars);
         }
-        if (!Dehub_NL2_Settings::is_live()) {
-            // TEST copy to admin carries a synthetic seed test1. token,
-            // NEVER the real subscriber token: clicking confirm /
-            // preferences / unsubscribe in the admin copy must write
-            // nothing. List-Unsubscribe headers ride the seed token.
-            $admin_email = (string) get_option('admin_email');
-            $test_subscriber = (object) array(
-                'id' => 0, 'email' => $admin_email, 'first_name' => '',
-                'token' => self::make_test_token($admin_email, $type),
-                'frequency' => 'weekly_only', 'topics' => '[]',
-                'status' => 'active', 'suppressed_at' => null, 'is_test' => true,
-            );
-            $rendered = Dehub_NL2_Renderer::render($type, $vars, $test_subscriber, $subjects[$type], $preheaders[$type], array(), array('candidate_id' => 0));
-            if (is_wp_error($rendered)) {
-                return $rendered;
-            }
-            return self::mail($admin_email, '[TEST] ' . $rendered['subject'], $rendered['html'], $rendered['text'], $test_subscriber->token);
-        }
+        // TEST + real postal: transactional confirm/welcome go to the real
+        // subscriber (double opt-in must complete); marketing stays held.
+        // Postal blank never reaches here (blocked above).
         if ($type === 'welcome') {
             if (!self::ledger_claim((int) $subscriber->id, 'welcome-' . (int) $subscriber->id, 'welcome')) {
                 return false; // already welcomed; never twice

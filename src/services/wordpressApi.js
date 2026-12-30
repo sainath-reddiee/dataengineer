@@ -7,6 +7,7 @@ import { cleanGuestAuthorUrl } from '../utils/guestLinkPolicy.js';
 
 const WORDPRESS_API_URL = import.meta.env.DEV ? '' : 'https://app.dataengineerhub.blog';
 const WP_API_BASE = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
+const NL2_API_BASE = `${WORDPRESS_API_URL}/wp-json/dehub-nl2/v1`;
 
 // How long a successful newsletter subscription is considered a "known session hit"
 // before allowing a network retry (protects against double-click / SPA navigation).
@@ -142,7 +143,8 @@ class WordPressAPI {
 
         const restOptions = { ...options };
         delete restOptions.headers;
-        const response = await fetch(`${this.baseURL}${endpoint}`, {
+        delete restOptions.baseURL;
+        const response = await fetch(`${options.baseURL || this.baseURL}${endpoint}`, {
           mode: 'cors',
           ...restOptions,
           method,
@@ -157,13 +159,17 @@ class WordPressAPI {
           const errorText = await response.text().catch(() => 'Unknown error');
           console.error('❌ API Error Response:', response.status, errorText);
 
-          if (response.status === 404) {
-            throw new Error('Content not found');
-          } else if (response.status >= 500) {
-            throw new Error('Server error - please try again later');
-          } else {
-            throw new Error(`Request failed (${response.status})`);
-          }
+          let parsed = null;
+          try { parsed = JSON.parse(errorText); } catch { /* non-JSON */ }
+          const err = new Error(
+            response.status === 404 ? 'Content not found'
+            : response.status >= 500 ? 'Server error - please try again later'
+            : `Request failed (${response.status})`
+          );
+          err.status = response.status;
+          err.code = parsed?.code || null;
+          err.serverMessage = parsed?.message || null;
+          throw err;
         }
 
         let data;
@@ -756,69 +762,56 @@ class WordPressAPI {
     }
   }
 
-  async subscribeNewsletter(email) {
+  async subscribeNewsletter(email, opts = {}) {
     const trimmed = String(email || '').trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       throw new Error('Enter a valid email address');
     }
-
-    // ── Session-level dedup ──────────────────────────────────────────────────
-    // Prevent duplicate network hits when the user submits the same email
-    // multiple times within the same tab session (e.g. SPA navigation between
-    // Newsletter component mounts).
     const normEmail = trimmed.toLowerCase();
     const lastSuccess = this._sessionNewsletterSuccesses.get(normEmail);
     if (lastSuccess && Date.now() - lastSuccess < SESSION_DEDUP_MS) {
-      console.log('📦 Newsletter session dedup hit for:', normEmail);
       return { success: true, already: true };
     }
-    // ─────────────────────────────────────────────────────────────────────────
-
-    // Store of record is WordPress (wp_newsletter_subscribers).
-    // Do not call Brevo/Buttondown from the browser — visitor IPs then hit
-    // Brevo's API allowlist and every reader gets blocked.
+    // Store of record is the native dehub-newsletter plugin
+    // (dehub-nl2/v1/subscribe). No ESP call from the browser.
     try {
-      const result = await this.makeRequest('/newsletter/subscribe', {
+      const result = await this.makeRequest('/subscribe', {
+        baseURL: NL2_API_BASE,
         method: 'POST',
-        body: JSON.stringify({ email: trimmed }),
+        body: JSON.stringify({
+          email: trimmed,
+          source: opts.source || 'site',
+          company_url: opts.company_url || '',
+        }),
       });
-
       const payload = result?.data || {};
-      const leaked = [payload.message, ...(Array.isArray(payload.forward_errors) ? payload.forward_errors : [])]
-        .filter(Boolean)
-        .join(' ');
-
-      // WordPress already accepted the address. ESP IP-allowlist noise must
-      // never fail (or be shown to) the subscriber.
-      if (payload.success !== false || this.isEspIpRestrictionError(leaked)) {
-        // Record the session success so subsequent calls return immediately
+      if (payload.success === true) {
         this._sessionNewsletterSuccesses.set(normEmail, Date.now());
         return { success: true, already: Boolean(payload.already), pending: Boolean(payload.pending) };
       }
-
-      throw new Error(this.publicNewsletterError(payload.message));
+      throw new Error('Sign-ups are paused right now. Please try again in a little while.');
     } catch (error) {
-      const message = String(error?.message || '');
-      if (this.isEspIpRestrictionError(message)) {
-        this._sessionNewsletterSuccesses.set(normEmail, Date.now());
-        return { success: true };
+      if (error?.status === 429 || error?.code === 'dehub_nl2_rate') {
+        throw new Error('Too many sign-ups right now. Try again later.');
       }
+      if (error?.status === 503 || error?.code === 'dehub_nl2_paused') {
+        throw new Error('Sign-ups are paused right now. Please try again in a little while.');
+      }
+      if (error?.status === 400) {
+        throw new Error('Enter a valid email address');
+      }
+      const message = String(error?.message || '');
       if (message === 'Content not found' || message.includes('404')) {
         throw new Error('Signup is temporarily unavailable. Use the RSS feed until it is back.');
       }
+      if (message.startsWith('Sign-ups are paused')) throw error;
       throw new Error(this.publicNewsletterError(message));
     }
   }
 
-  isEspIpRestrictionError(message) {
-    return /authorised_ips|authorized_ips|unrecognised ip|unrecognized ip|ip not authorized|unauthorized:\s*not verified/i.test(
-      String(message || '')
-    );
-  }
-
   publicNewsletterError(message) {
     const text = String(message || '').trim();
-    if (!text || this.isEspIpRestrictionError(text) || /brevo|buttondown|api-key|wp-config/i.test(text)) {
+    if (!text || /brevo|buttondown|api-key|wp-config/i.test(text)) {
       return 'Could not reach signup just now. Please try again in a moment.';
     }
     if (text.startsWith('Request failed') || text.includes('Server error')) {

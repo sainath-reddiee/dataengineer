@@ -53,22 +53,25 @@ assert(linkedIn.includes('/newsletter'), 'LinkedIn draft should invite inbox sig
 assert(linkedIn.includes('#dataengineering'), 'LinkedIn draft should include DE hashtags');
 
 const api = read('src/services/wordpressApi.js');
-assert(api.includes("/newsletter/subscribe"), 'frontend must POST to WordPress subscribe');
+assert(api.includes('dehub-nl2/v1') && api.includes("'/subscribe'"), 'frontend must POST to dehub-nl2 subscribe');
+assert(!api.includes("'/newsletter/subscribe'"), 'legacy wp/v2 subscribe must be gone');
+assert(api.includes('company_url') && api.includes('source:'), 'subscribe payload must carry source + honeypot');
 assert(!/api\.brevo\.com/.test(api), 'browser must not call Brevo');
 assert(!/api\.buttondown\.com/.test(api), 'browser must not call Buttondown');
 assert(!/VITE_BREVO_API_KEY/.test(api), 'Brevo keys must not be read in the browser');
-assert(api.includes('isEspIpRestrictionError'), 'frontend must hide Brevo IP-allowlist errors');
+assert(!api.includes('isEspIpRestrictionError'), 'ESP error handling must be removed');
 assert(api.includes('publicNewsletterError'), 'frontend must sanitize ESP setup errors');
 
-const php = read('functions.php');
-assert(php.includes('dehub_newsletter_table'), 'WordPress must create the subscriber table');
-assert(php.includes('Already subscribed') || php.includes('already'), 'duplicates must not 500');
-const subscribeFn = php.split('function handle_newsletter_subscription')[1]?.split('function ')[0] || '';
-assert(
-  !subscribeFn.includes('dehub_forward_newsletter_subscriber('),
-  'public subscribe must not forward to Brevo or any ESP'
-);
-assert(!php.includes("payload['forward_errors']"), 'public subscribe must not leak ESP errors to visitors');
+const rest = read('wordpress/dehub-newsletter/includes/class-dehub-nl2-rest.php');
+assert(rest.includes("'/subscribe'"), 'plugin must register subscribe route');
+assert(rest.includes('company_url'), 'plugin subscribe must check honeypot');
+assert(rest.includes('429'), 'plugin subscribe must rate-limit');
+assert(rest.includes('register_legacy_aliases'), 'plugin must alias legacy routes');
+const nlPage = read('src/pages/NewsletterPage.jsx');
+assert(nlPage.includes('dehub-nl2/v1/unsubscribe'), 'unsubscribe panel must use plugin endpoint');
+assert(nlPage.includes('expired') && nlPage.includes('test'), 'confirm expired/test states must render');
+const block = read('src/components/hybrid/DarkNewsletterBlock.jsx');
+assert(block.includes('company_url'), 'form must transmit honeypot field');
 
 const app = read('src/App.jsx');
 assert(app.includes('weekly-digest'), 'admin route /admin/weekly-digest must exist');
@@ -85,5 +88,5 @@ assert(!envExample.includes('DEHUB_BREVO_API_KEY'), '.env.example must not recom
 assert(envExample.includes('DEHUB_NEWSLETTER_EXPORT_TOKEN'), '.env.example should document the subscriber list token');
 
 console.log('✅ Weekly digest drafts stay on recent articles');
-console.log('✅ Signup goes to WordPress, not a public ESP key');
+console.log('✅ Signup goes to dehub-nl2 plugin, not a public ESP key');
 console.log('✅ Admin weekly-digest route is wired');

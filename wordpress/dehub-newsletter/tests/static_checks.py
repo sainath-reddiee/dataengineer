@@ -26,7 +26,7 @@ check("no Buttondown/Jetpack code", not re.search(r"buttondown|jetpack", all_src
 check("all classes Dehub_NL2_*", all(
     m.startswith("Dehub_NL2_") for m in re.findall(r"^class\s+(\w+)", all_src, re.M)))
 check("no bare global functions defined", not re.findall(r"^function\s+\w+", all_src, re.M))
-check("REST namespace dehub-nl2/v1 only", "dehub-nl2/v1" in all_src and "'dehub/v1'" not in all_src)
+check("REST namespace dehub-nl2/v1 + legacy aliases only", "dehub-nl2/v1" in all_src and "register_legacy_aliases" in all_src)
 
 # Collision check against legacy functions.php if the snapshot is present.
 legacy = Path.home() / "workspace/newsletter-production-2026-12-29/integrator/repo/functions.php"
@@ -105,7 +105,7 @@ check("templates plain vars only (no filter syntax)",
       ("|def" + "ault:") not in templates_all and ("|def" + "ault:") not in all_src)
 check("plain first_name in templates", templates_all.count("{{first_name}}") >= 4)
 check("renderer supplies first_name default", "'first_name' => 'there'" in all_src)
-check("version pinned 0.1.5", bool(_hv and _dv) and _hv.group(1) == "0.1.5" == _dv.group(1))
+check("version pinned 0.1.6", bool(_hv and _dv) and _hv.group(1) == "0.1.6" == _dv.group(1))
 check("no stale version constant", "DEHUB_NL2_VERSION', '0.1.2'" not in all_src)  # v0.1.2 seed comment is history
 check("postal default empty", "'postal_address' => ''" in all_src)
 check("no hardcoded gmail seed", "bugbuster09" not in all_src)
@@ -196,7 +196,6 @@ for needle, label in [
     ("Double query string", "double-? scan rule"),
     ("function welcome_vars", "welcome vars defaults"),
     ("function payload_defaults", "payload builder defaults"),
-    ("make_test_token($admin_email, $type)", "TEST transactional seed token"),
     ("make_test_token((string) get_option('admin_email'), $candidate->type)", "preview seed token"),
     ("add_query_arg('token'", "token URLs via add_query_arg"),
 ]:
@@ -229,6 +228,21 @@ check("no house-fill sponsor", "House note, not a paid sponsor" not in all_src)
 check("assembly 5 reads", "LIMIT 5" in all_src and "5-read minimum" in all_src)
 check("related 3", "'posts_per_page' => 3" in all_src)
 check("sponsor rel D", 'rel="sponsored nofollow"' in (ROOT/"templates/D-article.html").read_text())
+
+# Legacy subscribe cutover v0.1.6 pins
+for needle, label in [
+    ("register_legacy_aliases", "legacy alias registration"),
+    ("'wp/v2', '/newsletter/subscribe'", "legacy subscribe alias"),
+    ("'dehub/v1', '/newsletter/confirm'", "legacy confirm alias"),
+    ("'dehub/v1', '/newsletter/unsubscribe'", "legacy unsubscribe alias"),
+    ("register_newsletter_endpoint", "legacy named removal"),
+    ("dehub_nl2_paused", "paused subscribe error"),
+    ("confirm=paused", "paused confirm redirect"),
+    ("HTTP_CF_CONNECTING_IP", "CF-aware client IP"),
+    ("purge_expired_pendings", "pending purge"),
+    ("postal_is_placeholder()) {\n            return new WP_Error('dehub_nl2_blocked'", "transactional postal block"),
+]:
+    check(label, needle in all_src)
 
 print(f"\n{len(failures)} failure(s)" if failures else "\nALL CHECKS PASSED")
 sys.exit(1 if failures else 0)

@@ -210,6 +210,7 @@ export function useFormSpamGuard(formId) {
     recordSuccess: markSuccess,
     cooldownSecs,
     honeypotProps,
+    honeypotVal,
   };
 }
 

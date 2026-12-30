@@ -35,6 +35,9 @@ class Dehub_NL2_Portability
         add_filter('pre_schedule_event', array(__CLASS__, 'block_legacy_schedule'), 10, 2);
         add_filter('pre_reschedule_event', array(__CLASS__, 'block_legacy_schedule'), 10, 2);
         add_action('admin_post_dehub_nl2_export', array(__CLASS__, 'handle_export'));
+        // Legacy subscribe/confirm/unsubscribe/stats aliases, registered
+        // last with override so plugin handlers win over functions.php.
+        add_action('rest_api_init', array('Dehub_NL2_Rest', 'register_legacy_aliases'), 999);
     }
 
     public static function block_legacy_schedule($pre, $event = null)
@@ -67,6 +70,10 @@ class Dehub_NL2_Portability
                 }
             }
         }
+        // Legacy newsletter REST registrations (named callbacks).
+        remove_action('rest_api_init', 'register_newsletter_endpoint', 10);
+        remove_action('rest_api_init', 'register_newsletter_export_endpoint', 10);
+        remove_action('rest_api_init', 'register_newsletter_brevo_status_endpoint', 10);
         if (function_exists('dehub_newsletter_send_batch')) {
             remove_action('dehub_newsletter_send_batch', 'dehub_newsletter_send_batch', 10);
         }

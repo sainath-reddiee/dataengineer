@@ -42,7 +42,7 @@ class Dehub_NL2_Rest
         if ($served || !($result instanceof WP_REST_Response) || !is_string($result->get_data())) {
             return $served;
         }
-        if (!in_array($request->get_route(), array('/' . self::NS . '/preferences', '/' . self::NS . '/unsubscribe', '/' . self::NS . '/view'), true)) {
+        if (!in_array($request->get_route(), array('/' . self::NS . '/preferences', '/' . self::NS . '/unsubscribe', '/' . self::NS . '/view', '/dehub/v1/newsletter/unsubscribe'), true)) {
             return $served;
         }
         $headers = $result->get_headers();
@@ -153,6 +153,96 @@ class Dehub_NL2_Rest
             array('methods' => 'GET', 'callback' => array(__CLASS__, 'preferences_page'), 'permission_callback' => '__return_true'),
             array('methods' => 'POST', 'callback' => array(__CLASS__, 'preferences_save'), 'permission_callback' => '__return_true'),
         ));
+    }
+
+    /** Legacy-path aliases (override=true, rest_api_init:999): old mail
+     *  links and any cached frontend land on plugin handlers. Export and
+     *  brevo-status legacy routes are removed by name in Portability and
+     *  deliberately not aliased (404). */
+    public static function register_legacy_aliases()
+    {
+        register_rest_route('wp/v2', '/newsletter/subscribe', array(
+            'methods' => 'POST', 'callback' => array(__CLASS__, 'subscribe'),
+            'permission_callback' => '__return_true',
+        ), true);
+        register_rest_route('dehub/v1', '/newsletter/confirm', array(
+            'methods' => 'GET', 'callback' => array(__CLASS__, 'confirm'),
+            'permission_callback' => '__return_true',
+        ), true);
+        register_rest_route('dehub/v1', '/newsletter/unsubscribe', array(
+            array('methods' => 'POST', 'callback' => array(__CLASS__, 'unsubscribe'), 'permission_callback' => '__return_true'),
+            array('methods' => 'GET', 'callback' => array(__CLASS__, 'unsubscribe_page'), 'permission_callback' => '__return_true'),
+        ), true);
+        register_rest_route('dehub/v1', '/newsletter/stats', array(
+            'methods' => 'GET', 'callback' => array(__CLASS__, 'legacy_stats'),
+            'permission_callback' => '__return_true',
+        ), true);
+        // Export: manage_options only, legacy token auth dropped.
+        register_rest_route('wp/v2', '/newsletter/subscribers', array(
+            'methods' => 'GET', 'callback' => array(__CLASS__, 'legacy_export'),
+            'permission_callback' => function () { return current_user_can('manage_options'); },
+        ), true);
+        // Brevo-status: dead even if named removal misses.
+        register_rest_route('wp/v2', '/newsletter/brevo-status', array(
+            'methods' => 'GET', 'callback' => array(__CLASS__, 'legacy_gone'),
+            'permission_callback' => '__return_true',
+        ), true);
+    }
+
+    public static function legacy_gone($request)
+    {
+        return new WP_Error('rest_no_route', 'No route was found matching the URL and request method.', array('status' => 404));
+    }
+
+    public static function legacy_export($request)
+    {
+        global $wpdb;
+        $table = Dehub_NL2_Schema::subscribers_table();
+        $rows = $wpdb->get_results("SELECT email, status, frequency, source, subscribed_date, confirmed_date FROM {$table} ORDER BY id ASC", ARRAY_A);
+        $response = rest_ensure_response(array(
+            'success' => true, 'count' => count((array) $rows),
+            'subscribers' => array_values((array) $rows),
+        ));
+        $response->header('Cache-Control', 'private, no-store, max-age=0');
+        return $response;
+    }
+
+    /** Legacy stats shape: counts only, no addresses. */
+    public static function legacy_stats($request)
+    {
+        global $wpdb;
+        $table = Dehub_NL2_Schema::subscribers_table();
+        $counts = array('active' => 0, 'pending' => 0, 'unsubscribed' => 0);
+        $rows = $wpdb->get_results("SELECT status, COUNT(*) AS c FROM {$table} GROUP BY status");
+        foreach ((array) $rows as $row) {
+            if (isset($counts[$row->status])) { $counts[$row->status] = (int) $row->c; }
+        }
+        return rest_ensure_response(array(
+            'subscribers' => $counts['active'],
+            'active' => $counts['active'], 'pending' => $counts['pending'],
+            'unsubscribed' => $counts['unsubscribed'],
+            'total' => array_sum($counts),
+        ));
+    }
+
+    /** Cloudflare-aware client IP (CF-Connecting-IP wins when valid). */
+    private static function client_ip()
+    {
+        foreach (array('HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR') as $key) {
+            $ip = isset($_SERVER[$key]) ? sanitize_text_field(wp_unslash($_SERVER[$key])) : '';
+            if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP)) { return $ip; }
+        }
+        return '';
+    }
+
+    private static function subscribe_response($pending, $already, $sent, $message, $extra = array())
+    {
+        return rest_ensure_response(array_merge(array(
+            'success' => true, 'pending' => (bool) $pending,
+            'already' => (bool) $already,
+            'confirmation_email_sent' => (bool) $sent,
+            'message' => $message,
+        ), $extra));
     }
 
     // ------------------------------------------------------------------
@@ -350,13 +440,19 @@ class Dehub_NL2_Rest
         global $wpdb;
         // Honeypot: bots fill hidden fields, humans do not.
         if ((string) $request->get_param('company_url') !== '' || (string) $request->get_param('website') !== '') {
-            return rest_ensure_response(array('success' => true, 'pending' => true));
+            return self::subscribe_response(true, false, true, 'Check your inbox to confirm your subscription');
         }
         $email = strtolower(sanitize_email((string) $request->get_param('email')));
         if (!is_email($email)) {
             return new WP_Error('dehub_nl2_email', 'A valid email address is required', array('status' => 400));
         }
-        $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        // Postal blank: honest pause, no pending row, no false promise.
+        if (Dehub_NL2_Settings::postal_is_placeholder()) {
+            return new WP_Error('dehub_nl2_paused',
+                'Sign-ups are paused briefly while we finish setup. Please try again soon.',
+                array('status' => 503));
+        }
+        $ip = self::client_ip();
         $ip_key = 'dehub_nl2_ip_' . md5($ip);
         $day_key = 'dehub_nl2_day_' . gmdate('Ymd');
         if ((int) get_transient($ip_key) >= 5 || (int) get_transient($day_key) >= 300) {
@@ -368,7 +464,7 @@ class Dehub_NL2_Rest
         $suppression = Dehub_NL2_Policy::suppression_reason($email);
         if ($suppression !== '' && $suppression !== 'unsubscribe') {
             // Complaint/hard-bounce/manual: never reactivate, never reveal why.
-            return rest_ensure_response(array('success' => true, 'pending' => true));
+            return self::subscribe_response(true, false, true, 'Check your inbox to confirm your subscription');
         }
         // An 'unsubscribe' suppression may resubscribe, but only through
         // double opt-in: the suppression row is cleared in confirm(), not
@@ -377,7 +473,7 @@ class Dehub_NL2_Rest
         $table = Dehub_NL2_Schema::subscribers_table();
         $row = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$table} WHERE email = %s", $email));
         if ($row && $row->status === 'active') {
-            return rest_ensure_response(array('success' => true, 'already' => true, 'pending' => false));
+            return self::subscribe_response(false, true, false, 'You are already subscribed');
         }
         $frequency = Dehub_NL2_Policy::normalize_frequency($request->get_param('frequency'));
         $topics = Dehub_NL2_Policy::normalize_topics($request->get_param('topics'));
@@ -392,7 +488,6 @@ class Dehub_NL2_Rest
             'first_name' => substr(sanitize_text_field((string) $request->get_param('first_name')), 0, 80) ?: null,
             'source' => substr(sanitize_key((string) $request->get_param('source')) ?: 'site', 0, 60),
             'confirm_expires' => Dehub_NL2_Settings::mysql_ist($expires),
-            'unsubscribed_at' => null,
             'updated_at' => Dehub_NL2_Settings::mysql_ist(),
         );
         if ($row) {
@@ -407,19 +502,18 @@ class Dehub_NL2_Rest
         $throttle = 'dehub_nl2_confirm_' . md5($email);
         $mail_sent = false;
         if (!get_transient($throttle)) {
-            set_transient($throttle, 1, 10 * MINUTE_IN_SECONDS);
             $result = Dehub_NL2_Dispatch::send_transactional('confirm', $subscriber);
             $mail_sent = ($result === true);
-            if (is_wp_error($result)) {
+            if ($mail_sent) {
+                set_transient($throttle, 1, 10 * MINUTE_IN_SECONDS);
+            } elseif (is_wp_error($result)) {
                 error_log('DEHUB NL2 confirm blocked: ' . $result->get_error_message());
             }
         }
-        return rest_ensure_response(array(
-            'success' => true,
-            'pending' => true,
-            'confirmation_email_sent' => $mail_sent,
-            'message' => 'Check your inbox to confirm your subscription',
-        ));
+        return self::subscribe_response(true, false, $mail_sent,
+            $mail_sent || get_transient($throttle)
+                ? 'Check your inbox to confirm your subscription'
+                : 'We could not send the confirmation email just now. Please try again in a few minutes.');
     }
 
     public static function confirm($request)
@@ -432,9 +526,18 @@ class Dehub_NL2_Rest
         }
         $subscriber = self::subscriber_by_token($request->get_param('token'));
         $target = Dehub_NL2_Settings::public_site() . '/newsletter/?confirm=invalid';
-        if ($subscriber && $subscriber->status !== 'unsubscribed') {
-            $expired = !empty($subscriber->confirm_expires)
-                && strtotime($subscriber->confirm_expires) < strtotime(Dehub_NL2_Settings::mysql_ist());
+        if ($subscriber && $subscriber->status === 'pending'
+            && Dehub_NL2_Settings::postal_is_placeholder()) {
+            $response = new WP_REST_Response(null, 302);
+            $response->header('Location', Dehub_NL2_Settings::public_site() . '/newsletter/?confirm=paused');
+            return $response;
+        }
+        $reason = $subscriber ? Dehub_NL2_Policy::suppression_reason($subscriber->email) : '';
+        if ($subscriber && $subscriber->status !== 'unsubscribed'
+            && ($reason === '' || $reason === 'unsubscribe')) {
+            $expired = $subscriber->status === 'pending'
+                && (empty($subscriber->confirm_expires)
+                    || strtotime($subscriber->confirm_expires) < strtotime(Dehub_NL2_Settings::mysql_ist()));
             if ($subscriber->status === 'pending' && $expired) {
                 $target = Dehub_NL2_Settings::public_site() . '/newsletter/?confirm=expired';
             } else {
