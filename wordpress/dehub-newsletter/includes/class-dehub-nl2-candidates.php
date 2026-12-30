@@ -92,13 +92,21 @@ class Dehub_NL2_Candidates
     public static function payload_defaults($type)
     {
         $site = Dehub_NL2_Settings::public_site();
-        $house = array(
-            'sponsor_headline' => 'From the Hub: tools that run in your browser',
-            'sponsor_body' => 'House note, not a paid sponsor. The DE tools run client-side, free.',
-            'sponsor_cta' => 'Browse the tools', 'sponsor_link_text' => 'Browse the tools',
-            'sponsor_url' => $site . '/tools/',
+        // No house-fill sponsor (0.1.5): unsold sponsor block is removed
+        // whole by the renderer; sold copy arrives via editorial PATCH.
+        return array(
+            'shelf_dictionary_url' => $site . '/technical-dictionary/',
+            'shelf_tool_url' => 'https://stackpile.dev/tools',
+            'shelf_skill_url' => 'https://stackpile.dev/skills',
+            'tool_url' => 'https://stackpile.dev/tools',
+            'skill_url' => 'https://stackpile.dev/skills',
+            'practice_url' => $site . '/practice/',
+            'guides_url' => $site . '/articles/',
+            'concepts_url' => $site . '/concepts/',
+            'dictionary_url' => $site . '/technical-dictionary/',
+            'tools_url' => 'https://stackpile.dev/tools',
+            'skills_url' => 'https://stackpile.dev/skills',
         );
-        return $house;
     }
 
     /** Reading time from real word count (~200 wpm, minimum 1). */
@@ -143,7 +151,7 @@ class Dehub_NL2_Candidates
         // available leaves the rest unresolved and scan-blocked.
         $related = get_posts(array(
             'post_type' => 'post', 'post_status' => 'publish',
-            'posts_per_page' => 2, 'post__not_in' => array((int) $post->ID),
+            'posts_per_page' => 3, 'post__not_in' => array((int) $post->ID),
             'orderby' => 'date', 'order' => 'DESC',
         ));
         foreach ((array) $related as $i => $rel) {
@@ -529,7 +537,7 @@ class Dehub_NL2_Candidates
 
     /**
      * Assemble this Friday's Weekly candidate from the week's friday_only
-     * items plus opted-in published posts (lead + 3 = 4 editorial items + sponsor; below 4 the week
+     * items plus opted-in published posts (lead + 4 = 5 editorial reads + shelf; below 5 the week
      * is skipped, per the E template rules). Assembly only CREATES a
      * pending_approval candidate; the gate still applies, editorial
      * variables (cover, takes, counts, sponsor) still must be supplied.
@@ -547,7 +555,7 @@ class Dehub_NL2_Candidates
         $rolled = $wpdb->get_results($wpdb->prepare(
             'SELECT * FROM ' . Dehub_NL2_Schema::candidates_table() . "
              WHERE type = 'article' AND status = 'friday_only' AND created_at >= %s
-             ORDER BY created_at ASC LIMIT 4",
+             ORDER BY created_at ASC LIMIT 5",
             $week_start
         ));
         $items = array();
@@ -555,11 +563,11 @@ class Dehub_NL2_Candidates
             $vars = self::payload_of($row);
             $items[] = array('title' => $row->title, 'url' => $vars['article_url'] ?? '', 'item_key' => $row->item_key);
         }
-        if (count($items) < 4) {
+        if (count($items) < 5) {
             $posts = get_posts(array(
                 'post_type' => 'post',
                 'post_status' => 'publish',
-                'posts_per_page' => 4 - count($items),
+                'posts_per_page' => 5 - count($items),
                 'date_query' => array(array('after' => $week_start, 'inclusive' => true)),
                 'meta_query' => array(array('key' => self::OPT_IN_META, 'value' => '1')),
                 'tag__not_in' => array(),
@@ -570,6 +578,10 @@ class Dehub_NL2_Candidates
                 if (has_tag('no-newsletter', $post) || has_category('announcements', $post)) {
                     continue;
                 }
+                $seen = array_column($items, 'item_key');
+                if (in_array('article-' . $post->post_name, $seen, true)) {
+                    continue; // rolled item already in: never duplicate a read
+                }
                 $items[] = array(
                     'title' => html_entity_decode(wp_strip_all_tags(get_the_title($post)), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                     'url' => Dehub_NL2_Settings::public_site() . '/articles/' . $post->post_name . '/',
@@ -577,8 +589,8 @@ class Dehub_NL2_Candidates
                 );
             }
         }
-        if (count($items) < 4) {
-            return new WP_Error('dehub_nl2_friday_skip', 'Only ' . count($items) . ' items this week; below the 4-item minimum, week skipped');
+        if (count($items) < 5) {
+            return new WP_Error('dehub_nl2_friday_skip', 'Only ' . count($items) . ' items this week; below the 5-read minimum, week skipped');
         }
         $issue = (int) Dehub_NL2_Settings::get('issue_number') + 1;
         $vars = array_merge(self::payload_defaults('weekly'), array(
@@ -587,7 +599,7 @@ class Dehub_NL2_Candidates
             'campaign' => 'weekly-' . $date_key,
             '_items' => $items,
         ));
-        foreach (array_slice($items, 0, 4) as $i => $item) {
+        foreach (array_slice($items, 0, 5) as $i => $item) {
             $vars['item_' . ($i + 1) . '_url'] = $item['url'];
             $vars['item_' . ($i + 1) . '_title'] = $item['title'];
         }

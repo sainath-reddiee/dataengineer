@@ -224,19 +224,31 @@ class Dehub_NL2_Renderer
 
     private static function substitute($body, array $vars, $is_html)
     {
-        // Unsold sponsor: remove the marked block whole (G-welcome) when no
-        // sponsor copy was supplied, BEFORE comment stripping removes the
-        // markers. E/D have no markers — there the scan blocks until
-        // sponsor or honest house-fill copy is supplied.
-        $has_sponsor = !empty($vars['sponsor_headline']) || !empty($vars['sponsor_name']);
-        if (!$has_sponsor) {
+        // Optional blocks (sponsor/tool/skill/practice/pull_quote): removed
+        // whole when their trigger var is empty, BEFORE comment stripping.
+        // Partial supply leaves unresolved vars inside -> scan blocks.
+        $triggers = array(
+            'sponsor' => 'sponsor_headline', 'tool' => 'tool_title',
+            'skill' => 'skill_title', 'practice' => 'practice_question',
+            'pull_quote' => 'cover_pull_quote',
+        );
+        foreach ($triggers as $block => $trigger) {
+            if (empty($vars[$trigger])) {
+                $body = preg_replace('/<!--\s*OPTIONAL:' . $block . ':START.*?OPTIONAL:' . $block . ':END\s*-->/s', '', $body);
+                $body = preg_replace('/\[OPTIONAL:' . $block . ':START\].*?\[OPTIONAL:' . $block . ':END\]\n?/s', '', $body);
+            }
+        }
+        // Legacy sponsor markers (pre-0.1.5 templates) still strip.
+        if (empty($vars['sponsor_headline']) && empty($vars['sponsor_name'])) {
             $body = preg_replace('/<!--\s*SPONSOR:START.*?SPONSOR:END\s*-->/s', '', $body);
             $body = preg_replace('/\[SPONSOR:START.*?\n\[SPONSOR:END\]\n?/s', '', $body);
         }
-        // Template header comments document the variables with literal
-        // {{...}} examples; they are not content and must not trip the scan.
+        // Strip template comments but PRESERVE MSO conditionals (VML).
         if ($is_html) {
-            $body = preg_replace('/<!--.*?-->/s', '', $body);
+            $body = preg_replace('/<!--(?!\[if|<!\[endif).*?-->/s', '', $body);
+            $body = str_replace(array('<!-- OPTIONAL:sponsor:START -->','<!-- OPTIONAL:sponsor:END -->','<!-- OPTIONAL:tool:START -->','<!-- OPTIONAL:tool:END -->','<!-- OPTIONAL:skill:START -->','<!-- OPTIONAL:skill:END -->','<!-- OPTIONAL:practice:START -->','<!-- OPTIONAL:practice:END -->','<!-- OPTIONAL:pull_quote:START -->','<!-- OPTIONAL:pull_quote:END -->'), '', $body);
+        } else {
+            $body = preg_replace('/^\[OPTIONAL:[a-z_]+:(START|END)\]\n?/m', '', $body);
         }
         $body = preg_replace_callback(
             '/\{\{\s*([a-z0-9_]+)\s*\}\}/i',
@@ -268,6 +280,9 @@ class Dehub_NL2_Renderer
         foreach (array('html' => $html, 'text' => $text, 'subject' => $subject, 'preheader' => $preheader) as $part => $body) {
             if (preg_match('/\{\{[^}]*\}\}|\{%/', (string) $body, $m)) {
                 return 'Unresolved placeholder in ' . $part . ': ' . $m[0];
+            }
+            if (preg_match('/OPTIONAL:[a-z_]+:(START|END)|Sample sponsor:/', (string) $body, $m)) {
+                return 'Optional-marker/sample residue in ' . $part . ': ' . $m[0];
             }
             if (preg_match('/\b(TBD|Lorem ipsum)\b|example\.(com|org|net)/i', (string) $body, $m)) {
                 return 'Placeholder residue in ' . $part . ': ' . $m[0];

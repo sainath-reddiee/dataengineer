@@ -1,33 +1,71 @@
-DataEngineer Hub
+DATAENGINEER HUB - WELCOME
+Welcome to the Hub, {{first_name}}.
 
-You're in. See you Friday.
+Data engineering explained the way they behave on a real
+pipeline, not in vendor documentation.
+Your first issue arrives this Friday.
 
-Hi {{first_name}} - I'm Sainath. Thanks for confirming. I
-write about data engineering explained the way they behave
-on a real pipeline, not in vendor documentation.
+You're confirmed - thank you. Every Friday you'll get Data Stack
+Weekly: one cover story, short reads across Snowflake, dbt,
+Airflow and SQL, a shelf with one term, one tool and one skill to
+keep, one practice question, and at most one clearly labelled
+sponsor. Article alerts are separate and only arrive if you
+choose them in preferences. Until Friday, the archive below is
+yours to raid - start with whichever path matches the week
+you're having.
 
-WHAT HAPPENS FRIDAY
+THE LIBRARY AT A GLANCE - WHAT YOU JUST UNLOCKED
+{{count_guides}} guides: {{guides_url}}
+{{count_practice}} practice questions - {{count_practice_tracks}} tracks: {{practice_url}}
+{{count_tools}} tools - {{count_tool_categories}} categories: {{tools_url}}
+{{count_dictionary}} dictionary terms: {{dictionary_url}}
+{{count_skills}} data-engineering skills: {{skills_url}}
+{{count_concepts}} concepts: {{concepts_url}}
+Counts verified {{counts_verified_label}}.
 
-One brief: the week's guide and reads worth your time.
-That's the default - for most readers, it's enough.
+START HERE - THREE PATHS, PICK ONE
 
-Set your preferences:
-{{preferences_url}}
+01 - Building pipelines: Start with the cover-story shelf.
+Snowflake cost, dbt contracts, Airflow capacity and SQL
+correctness - the guides working engineers argue about, in the
+order a real pipeline meets them.
+Browse the guides: {{guides_url}}
 
-Takes a minute. Want article emails too, filtered to your
-topics? Choose them there. Do nothing and you get the Friday
-Weekly only - never article emails.
+02 - Preparing for interviews: Practise at the grain
+interviewers probe. Backfills, idempotency, modelling trade-offs
+and warehouse cost - one question at a time, with the reasoning
+shown, not just the answer.
+Start practising: {{practice_url}}
 
-Nothing else. No daily digest, no selling your address.
-Replies come straight to me.
+03 - In a hurry at work: Keep the tools and dictionary open.
+Paste a DDL, check a term in plain English, or pull a
+production-depth skill as a checklist. Built for the five minutes
+before a review.
+Open the tools: {{tools_url}}
 
-- Sainath
+YOUR FIRST ISSUE
+{{first_issue_headline}}
+
+{{first_issue_preview}}
+
+MAKE IT YOURS
+Weekly only, or articles too?
+
+Choose topics and frequency now, change them any time. Every
+email carries the same preferences and unsubscribe links - no
+account, no password, no dark patterns.
+Set my preferences: {{preferences_url}}
+
+Glad you're here. Reply and tell me what you're building - I
+read every reply.
+
+- SAINATH
 
 ----------------------------------------------------------------
 DataEngineer Hub
-
 Manage preferences: {{preferences_url}}
 Unsubscribe: {{unsubscribe_url}}
 View in browser: {{view_in_browser_url}}
-
+You are receiving this because you confirmed your subscription on
+dataengineerhub.blog.
 {{postal_address}}
