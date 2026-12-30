@@ -18,7 +18,7 @@ import {
 } from '../src/data/adsenseQualityGate.js';
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { cheatsheets } from '../src/data/cheatsheetData.js';
-import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
+import { mergeSeedOnlyPosts, isSeedCanonical, loadSeedTerms } from './lib/seedOnlyPosts.js';
 import { warnSeedFallback } from './lib/seedFreshness.js';
 import { isMergedAwayTagSlug, tagSlugsForCanonical } from '../src/data/tagMerges.js';
 import { SITEMAP_SECTION_FLOORS, TOTAL_FLOOR } from './lib/sitemapFloors.js';
@@ -195,6 +195,7 @@ function formatDate(dateString) {
 
 // Fetch all posts with proper error handling
 async function fetchAllPosts() {
+  if (isSeedCanonical()) return mergeSeedOnlyPosts([]);
   try {
     console.log('📡 Fetching posts from WordPress...');
 
@@ -266,6 +267,7 @@ async function fetchAllPosts() {
 
 // Fetch all categories
 async function fetchAllCategories() {
+  if (isSeedCanonical()) return loadSeedTerms('categories');
   try {
     console.log('📡 Fetching categories from WordPress...');
 
@@ -287,12 +289,13 @@ async function fetchAllCategories() {
     return activeCategories;
   } catch (error) {
     console.error('❌ Error fetching categories:', error.message);
-    return [];
+    return loadSeedTerms('categories');
   }
 }
 
 // ✅ NEW: Fetch all tags
 async function fetchAllTags() {
+  if (isSeedCanonical()) return loadSeedTerms('tags');
   try {
     console.log('🏷️  Fetching tags from WordPress...');
 
@@ -314,7 +317,7 @@ async function fetchAllTags() {
     return activeTags;
   } catch (error) {
     console.error('❌ Error fetching tags:', error.message);
-    return [];
+    return loadSeedTerms('tags');
   }
 }
 

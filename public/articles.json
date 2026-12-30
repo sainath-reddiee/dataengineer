@@ -1,7 +1,7 @@
 {
   "site": "dataengineerhub.blog",
   "description": "Citation catalog for DataEngineer Hub articles: canonical URL, author, dates, summary, explicit takeaways where the article has them, and ready-to-paste citations.",
-  "lastUpdated": "2026-12-28",
+  "lastUpdated": "2026-12-30",
   "totalArticles": 316,
   "articlesWithExplicitTakeaways": 254,
   "author": {
@@ -9001,13 +9001,13 @@
     },
     {
       "slug": "snowflake-cost-optimization-techniques-2026",
-      "title": "Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026",
+      "title": "Snowflake Cost Optimization: 12 Proven Techniques (2026)",
       "url": "https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/",
       "author": "Sainath Reddy",
       "authorUrl": "https://dataengineerhub.blog/about/",
       "datePublished": "2026-01-02",
-      "dateModified": "2026-12-12",
-      "summary": "Why Snowflake Costs Spiral Out of Control If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments",
+      "dateModified": "2026-12-27",
+      "summary": "Snowflake cost optimization techniques that hold up in production: warehouse tuning, query optimization and storage strategies, with SQL examples and a measure-first method for finding your real cost drivers.",
       "categories": [
         "Snowflake"
       ],
@@ -9017,10 +9017,10 @@
         "snowflake"
       ],
       "citation": {
-        "apa": "Sainath Reddy (2026). Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026. DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/",
-        "markdown": "[Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026](https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/) — Sainath Reddy, DataEngineer Hub",
-        "bibtex": "@misc{reddy2026snowflakecostoptimizatio,\n  author = {Sainath Reddy},\n  title = {Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026},\n  year = {2026},\n  howpublished = {DataEngineer Hub},\n  url = {https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/}\n}",
-        "plain": "Sainath Reddy, \"Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026\", DataEngineer Hub, 2026. https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/"
+        "apa": "Sainath Reddy (2026). Snowflake Cost Optimization: 12 Proven Techniques (2026). DataEngineer Hub. https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/",
+        "markdown": "[Snowflake Cost Optimization: 12 Proven Techniques (2026)](https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/) — Sainath Reddy, DataEngineer Hub",
+        "bibtex": "@misc{reddy2026snowflakecostoptimizatio,\n  author = {Sainath Reddy},\n  title = {Snowflake Cost Optimization: 12 Proven Techniques (2026)},\n  year = {2026},\n  howpublished = {DataEngineer Hub},\n  url = {https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/}\n}",
+        "plain": "Sainath Reddy, \"Snowflake Cost Optimization: 12 Proven Techniques (2026)\", DataEngineer Hub, 2026. https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/"
       }
     },
     {
@@ -9120,8 +9120,8 @@
       "author": "Sainath Reddy",
       "authorUrl": "https://dataengineerhub.blog/about/",
       "datePublished": "2025-12-26",
-      "dateModified": "2025-12-26",
-      "summary": "Prepare for the Snowflake GES-C01 exam with realistic practice questions. Master Snowflake Cortex, LLMs, and RAG pipelines to get certified in 2025.",
+      "dateModified": "2026-12-27",
+      "summary": "A study guide for Snowflake’s SnowPro Specialty: Generative AI certification — what the exam tests, a domain-by-domain study map, original scenario questions and a four-week plan. Exam versions move, so confirm the…",
       "categories": [
         "Snowflake"
       ],

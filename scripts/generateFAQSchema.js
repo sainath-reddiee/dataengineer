@@ -8,10 +8,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const WORDPRESS_API_URL = 'https://app.dataengineerhub.blog/wp-json/wp/v2';
+import { mergeSeedOnlyPosts, isSeedCanonical } from './lib/seedOnlyPosts.js';
 const DIST_DIR = path.join(__dirname, '..', 'dist');
 
 // Fetch all posts with retry/backoff
 async function fetchAllPosts() {
+    if (isSeedCanonical()) return mergeSeedOnlyPosts([]);
     console.log('📡 Fetching posts for FAQ schema generation...');
 
     let allPosts = [];
@@ -76,7 +78,7 @@ async function fetchAllPosts() {
     }
 
     console.log(`✅ Total posts fetched: ${allPosts.length}`);
-    return allPosts;
+    return mergeSeedOnlyPosts(allPosts);
 }
 
 // Check if text looks like a question (tightened — must end with ? OR start with a

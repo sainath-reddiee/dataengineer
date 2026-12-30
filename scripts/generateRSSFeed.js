@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
-import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
+import { mergeSeedOnlyPosts, isSeedCanonical } from './lib/seedOnlyPosts.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -64,6 +64,7 @@ function getMimeType(url) {
 }
 
 async function fetchAllPosts() {
+    if (isSeedCanonical()) return mergeSeedOnlyPosts([]).filter((post) => !isExcludedArticleSlug(post.slug));
     try {
         console.log('Fetching posts for RSS feed...');
         let allPosts = [];
@@ -140,7 +141,7 @@ async function fetchAllPosts() {
         return indexed;
     } catch (error) {
         console.error('Error fetching posts:', error.message);
-        return [];
+        return mergeSeedOnlyPosts([]).filter((post) => !isExcludedArticleSlug(post.slug));
     }
 }
 

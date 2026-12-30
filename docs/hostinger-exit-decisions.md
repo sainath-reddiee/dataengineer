@@ -35,3 +35,13 @@ It does not execute them.
 
 Parity renewal/SES/Dodo/WP-freeze decisions; access-gated facts; every
 execution batch above. Readiness unchanged by this record.
+
+## Seed-canonical merge (30 Dec 2026)
+- Profile struck: `current-4340` (74 tag + 13 category archives frozen in
+  `src/data/archiveTaxonomy.json`); 4 dist-only tags stay metadata-only.
+- WP census 136 = 127 unchanged + 2 modified 27 Dec + 7 excluded; 0 WP-only.
+  Drift accepted D4: cost slug WP body (title claim removed, 2,544→2,727
+  words, headings/links unchanged); snowpro body identical, excerpt refreshed.
+- Author/featured/terms embeds backfilled from WP export into seed.
+- `DEHUB_SEED_CANONICAL=1`: generators skip WordPress, full seed 323,
+  sitemap 4,340/8 children byte-identical, RSS 316, articles 316.
