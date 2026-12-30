@@ -41,27 +41,27 @@ class WordPressAPI {
     console.log('🧹 Cache cleared:', pattern || 'all');
   }
 
-  // Seed-only articles (repo-published, WP backfill pending): served from a
-  // static JSON; a WP post with the same slug always wins.
-  async getSeedOnlyPosts() {
-    if (!this._seedOnlyPromise) {
-      this._seedOnlyPromise = (async () => {
-        try {
-          const res = await fetch('/data/seed-only-posts.json');
-          if (!res.ok) return [];
-          const seed = await res.json();
-          const missing = [];
-          for (const post of Array.isArray(seed) ? seed : []) {
-            try {
-              const check = await this.makeRequest(`/posts?slug=${encodeURIComponent(post.slug)}&_fields=slug&status=publish`);
-              if (!Array.isArray(check.data) || check.data.length === 0) missing.push(post);
-            } catch { missing.push(post); }
-          }
-          return missing;
-        } catch { return []; }
-      })();
+  // Runtime static JSON (Hostinger exit Phase 1): content reads serve
+  // same-origin build-generated files; WordPress is only a fallback if
+  // the static set itself is unreachable. Newsletter/sponsor operational
+  // endpoints below are untouched.
+  async loadRuntime(file) {
+    if (!this._runtimeCache) this._runtimeCache = new Map();
+    if (!this._runtimeCache.has(file)) {
+      this._runtimeCache.set(file, (async () => {
+        const res = await fetch(`/data/runtime/${file}`);
+        if (!res.ok) throw new Error(`runtime data ${file} ${res.status}`);
+        return res.json();
+      })());
     }
-    return this._seedOnlyPromise;
+    return this._runtimeCache.get(file);
+  }
+
+  async getSeedOnlyPosts() {
+    try {
+      const index = await this.loadRuntime('posts-index.json');
+      return Array.isArray(index) ? index : [];
+    } catch { return []; }
   }
 
   decodeHtmlEntities(text) {
@@ -256,25 +256,23 @@ class WordPressAPI {
       }
 
       console.log('🔍 Fetching post by slug:', cleanSlug);
-
-      const result = await this.makeRequest(
-        `/posts?slug=${encodeURIComponent(cleanSlug)}&_embed=wp:featuredmedia,wp:term,author&status=publish`
-      );
-
-      const posts = result.data;
-
-      if (!Array.isArray(posts)) {
-        console.error('❌ Posts response is not an array:', posts);
-        throw new Error('Invalid response from server');
+      let rawPost;
+      try {
+        rawPost = await this.loadRuntime(`posts/${encodeURIComponent(cleanSlug)}.json`);
+      } catch (staticErr) {
+        // Unknown/excluded slug: static 404 is authoritative, no WP call.
+        // Only an unreachable static set falls back to WordPress.
+        const index = await this.loadRuntime('posts-index.json').catch(() => null);
+        if (Array.isArray(index)) throw new Error(`Post with slug "${cleanSlug}" not found`);
+        const result = await this.makeRequest(
+          `/posts?slug=${encodeURIComponent(cleanSlug)}&_embed=wp:featuredmedia,wp:term,author&status=publish`
+        );
+        if (!Array.isArray(result.data) || result.data.length === 0) {
+          throw new Error(`Post with slug "${cleanSlug}" not found`);
+        }
+        rawPost = result.data[0];
       }
-
-      if (posts.length === 0) {
-        const seedPost = (await this.getSeedOnlyPosts()).find((p) => p.slug === cleanSlug);
-        if (seedPost) return this.transformPost(seedPost);
-        throw new Error(`Post with slug "${cleanSlug}" not found`);
-      }
-
-      const post = this.transformPost(posts[0]);
+      const post = this.transformPost(rawPost);
       console.log('✅ Post loaded successfully with', post.readTime);
 
       // Save to browser cache for instant repeat loads
@@ -517,77 +515,35 @@ class WordPressAPI {
 
   async getPosts(options = {}) {
     const {
-      page = 1,
-      per_page = 10,
-      categoryId = null,
-      tag = null,
-      search = null,
-      featured = null,
-      trending = null,
-      orderby = 'date',
-      order = 'desc',
-      // Admin tools need every post; public lists skip merged and thin ones.
-      includeHeldOut = false
+      page = 1, per_page = 10, categoryId = null, tag = null,
+      search = null, featured = null, trending = null,
+      orderby = 'date', order = 'desc', includeHeldOut = false,
     } = options;
-
-    try {
-      const params = new URLSearchParams({
-        page: Math.max(1, page).toString(),
-        per_page: Math.min(100, Math.max(1, per_page)).toString(),
-        _embed: 'wp:featuredmedia,wp:term,author',
-        status: 'publish',
-        orderby: orderby || 'date',
-        order: order || 'desc'
-      });
-
-      if (categoryId) params.append('categories', categoryId.toString());
-      if (tag) params.append('tags', tag.toString());
-      if (search && search.trim()) params.append('search', search.trim());
-      if (featured) params.append('is_featured', 'true');
-      if (trending) params.append('is_trending', 'true');
-
-      const result = await this.makeRequest(`/posts?${params.toString()}`);
-
-      if (!result || typeof result !== 'object') {
-        console.error('❌ Invalid API response structure:', result);
-        return { posts: [], totalPages: 1, totalPosts: 0 };
-      }
-
-      const posts = result.data;
-
-      if (!Array.isArray(posts)) {
-        console.error('❌ Expected array of posts, got:', typeof posts);
-        return { posts: [], totalPages: 1, totalPosts: 0 };
-      }
-
-      let rawPosts = includeHeldOut ? posts : this.listablePosts(posts);
-      let seedMissing = 0;
-      if (!search && !featured && !trending) {
-        // Tag listings merge seed-only posts too (repo-published Weekly
-        // issues carry the real data-stack-weekly tag id), filtered by tag.
-        const tagIds = tag ? String(tag).split(',').map((t) => Number(t)).filter(Boolean) : null;
-        const seed = (await this.getSeedOnlyPosts())
-          .filter((p) => !categoryId || (p.categories || []).includes(Number(categoryId)))
-          .filter((p) => !tagIds || (p.tags || []).some((t) => tagIds.includes(Number(t))));
-        seedMissing = seed.length;
-        if (page === 1 && seed.length) {
-          const have = new Set(rawPosts.map((p) => p.slug));
-          rawPosts = [...seed.filter((p) => !have.has(p.slug)), ...rawPosts]
-            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
-            .slice(0, per_page);
-        }
-      }
-      const transformedPosts = this.transformPosts(rawPosts);
-
-      return {
-        posts: transformedPosts,
-        totalPages: result.totalPages || 1,
-        totalPosts: (result.totalPosts || 0) + seedMissing
-      };
-    } catch (error) {
-      console.error('❌ Error in getPosts:', error);
-      throw error;
+    const index = await this.loadRuntime('posts-index.json');
+    let rows = Array.isArray(index) ? [...index] : [];
+    if (!includeHeldOut) rows = this.listablePosts(rows);
+    if (categoryId) rows = rows.filter((r) => (r.categories || []).map(Number).includes(Number(categoryId)));
+    if (tag) {
+      const ids = String(tag).split(',').map(Number).filter(Boolean);
+      rows = rows.filter((r) => (r.tags || []).some((t) => ids.includes(Number(t))));
     }
+    if (search && search.trim()) {
+      const q = search.trim().toLowerCase();
+      rows = rows.filter((r) => `${r.title?.rendered || ''} ${r.excerpt?.rendered || ''} ${r.slug}`.toLowerCase().includes(q));
+    }
+    if (featured) rows = rows.filter((r) => r.meta?.featured === '1' || r.meta?.featured === 1);
+    if (trending) rows = rows.filter((r) => r.meta?.trending === '1' || r.meta?.trending === 1);
+    const key = orderby === 'modified' ? 'modified' : orderby === 'title' ? null : 'date';
+    rows.sort((a, b) => {
+      const cmp = key ? String(a[key] || '').localeCompare(String(b[key] || ''))
+        : String(a.title?.rendered || '').localeCompare(String(b.title?.rendered || ''));
+      return order === 'asc' ? cmp : -cmp;
+    });
+    const perPage = Math.min(100, Math.max(1, per_page));
+    const totalPosts = rows.length;
+    const totalPages = Math.max(1, Math.ceil(totalPosts / perPage));
+    const start = (Math.max(1, page) - 1) * perPage;
+    return { posts: this.transformPosts(rows.slice(start, start + perPage)), totalPages, totalPosts };
   }
 
   // Runs on raw WordPress posts: transformPost swaps missing content for the
@@ -616,53 +572,19 @@ class WordPressAPI {
   }
 
   async getCategories() {
-    try {
-      console.log('📂 Fetching categories...');
-
-      const result = await this.makeRequest('/categories?per_page=100&hide_empty=false&_fields=id,name,slug,count,description');
-      const categories = result.data;
-
-      if (!Array.isArray(categories)) {
-        console.warn('Categories response is not an array:', categories);
-        return [];
-      }
-
-      return categories.map(category => ({
-        id: category.id || 0,
-        name: category.name || 'Unnamed Category',
-        slug: category.slug || '',
-        count: category.count || 0,
-        description: category.description || '',
-      }));
-    } catch (error) {
-      console.error('❌ Error fetching categories:', error);
-      throw error;
-    }
+    const data = await this.loadRuntime('categories.json');
+    return (data.archives || []).map((c) => ({
+      id: c.id || 0, name: c.name || 'Unnamed Category', slug: c.slug || '',
+      count: c.count || 0, description: c.description || '',
+    }));
   }
 
   async getTags() {
-    try {
-      console.log('🏷️ Fetching tags...');
-
-      const result = await this.makeRequest('/tags?per_page=100&hide_empty=false&_fields=id,name,slug,count,description');
-      const tags = result.data;
-
-      if (!Array.isArray(tags)) {
-        console.warn('Tags response is not an array:', tags);
-        return [];
-      }
-
-      return tags.map(tag => ({
-        id: tag.id || 0,
-        name: tag.name || 'Unnamed Tag',
-        slug: tag.slug || '',
-        count: tag.count || 0,
-        description: tag.description || '',
-      }));
-    } catch (error) {
-      console.error('❌ Error fetching tags:', error);
-      throw error;
-    }
+    const data = await this.loadRuntime('tags.json');
+    return (data.archives || []).map((t) => ({
+      id: t.id || 0, name: t.name || 'Unnamed Tag', slug: t.slug || '',
+      count: t.count || 0, description: t.description || '',
+    }));
   }
 
   // Tag merges (24 Dec 2026): a canonical tag query must return the union
@@ -670,13 +592,10 @@ class WordPressAPI {
   // merged-away slug resolves to its canonical union.
   async getTagIdsBySlug(tagSlug) {
     const slugs = tagSlugsForCanonical(tagSlug);
-    // Query by slug directly: getTags() is capped at the first 100 terms.
-    const ids = [];
-    for (const slug of slugs) {
-      const result = await this.makeRequest(`/tags?slug=${encodeURIComponent(slug)}&_fields=id,slug`);
-      const hit = Array.isArray(result.data) ? result.data.find((t) => t.slug.toLowerCase() === slug) : null;
-      if (hit?.id) ids.push(hit.id);
-    }
+    const data = await this.loadRuntime('tags.json');
+    const ids = (data.all || [])
+      .filter((t) => slugs.includes(String(t.slug).toLowerCase()))
+      .map((t) => t.id);
     if (!ids.length) throw new Error(`Tag "${tagSlug}" not found`);
     return ids.join(',');
   }
@@ -689,7 +608,8 @@ class WordPressAPI {
 
       console.log('🔍 Looking for tag slug:', tagSlug);
 
-      const tags = await this.getTags();
+      const tagData = await this.loadRuntime('tags.json');
+      const tags = tagData.all || [];
       const tag = tags.find(t =>
         t.slug.toLowerCase() === tagSlug.toLowerCase() ||
         t.name.toLowerCase() === tagSlug.toLowerCase()
@@ -716,7 +636,8 @@ class WordPressAPI {
 
       console.log('🔍 Looking for category slug:', categorySlug);
 
-      const categories = await this.getCategories();
+      const catData = await this.loadRuntime('categories.json');
+      const categories = catData.all || [];
       const category = categories.find(cat =>
         cat.slug.toLowerCase() === categorySlug.toLowerCase() ||
         cat.name.toLowerCase() === categorySlug.toLowerCase()
@@ -736,10 +657,8 @@ class WordPressAPI {
   }
 
   async getPublishedPostCount() {
-    const result = await this.makeRequest('/posts?per_page=1&status=publish&_fields=id');
-    const total = Number(result?.totalPosts) || 0;
-    const seedMissing = (await this.getSeedOnlyPosts()).length;
-    return total + seedMissing;
+    const manifest = await this.loadRuntime('manifest.json');
+    return Number(manifest?.counts?.posts) || 0;
   }
 
   async getPostsByCategory(categoryId, options = {}) {
@@ -752,14 +671,9 @@ class WordPressAPI {
 
   async healthCheck() {
     try {
-      console.log('🏥 Performing health check...');
-      await this.makeRequest('/posts?per_page=1&_fields=id');
-      console.log('✅ API health check passed');
-      return true;
-    } catch (error) {
-      console.error('❌ API health check failed:', error);
-      return false;
-    }
+      const manifest = await this.loadRuntime('manifest.json');
+      return Number(manifest?.counts?.posts) > 0;
+    } catch { return false; }
   }
 
   async subscribeNewsletter(email, opts = {}) {
@@ -852,23 +766,33 @@ class WordPressAPI {
 
   async getRelatedPosts(postId) {
     if (!postId) return [];
-
     try {
-      console.log(`🧠 Fetching related posts for ID: ${postId}`);
-      const result = await this.makeRequest(`/posts/${postId}/related?_embed=wp:featuredmedia,wp:term,author`);
+      const index = await this.loadRuntime('posts-index.json');
+      const self = index.find((r) => String(r.id) === String(postId));
+      if (!self) return [];
+      const bySlug = new Map(index.map((r) => [r.slug, r]));
+      const rows = (self.related || []).map((slug) => bySlug.get(slug)).filter(Boolean);
+      return this.transformPosts(this.listablePosts(rows));
+    } catch { return []; }
+  }
 
-      if (!result || !Array.isArray(result.data)) {
-        console.warn('⚠️ Related posts response was not an array:', result);
-        return [];
-      }
-
-      const rawPosts = result.data.map(item => item.data || item);
-      return this.transformPosts(this.listablePosts(rawPosts));
-
-    } catch (error) {
-      console.error('❌ Could not fetch related posts:', error.message);
-      return [];
-    }
+  async getRelatedByCriteria({ categorySlug = null, tagSlugs = [], excludeId = null, limit = 6 } = {}) {
+    const index = await this.loadRuntime('posts-index.json');
+    const wantedTags = new Set(tagSlugs.map((t) => String(t).toLowerCase()));
+    const scored = index
+      .filter((r) => String(r.id) !== String(excludeId))
+      .map((r) => {
+        const cats = r._embedded?.['wp:term']?.[0] || [];
+        const tgs = r._embedded?.['wp:term']?.[1] || [];
+        const score = tgs.filter((t) => wantedTags.has(String(t.slug).toLowerCase())).length * 2
+          + (categorySlug && cats.some((c) => c.slug === categorySlug) ? 1 : 0);
+        return { r, score };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || String(b.r.date).localeCompare(String(a.r.date)) || a.r.slug.localeCompare(b.r.slug));
+    const rows = (scored.length ? scored.map((x) => x.r) : index.filter((r) => String(r.id) !== String(excludeId)))
+      .slice(0, limit);
+    return this.transformPosts(this.listablePosts(rows));
   }
 
   // ─── Contributors (read-only) ──────────────────────────────────────────────
@@ -879,53 +803,26 @@ class WordPressAPI {
    * List all WordPress users with contributor / author / editor roles.
    * Requires Application Password.
    */
-  async getUsers(roles = 'author,contributor,editor,administrator') {
-    try {
-      const res = await fetch(
-        `${this.baseURL.replace('/wp/v2', '/dehub/v1')}/contributors?roles=${roles}&t=${Date.now()}`
-      );
-      if (!res.ok) throw new Error(`Failed to list users (${res.status})`);
-      return await res.json();
-    } catch (error) {
-      console.error('❌ getUsers failed:', error);
-      throw error;
-    }
+  async getUsers() {
+    return this.loadRuntime('contributors.json');
   }
 
-  /**
-   * Fetch a single WordPress user by their numeric ID.
-   */
   async getUserById(id) {
-    try {
-      const res = await fetch(
-        `${this.baseURL.replace('/wp/v2', '/dehub/v1')}/contributors?slug=${id}&t=${Date.now()}`
-      );
-      if (!res.ok) throw new Error(`User ${id} not found (${res.status})`);
-      return await res.json();
-    } catch (error) {
-      console.error(`❌ getUserById(${id}) failed:`, error);
-      throw error;
-    }
+    const users = await this.loadRuntime('contributors.json');
+    const hit = users.find((u) => String(u.id) === String(id) || u.slug === id);
+    if (!hit) throw new Error(`User ${id} not found (404)`);
+    return hit;
   }
 
-  /**
-   * Fetch published posts by a specific author (WP user ID).
-   */
   async getPostsByAuthor(authorId, page = 1, perPage = 12) {
-    try {
-      // Published posts are public: never send credentials from the browser.
-      const res = await fetch(
-        `${this.baseURL}/posts?author=${authorId}&per_page=${perPage}&page=${page}&status=publish&_embed=wp:featuredmedia,wp:term,author`
-      );
-      if (!res.ok) throw new Error(`Failed to fetch posts for author ${authorId} (${res.status})`);
-      const totalPages = parseInt(res.headers.get('X-WP-TotalPages') || '1');
-      const totalPosts = parseInt(res.headers.get('X-WP-Total') || '0');
-      const raw = await res.json();
-      return { posts: this.transformPosts(this.listablePosts(raw)), totalPages, totalPosts };
-    } catch (error) {
-      console.error(`❌ getPostsByAuthor(${authorId}) failed:`, error);
-      throw error;
-    }
+    const index = await this.loadRuntime('posts-index.json');
+    const rows = index.filter((r) => String(r.author) === String(authorId));
+    const start = (Math.max(1, page) - 1) * perPage;
+    return {
+      posts: this.transformPosts(this.listablePosts(rows.slice(start, start + perPage))),
+      totalPages: Math.max(1, Math.ceil(rows.length / perPage)),
+      totalPosts: rows.length,
+    };
   }
 
 }
