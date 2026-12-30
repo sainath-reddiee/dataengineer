@@ -95,14 +95,17 @@ export function pruneSitemapFile(sitemapPath, distDir, io = fs) {
   // fails the deploy loudly and leaves the previous file in place.
   const floor = SITEMAP_SECTION_FLOORS[path.basename(sitemapPath)];
   const before = result.kept + result.removed.length;
-  if (floor && before >= floor && result.kept < floor) {
+  if (floor && before < floor) {
+    throw new Error(`Refusing to prune ${path.basename(sitemapPath)}: input ${before} already below exact floor ${floor} — generation shrink`);
+  }
+  if (floor && result.kept < floor) {
     throw new Error(
       `Refusing to prune ${path.basename(sitemapPath)} below its floor: ${before} -> ${result.kept} URLs (floor ${floor}) — mass-noindex regression?`
     );
   }
-  if (floor && before >= floor && result.removed.length > Math.max(10, before * 0.1)) {
+  if (floor && result.removed.length > 10) {
     throw new Error(
-      `Refusing to prune ${result.removed.length}/${before} URLs from ${path.basename(sitemapPath)} (>10% in one pass) — mass-noindex regression?`
+      `Refusing to prune ${result.removed.length}/${before} URLs from ${path.basename(sitemapPath)} (>10 in one pass) — mass-noindex regression?`
     );
   }
   if (result.removed.length > 0) {

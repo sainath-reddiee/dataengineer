@@ -21,6 +21,8 @@ import { cheatsheets } from '../src/data/cheatsheetData.js';
 import { mergeSeedOnlyPosts } from './lib/seedOnlyPosts.js';
 import { warnSeedFallback } from './lib/seedFreshness.js';
 import { isMergedAwayTagSlug, tagSlugsForCanonical } from '../src/data/tagMerges.js';
+import { SITEMAP_SECTION_FLOORS, TOTAL_FLOOR } from './lib/sitemapFloors.js';
+const WP_SEED_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'wp-seed');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -239,7 +241,7 @@ async function fetchAllPosts() {
 
       if (posts === null) {
         console.error(`❌ Page ${page} failed after 3 attempts: ${lastErr?.message}`);
-        break; // Keep what we fetched so far rather than aborting completely
+        throw new Error(`WP fetch incomplete at page ${page}: seed fallback, never partial-keep`);
       }
 
       if (!Array.isArray(posts) || posts.length === 0) {
@@ -773,10 +775,17 @@ async function generateSitemap() {
     const bySection = new Map(SITEMAP_SECTIONS.map(([file]) => [file, []]));
     for (const entry of sitemapEntries) bySection.get(sectionFor(entry.url)).push(entry);
 
+    // Exact floors gate BEFORE any write: empty/shrunken section fails,
+    // public/ untouched (Hostinger-exit Phase 1).
+    for (const [file, entries] of bySection) {
+      const floor = SITEMAP_SECTION_FLOORS[file];
+      if (!entries.length) throw new Error(`Sitemap section empty: ${file}`);
+      if (floor && entries.length < floor) throw new Error(`Sitemap floor ${file}: ${entries.length} < ${floor} — refusing to write shrunken sitemap`);
+    }
+    if (sitemapEntries.length < TOTAL_FLOOR) throw new Error(`Sitemap total floor: ${sitemapEntries.length} < ${TOTAL_FLOOR}`);
     const childSummaries = [];
     let childTotal = 0;
     for (const [file, entries] of bySection) {
-      if (!entries.length) continue;
       fs.writeFileSync(path.join(publicDir, file), generateSitemapXML(entries), 'utf8');
       const lastmods = entries.map((e) => e.lastmod).filter(Boolean).sort();
       childSummaries.push({ file, count: entries.length, lastmod: lastmods[lastmods.length - 1] || null });
