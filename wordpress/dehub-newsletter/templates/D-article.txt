@@ -1,27 +1,71 @@
-NEW GUIDE - {{publish_date}}
-
+DATAENGINEER HUB - NEW ARTICLE - {{topic}}
 {{article_title}}
-{{topic}} - {{reading_time}} read
 
-{{article_why}}
+{{article_intro}}
+{{reading_time}} read - {{topic_1}} - {{topic_2}}
 
-Read the guide:
-{{article_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=article-primary
+TL;DR
+{{article_tldr}}
 
-READ NEXT
+KEY TAKEAWAYS
+1. {{takeaway_1}}
+2. {{takeaway_2}}
+3. {{takeaway_3}}
+4. {{takeaway_4}}
+5. {{takeaway_5}}
 
-{{related_1_title}} ({{related_1_reading_time}} read)
-{{related_1_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=related-1
+INSIDE THE ARTICLE
+{{passes_headline}}
 
-{{related_2_title}} ({{related_2_reading_time}} read)
-{{related_2_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=related-2
+1. {{pass_1_title}} {{pass_1_body}}
+
+2. {{pass_2_title}} {{pass_2_body}}
+
+3. {{pass_3_title}} {{pass_3_body}}
+
+Read the full article: {{article_url}}
+
+USE IT TODAY - TOOL, SKILL AND PRACTICE
+
+[OPTIONAL:tool:START]
+Tool - Stackpile: {{tool_title}}. {{tool_body}}
+Open Stackpile tools: {{tool_url}}
+[OPTIONAL:tool:END]
+
+[OPTIONAL:skill:START]
+Skill - Data engineering skills: {{skill_title}}. {{skill_body}}
+Browse the skills: {{skill_url}}
+[OPTIONAL:skill:END]
+
+[OPTIONAL:practice:START]
+Practice - One question: {{practice_question}}
+{{practice_body}}
+Try the practice question: {{practice_url}}
+[OPTIONAL:practice:END]
+
+RELATED READING
+- {{related_1_title}}: {{related_1_description}} {{related_1_url}}
+- {{related_2_title}}: {{related_2_description}} {{related_2_url}}
+- {{related_3_title}}: {{related_3_description}} {{related_3_url}}
+
+[OPTIONAL:sponsor:START]
+SPONSORED
+{{sponsor_headline}}
+
+{{sponsor_body}}
+{{sponsor_cta}}: {{sponsor_url}}
+[OPTIONAL:sponsor:END]
+
+NEXT
+Prefer one edited issue a week instead of article alerts? Switch
+in preferences - no need to unsubscribe.
+Choose what you receive: {{preferences_url}}
 
 ----------------------------------------------------------------
 DataEngineer Hub
-
 Manage preferences: {{preferences_url}}
 Unsubscribe: {{unsubscribe_url}}
 View in browser: {{view_in_browser_url}}
-
+You are receiving this because you subscribed on
+dataengineerhub.blog.
 {{postal_address}}
-You subscribed at dataengineerhub.blog.

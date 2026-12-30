@@ -405,8 +405,24 @@ class Dehub_NL2_Dispatch
      */
     public static function welcome_vars()
     {
+        $site = Dehub_NL2_Settings::public_site();
+        $defaults = array(
+            'count_guides' => '316', 'count_practice' => '1,995',
+            'count_practice_tracks' => '15', 'count_tools' => '120',
+            'count_tool_categories' => '12', 'count_dictionary' => '311',
+            'count_skills' => '60', 'count_concepts' => '101',
+            'counts_verified_label' => 'December 2026',
+            'guides_url' => $site . '/articles/',
+            'practice_url' => $site . '/practice/',
+            'tools_url' => 'https://stackpile.dev/tools',
+            'dictionary_url' => $site . '/technical-dictionary/',
+            'skills_url' => 'https://stackpile.dev/skills',
+            'concepts_url' => $site . '/concepts/',
+            'first_issue_headline' => "Friday's cover story, previewed",
+            'first_issue_preview' => 'One cover story, short reads across Snowflake, dbt, Airflow and SQL, a shelf to keep, and one practice question to argue with. Four minutes to scan, a week of checks to steal.',
+        );
         $saved = get_option('dehub_nl2_welcome_vars', array());
-        return is_array($saved) ? $saved : array();
+        return array_merge($defaults, is_array($saved) ? $saved : array());
     }
 
     /**
@@ -555,46 +571,96 @@ class Dehub_NL2_Dispatch
     public static function seed_sample($type)
     {
         $site = Dehub_NL2_Settings::public_site();
-        $house = array(
-            'sponsor_headline' => 'From the Hub: tools that run in your browser',
-            'sponsor_body' => 'House note, not a paid sponsor. The DE tools run client-side, free.',
-            'sponsor_cta' => 'Browse the tools',
-            'sponsor_url' => $site . '/tools/',
+        $sponsor = array(
+            'sponsor_headline' => '[TEST] Sample sponsor headline',
+            'sponsor_body' => 'Seed-only sample slot, not a real advertiser or claim. A sold sponsor gets this labelled space and one link.',
+            'sponsor_cta' => 'See the sponsor',
+            'sponsor_url' => $site . '/advertise/',
         );
         if ($type === 'weekly') {
-            return array(array_merge($house, array(
+            return array(array_merge($sponsor, array(
                 'campaign' => 'seed-test-weekly', 'issue_number' => '3',
-                'issue_date' => 'Friday 1 Jan 2027',
-                'item_1_kicker' => 'Cover story · Snowflake',
-                'item_1_title' => 'Check the bill before you cluster.',
-                'item_1_body' => 'Clustering pays when pruning savings beat reclustering credits, week after week. Prove the predicate, watch both meters, revisit after churn.',
+                'issue_date' => 'Friday, 1 January 2027',
+                'item_1_kicker' => 'Cover story', 'item_1_topic' => 'Snowflake',
+                'item_1_title' => 'Check the bill before you cluster',
+                'item_1_body' => 'Clustering pays when pruning savings beat reclustering credits — week after week, not in the demo query. That sounds obvious, yet most clustering keys are chosen from a slow dashboard, switched on, and never audited again. The table grows, the churn pattern changes, and the quiet background meter keeps running.',
+                'cover_body' => 'Prove it in three passes. First, show the predicate: which filters actually prune micro-partitions, and how often do they run? Second, watch both meters together — query credits saved against automatic reclustering credits spent, over a full business cycle, not a quiet weekend. Third, revisit after churn: bulk loads, merges and deletes are exactly what make a good key go stale.',
+                'cover_pull_quote' => 'If nobody can show the saving, cancel the key. A clustering key without a bill attached is just a hope with a schedule.',
                 'item_1_url' => $site . '/articles/',
-                'item_2_kicker' => 'dbt', 'item_2_title' => 'Contracts other teams can trust',
-                'item_2_body' => 'Pin names and types on shared models, so a breaking rename fails in the pull request, not in a dashboard at 2 a.m.',
+                'item_2_kicker' => 'dbt', 'item_2_topic' => 'Modelling',
+                'item_2_title' => 'Contracts other teams can trust',
+                'item_2_body' => 'Pin the names and types on shared models, so a breaking rename fails in the pull request — not in a dashboard at 2 a.m. The useful contract is small: the columns downstream actually depends on, the types they expect, and a version bump when either changes on purpose. Everything else is documentation pretending to be a guarantee.',
                 'item_2_url' => $site . '/articles/',
-                'item_3_kicker' => 'Airflow', 'item_3_title' => 'Count the workers that are only waiting',
-                'item_3_body' => 'Poke-mode sensors hold slots while waiting. Deferrable operators hand the wait to the triggerer and free real capacity.',
+                'item_3_kicker' => 'Airflow', 'item_3_topic' => 'Orchestration',
+                'item_3_title' => 'Count the workers that are only waiting',
+                'item_3_body' => 'Poke-mode sensors hold a worker slot while they wait, so a busy DAG can look capacity-starved when it is mostly just standing in line. Deferrable operators hand the wait to the triggerer and free real capacity — but only if you count waiting, running and queued separately before you buy bigger workers.',
                 'item_3_url' => $site . '/articles/',
-                'item_4_kicker' => 'Interview', 'item_4_title' => '"Design a backfill" tests trust',
-                'item_4_body' => 'Lead with grain, partitions and idempotent writes. Then prove reruns are bounded, observable and safe to stop.',
+                'item_4_kicker' => 'SQL', 'item_4_topic' => 'Correctness',
+                'item_4_title' => 'The join that quietly multiplied revenue',
+                'item_4_body' => 'A join on a non-unique key does not error. It duplicates rows, inflates sums, and still looks plausible in a chart. Before you trust any aggregate, check the grain on both sides, count rows before and after, and make the duplicate impossible to miss in tests — not in a finance review.',
                 'item_4_url' => $site . '/articles/',
-            )), 'Data Stack Weekly No. {{issue_number}}', 'Seed test of the Friday Weekly design.');
+                'item_5_kicker' => 'Interview', 'item_5_topic' => 'Practice',
+                'item_5_title' => '"Design a backfill" tests trust',
+                'item_5_body' => 'Strong answers lead with grain, partitions and idempotent writes, then prove reruns are bounded, observable and safe to stop. Weak answers start with the scheduler. The question is really asking: when history has to be rewritten, can you do it without rewriting the truth twice?',
+                'item_5_url' => $site . '/articles/',
+                'editor_take_headline' => 'Boring checks beat clever tuning',
+                'editor_take_body' => 'Three of this week\'s reads are the same lesson wearing different clothes: a contract that fails early, a worker count that separates waiting from working, and a row count before and after a join. None of them is glamorous. All of them catch the expensive mistake while it is still cheap. My rule for the year ahead is simple — before adding a new optimisation, add the check that would prove the last one worked. If the check feels tedious, that is usually the point: tedious checks are the ones still running when everyone has forgotten the launch.',
+                'shelf_dictionary_term' => 'Backfill',
+                'shelf_dictionary_body' => 'Re-running a pipeline for a past window so history is rebuilt correctly — bounded, idempotent, and safe to stop. If a rerun can double-count, it is not a backfill yet; it is a second incident.',
+                'shelf_dictionary_url' => $site . '/technical-dictionary/',
+                'shelf_tool_body' => 'Paste a DDL or a schema file and get the checks a reviewer would ask for — grain, keys, nullability and naming — before the model reaches production.',
+                'shelf_tool_url' => 'https://stackpile.dev/tools',
+                'shelf_skill_body' => 'A production-depth skill for auditing clustering and warehouse cost, written for agents but readable as a checklist by humans.',
+                'shelf_skill_url' => 'https://stackpile.dev/skills',
+                'practice_question' => 'Your table doubled after a join. Now what?',
+                'practice_body' => 'A revenue model joins orders to payments and the total jumps 38%. No error, no failed test. In two minutes, name the first three checks you run — and the one test you add so it can never ship quietly again. Answer it before you open the guide; the gap between your list and the guide\'s is the lesson.',
+                'practice_url' => $site . '/practice/',
+                'closing_next_issue' => 'Next Friday: incremental models that survive late-arriving data, and when a stream is really just a batch in a hurry. Reply and tell me which check your team actually runs — I read every reply.',
+            )), 'Data Stack Weekly No. {{issue_number}}', 'Clustering bills, dbt contracts, waiting workers, a multiplying join.');
         }
         if ($type === 'article') {
-            return array(array(
+            return array(array_merge($sponsor, array(
                 'campaign' => 'seed-test-article', 'publish_date' => 'Seed test',
-                'topic' => 'Snowflake', 'reading_time' => '9 min',
-                'article_title' => 'Seed test article title',
-                'article_why' => 'Seed test: this mail proves the lean D Article design, headers and footer in one short read.',
+                'topic' => 'Snowflake', 'topic_1' => 'Cost', 'topic_2' => 'Performance',
+                'reading_time' => '8-minute',
+                'article_title' => 'Check the bill before you cluster',
+                'article_intro' => 'Clustering pays when pruning savings beat reclustering credits — week after week, not in the demo query.',
+                'article_tldr' => 'A clustering key is a recurring bill, not a one-time tune-up. Keep it only while the query credits it saves — measured over a full business cycle, on the filters that actually prune — stay comfortably ahead of the reclustering credits it spends. When nobody can show that gap in numbers, cancel the key.',
+                'takeaway_1' => 'Clustering is a subscription, not a one-time fix: reclustering credits recur whenever churn rewrites micro-partitions.',
+                'takeaway_2' => 'Prove the predicate first — a key only helps filters that actually prune, run often, and scan enough to matter.',
+                'takeaway_3' => 'Judge savings over a full business cycle, with query credits and reclustering credits on the same page.',
+                'takeaway_4' => 'Bulk loads, merges and deletes stale a good key; schedule the audit when you create the key, not after the bill.',
+                'takeaway_5' => 'If nobody can show the saving in numbers, cancel the key and spend the credits on the query instead.',
+                'passes_headline' => 'Three passes, in order',
+                'pass_1_title' => 'Prove the predicate.',
+                'pass_1_body' => 'List the filters that run against the table every day, how selective they are, and how much they scan. A key aligned to a monthly report cannot pay a nightly reclustering bill.',
+                'pass_2_title' => 'Watch both meters together.',
+                'pass_2_body' => 'Query credits saved and automatic reclustering credits spent belong on one page, over the same window, including month-end and campaign spikes — the weeks when both numbers move.',
+                'pass_3_title' => 'Revisit after churn.',
+                'pass_3_body' => 'Bulk loads, merges and deletes rewrite micro-partitions and quietly stale a key that was right at launch. Put the audit date in the same change request that creates the key.',
                 'article_url' => $site . '/articles/',
-                'related_1_title' => 'Seed related guide one', 'related_1_reading_time' => '7 min',
+                'tool_title' => 'Audit the DDL before the warehouse does',
+                'tool_body' => 'Paste a table definition and check grain, keys and clustering candidates against the filters you really run — in the browser, before a credit is spent.',
+                'tool_url' => 'https://stackpile.dev/tools',
+                'skill_title' => 'Warehouse cost audit, as a checklist',
+                'skill_body' => 'The production-depth skill behind this article: meters to watch, questions to ask, and the evidence to demand before keeping a clustering key.',
+                'skill_url' => 'https://stackpile.dev/skills',
+                'practice_question' => 'When would you cancel a clustering key?',
+                'practice_body' => 'A table is clustered on order date, queries filter on customer, and reclustering runs nightly. Decide: keep, change, or cancel — and defend it with two numbers.',
+                'practice_url' => $site . '/practice/',
+                'related_1_title' => 'dbt contracts other teams can trust',
+                'related_1_description' => 'Pin shared models so breaking renames fail in review.',
                 'related_1_url' => $site . '/articles/',
-                'related_2_title' => 'Seed related guide two', 'related_2_reading_time' => '6 min',
+                'related_2_title' => 'Count the Airflow workers that are only waiting',
+                'related_2_description' => 'Separate waiting from working before buying capacity.',
                 'related_2_url' => $site . '/articles/',
-            ), 'New guide: {{article_title}}', 'Seed test of the article email design.');
+                'related_3_title' => 'The join that quietly multiplied revenue',
+                'related_3_description' => 'Grain checks that catch duplication before finance does.',
+                'related_3_url' => $site . '/articles/',
+            )), 'New guide: {{article_title}}', 'TL;DR: keep a clustering key only while savings beat credits.');
         }
         if ($type === 'welcome') {
-            return array(array(), "You're in — see you Friday", 'Friday Weekly by default. Set your topics in a minute.');
+            return array(self::welcome_vars(), "You're in — see you Friday", 'Friday Weekly by default. Set your topics in a minute.');
         }
         return array(array(), 'Confirm your subscription — one click', 'One click to confirm. Ignore this if it was not you.');
     }

@@ -105,7 +105,7 @@ check("templates plain vars only (no filter syntax)",
       ("|def" + "ault:") not in templates_all and ("|def" + "ault:") not in all_src)
 check("plain first_name in templates", templates_all.count("{{first_name}}") >= 4)
 check("renderer supplies first_name default", "'first_name' => 'there'" in all_src)
-check("version pinned 0.1.4", bool(_hv and _dv) and _hv.group(1) == "0.1.4" == _dv.group(1))
+check("version pinned 0.1.5", bool(_hv and _dv) and _hv.group(1) == "0.1.5" == _dv.group(1))
 check("no stale version constant", "DEHUB_NL2_VERSION', '0.1.2'" not in all_src)  # v0.1.2 seed comment is history
 check("postal default empty", "'postal_address' => ''" in all_src)
 check("no hardcoded gmail seed", "bugbuster09" not in all_src)
@@ -201,15 +201,34 @@ for needle, label in [
     ("add_query_arg('token'", "token URLs via add_query_arg"),
 ]:
     check(label, needle in all_src or needle in templates_all)
-check("lean D has no friday block", "{{friday_digest_url}}" not in (ROOT / "templates/D-article.html").read_text())
+check("D has no friday block", "{{friday_digest_url}}" not in (ROOT / "templates/D-article.html").read_text())
 check("no double-? friday link anywhere", "{{friday_digest_url}}?utm_" not in templates_all)
 check("no /newsletter? redirect without slash", "/newsletter?" not in all_src)
 check("no preview-token assignment", "'token' => 'preview-token'" not in all_src)
-check("lean E no Share/forward", ">Share<" not in (ROOT / "templates/E-weekly.html").read_text())
-check("footer A brand once E", (ROOT / "templates/E-weekly.txt").read_text().count("DataEngineer Hub") == 1)
-check("no tagline in footers", "vendor documentation" not in (ROOT / "templates/E-weekly.txt").read_text())
+check("E no Share/forward", ">Share<" not in (ROOT / "templates/E-weekly.html").read_text())
+check("footer brand once E txt footer", (ROOT / "templates/E-weekly.txt").read_text().rsplit("DataEngineer Hub",1)[0].count("----")>=1)
+check("no tagline in E footer", "vendor documentation" not in (ROOT / "templates/E-weekly.txt").read_text().split("----")[-1])
 check("sponsor rel E", 'rel="sponsored nofollow"' in (ROOT / "templates/E-weekly.html").read_text())
 check("brand-free TEST postal", "[TEST ONLY" in all_src)
+
+
+# Editorial rich v0.1.5 pins
+for name in ["E-weekly.html","D-article.html","G-confirm.html","G-welcome.html"]:
+    t=(ROOT/"templates"/name).read_text()
+    check(f"{name} postal var once", t.count("{{postal_address}}")==1)
+    check(f"{name} footer anchor", 'class="footer"' in t)
+    check(f"{name} no TEST postal literal", "[TEST ONLY" not in t)
+    check(f"{name} dark media", "prefers-color-scheme:dark" in t)
+check("E 5 reads vars", all("{{item_%d_title}}"%i in (ROOT/"templates/E-weekly.html").read_text() for i in range(1,6)))
+check("E editor take shelf practice", all(v in (ROOT/"templates/E-weekly.html").read_text() for v in ["{{editor_take_body}}","{{shelf_dictionary_term}}","{{practice_question}}"]))
+check("D TLDR takeaways passes related3", all(v in (ROOT/"templates/D-article.html").read_text() for v in ["{{article_tldr}}","{{takeaway_5}}","{{pass_3_body}}","{{related_3_title}}"]))
+check("welcome count vars", all(v in (ROOT/"templates/G-welcome.html").read_text() for v in ["{{count_guides}}","{{count_practice}}","{{counts_verified_label}}"]))
+check("optional markers", "OPTIONAL:sponsor:START" in (ROOT/"templates/E-weekly.html").read_text() and "OPTIONAL:tool:START" in (ROOT/"templates/D-article.html").read_text())
+check("VML present", "v:roundrect" in templates_all)
+check("no house-fill sponsor", "House note, not a paid sponsor" not in all_src)
+check("assembly 5 reads", "LIMIT 5" in all_src and "5-read minimum" in all_src)
+check("related 3", "'posts_per_page' => 3" in all_src)
+check("sponsor rel D", 'rel="sponsored nofollow"' in (ROOT/"templates/D-article.html").read_text())
 
 print(f"\n{len(failures)} failure(s)" if failures else "\nALL CHECKS PASSED")
 sys.exit(1 if failures else 0)

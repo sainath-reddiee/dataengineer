@@ -1,20 +1,145 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Data Stack Weekly</title><style>
-body{margin:0;background:#f3efe6}.wrap{max-width:600px;margin:0 auto;background:#fffdf7;color:#1b1a17;font-family:Georgia,serif;padding:28px 24px}
-.eyebrow{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a5a2b}
-h1{font-size:32px;line-height:1.15;margin:10px 0}h2{font-size:21px;line-height:1.25;margin:6px 0}
-p{font-size:16px;line-height:1.55}.meta{font-family:Arial,sans-serif;font-size:13px;color:#6f6455}
-.item{border-top:1px solid #e3dccb;padding:16px 0}.kicker{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a5a2b}
-a{color:#9a3f1f}.cta{display:inline-block;background:#1b1a17;color:#fffdf7!important;padding:14px 22px;border-radius:999px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px}
-.read{display:inline-block;padding:12px 0;font-family:Arial,sans-serif;font-size:14px}
-.sponsor{background:#f3efe6;border-radius:12px;padding:16px}
-.footer{border-top:1px solid #e3dccb;margin-top:28px;padding-top:16px;font-family:Arial,sans-serif;font-size:13px;color:#6f6455}
-.footer .brand{font-weight:bold;color:#1b1a17}.footer a{display:inline-block;padding:14px 10px 14px 0;color:#6f6455}
-@media(max-width:480px){h1{font-size:27px}.wrap{padding:22px 18px}}
-@media(prefers-color-scheme:dark){body{background:#171512}.wrap{background:#211e19;color:#f3efe6}.meta,.footer,.footer a{color:#c9bda6}.footer .brand{color:#f3efe6}.sponsor{background:#2b2720}.cta{background:#f3efe6;color:#1b1a17!important}}
-[data-ogsc] .wrap{background:#211e19!important;color:#f3efe6!important}[data-ogsb] body{background:#171512!important}
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Data Stack Weekly No. {{issue_number}} — {{item_1_title}}</title>
+<!-- Editorial Magazine Premium rich v0.1.5. Vars documented in README-NATIVE.md. -->
+<style>
+@media (prefers-color-scheme:dark){
+ [data-ogsc] .ink{color:#f7efe0!important}[data-ogsc] .mut{color:#d8cbb6!important}[data-ogsb] .paper{background:#221c16!important}
+ body,.bg{background:#17120e!important}.paper{background:#221c16!important}
+ .ink{color:#f7efe0!important}.mut{color:#d8cbb6!important}.faint{color:#b8a88f!important}
+ .line{border-color:#55452f!important}.plate{background:#2e2418!important;border-color:#6b5433!important}
+ .card{background:#2a2118!important;border-color:#55452f!important}
+ .rust{color:#f0a35e!important}a{color:#f0a35e!important}.cta{color:#ffffff!important;background:#9a3412!important}
+ .ghost{color:#f7efe0!important;border-color:#8a7350!important}
+}
+@media only screen and (max-width:640px){.wrap{width:100%!important}.px{padding-left:20px!important;padding-right:20px!important}.cover{font-size:42px!important;line-height:44px!important}.h1{font-size:30px!important;line-height:35px!important}.stack{display:block!important;width:100%!important}.stackpad{padding:0 0 12px 0!important}}
 </style></head>
-<body><div style="display:none;max-height:0;overflow:hidden">{{preheader}}</div><div class="wrap"><div class="eyebrow">DataEngineer Hub · Every Friday</div><h1>Data Stack Weekly</h1><p class="meta">Issue {{issue_number}} · {{issue_date}} · 5 items · 3-minute scan</p><div class="item"><div class="kicker">01 · {{item_1_kicker}}</div><h2>{{item_1_title}}</h2><p>{{item_1_body}}</p><!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{item_1_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-1-read" style="width:220px;height:48px" arcsize="50%" fillcolor="#1b1a17"><v:textbox inset="0,0,0,0"><center style="font-family:Arial,sans-serif;font-size:15px;color:#ffffff">Read the cover story</center></v:textbox></v:roundrect><![endif]--><a class="cta" href="{{item_1_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-1-read">Read the cover story</a></div><div class="item"><div class="kicker">02 · {{item_2_kicker}}</div><h2>{{item_2_title}}</h2><p>{{item_2_body}}</p><a class="read" href="{{item_2_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-2-read">Read</a></div><div class="item"><div class="kicker">03 · {{item_3_kicker}}</div><h2>{{item_3_title}}</h2><p>{{item_3_body}}</p><a class="read" href="{{item_3_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-3-read">Read</a></div><div class="item"><div class="kicker">04 · {{item_4_kicker}}</div><h2>{{item_4_title}}</h2><p>{{item_4_body}}</p><a class="read" href="{{item_4_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=item-4-read">Read</a></div>
-<div class="item sponsor"><div class="kicker">05 · Sponsored</div><h2>{{sponsor_headline}}</h2><p>{{sponsor_body}}</p><a class="read" rel="sponsored nofollow" href="{{sponsor_url}}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign={{campaign}}&amp;utm_content=sponsor">{{sponsor_cta}}</a></div>
-<div class="footer"><span class="brand">DataEngineer Hub</span><br>
-<a href="{{preferences_url}}">Manage preferences</a> · <a href="{{unsubscribe_url}}">Unsubscribe</a> · <a href="{{view_in_browser_url}}">View in browser</a><br>
-{{postal_address}}<br>You subscribed at dataengineerhub.blog.</div></div></body></html>
+<body class="bg" style="margin:0;padding:0;background:#f1e7d3;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{preheader}}&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#f1e7d3;"><tr><td align="center" style="padding:22px 12px 34px 12px;">
+<table role="presentation" class="wrap paper" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#fffaf0;border:1px solid #e2d3b4;">
+
+<tr><td class="px" style="padding:30px 36px 0 36px;text-align:center;">
+ <div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">DataEngineer Hub &middot; Every Friday</div>
+ <div class="ink cover" style="font:700 54px/56px Georgia,serif;color:#1c1917;padding:10px 0 8px 0;">Data Stack<br>Weekly</div>
+ <div class="mut" style="font:italic 16px/22px Georgia,serif;color:#78716c;">The week in data engineering, edited like a magazine<br>and scanned like a runbook.</div>
+ <div style="border-top:4px double #9a3412;border-bottom:1px solid #9a3412;margin:20px 0 0 0;padding:9px 0;font:700 12px/18px Arial,sans-serif;letter-spacing:1.5px;color:#44403c;text-transform:uppercase;" class="mut">No. {{issue_number}} &middot; {{issue_date}} &middot; 5 reads + shelf &middot; 4-minute scan</div>
+</td></tr>
+
+<tr><td class="px" style="padding:26px 36px 4px 36px;"><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">In this issue</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:6px;">
+<tr><td style="padding:10px 0;border-bottom:1px solid #e7ddc8;" class="line">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="42" valign="top" style="font:700 20px/24px Georgia,serif;color:#9a3412;">01</td>
+<td valign="top"><a href="{{item_1_url}}" style="font:700 16px/21px Georgia,serif;color:#1c1917;text-decoration:none;" class="ink">{{item_1_title}}</a>
+<div class="mut" style="font:12px/17px Arial,sans-serif;color:#78716c;padding-top:2px;">{{item_1_kicker}} &middot; {{item_1_topic}}</div></td>
+<td width="24" align="right" valign="top" style="font:16px/21px Arial,sans-serif;color:#9a3412;">&rarr;</td>
+</tr></table></td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #e7ddc8;" class="line">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="42" valign="top" style="font:700 20px/24px Georgia,serif;color:#9a3412;">02</td>
+<td valign="top"><a href="{{item_2_url}}" style="font:700 16px/21px Georgia,serif;color:#1c1917;text-decoration:none;" class="ink">{{item_2_title}}</a>
+<div class="mut" style="font:12px/17px Arial,sans-serif;color:#78716c;padding-top:2px;">{{item_2_kicker}} &middot; {{item_2_topic}}</div></td>
+<td width="24" align="right" valign="top" style="font:16px/21px Arial,sans-serif;color:#9a3412;">&rarr;</td>
+</tr></table></td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #e7ddc8;" class="line">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="42" valign="top" style="font:700 20px/24px Georgia,serif;color:#9a3412;">03</td>
+<td valign="top"><a href="{{item_3_url}}" style="font:700 16px/21px Georgia,serif;color:#1c1917;text-decoration:none;" class="ink">{{item_3_title}}</a>
+<div class="mut" style="font:12px/17px Arial,sans-serif;color:#78716c;padding-top:2px;">{{item_3_kicker}} &middot; {{item_3_topic}}</div></td>
+<td width="24" align="right" valign="top" style="font:16px/21px Arial,sans-serif;color:#9a3412;">&rarr;</td>
+</tr></table></td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #e7ddc8;" class="line">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="42" valign="top" style="font:700 20px/24px Georgia,serif;color:#9a3412;">04</td>
+<td valign="top"><a href="{{item_4_url}}" style="font:700 16px/21px Georgia,serif;color:#1c1917;text-decoration:none;" class="ink">{{item_4_title}}</a>
+<div class="mut" style="font:12px/17px Arial,sans-serif;color:#78716c;padding-top:2px;">{{item_4_kicker}} &middot; {{item_4_topic}}</div></td>
+<td width="24" align="right" valign="top" style="font:16px/21px Arial,sans-serif;color:#9a3412;">&rarr;</td>
+</tr></table></td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #e7ddc8;" class="line">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="42" valign="top" style="font:700 20px/24px Georgia,serif;color:#9a3412;">05</td>
+<td valign="top"><a href="{{item_5_url}}" style="font:700 16px/21px Georgia,serif;color:#1c1917;text-decoration:none;" class="ink">{{item_5_title}}</a>
+<div class="mut" style="font:12px/17px Arial,sans-serif;color:#78716c;padding-top:2px;">{{item_5_kicker}} &middot; {{item_5_topic}}</div></td>
+<td width="24" align="right" valign="top" style="font:16px/21px Arial,sans-serif;color:#9a3412;">&rarr;</td>
+</tr></table></td></tr>
+<tr><td style="padding:10px 0;border-bottom:1px solid #e7ddc8;" class="line">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="42" valign="top" style="font:700 20px/24px Georgia,serif;color:#9a3412;">06</td>
+<td valign="top"><a href="{{shelf_dictionary_url}}" style="font:700 16px/21px Georgia,serif;color:#1c1917;text-decoration:none;" class="ink">One term, one tool, one skill</a>
+<div class="mut" style="font:12px/17px Arial,sans-serif;color:#78716c;padding-top:2px;">The shelf &middot; Keep</div></td>
+<td width="24" align="right" valign="top" style="font:16px/21px Arial,sans-serif;color:#9a3412;">&rarr;</td>
+</tr></table></td></tr></table></td></tr>
+
+<tr><td class="px" style="padding:26px 36px 4px 36px;">
+ <div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div>
+ <div style="padding-top:22px;"><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">01 &middot; {{item_1_kicker}} &middot; {{item_1_topic}}</div>
+ <div class="ink" style="font:700 34px/40px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{item_1_title}}</div>
+ <div class="mut" style="font:16px/24px Arial,sans-serif;color:#44403c;">{{item_1_body}}</div>
+ <div class="mut" style="font:15px/23px Arial,sans-serif;color:#44403c;">{{cover_body}}</div>
+ <!-- OPTIONAL:pull_quote:START --><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;"><tr><td class="plate" style="background:#f7ecd4;border-left:4px solid #9a3412;padding:16px 18px;">
+ <div class="ink" style="font:italic 17px/24px Georgia,serif;color:#1c1917;">{{cover_pull_quote}}</div>
+ </td></tr></table><!-- OPTIONAL:pull_quote:END -->
+ <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="{{item_1_url}}" style="width:220px;height:46px;v-text-anchor:middle;" arcsize="0%" fillcolor="#9a3412" strokecolor="#9a3412"><v:textbox inset="0,0,0,0"><center style="font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;">Read the cover story</center></v:textbox></v:roundrect><![endif]--><!--[if !mso]><!--><a class="cta" href="{{item_1_url}}" style="display:inline-block;margin-top:14px;padding:13px 20px;background:#9a3412;font:700 15px/20px Arial,sans-serif;color:#ffffff;text-decoration:none;">Read the cover story &rarr;</a><!--<![endif]-->
+ </div></td></tr>
+
+<tr><td class="px" style="padding:26px 36px 4px 36px;"><div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style='padding-top:20px;'><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">02 &middot; {{item_2_kicker}} &middot; {{item_2_topic}}</div><div class="ink" style="font:700 25px/31px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{item_2_title}}</div><div class="mut" style="font:16px/24px Arial,sans-serif;color:#44403c;">{{item_2_body}}</div><div style="padding-top:10px;"><a href="{{item_2_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Read this guide &rarr;</a></div></div></td></tr><tr><td class="px" style="padding:26px 36px 4px 36px;"><div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style='padding-top:20px;'><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">03 &middot; {{item_3_kicker}} &middot; {{item_3_topic}}</div><div class="ink" style="font:700 25px/31px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{item_3_title}}</div><div class="mut" style="font:16px/24px Arial,sans-serif;color:#44403c;">{{item_3_body}}</div><div style="padding-top:10px;"><a href="{{item_3_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Read this guide &rarr;</a></div></div></td></tr><tr><td class="px" style="padding:26px 36px 4px 36px;"><div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style='padding-top:20px;'><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">04 &middot; {{item_4_kicker}} &middot; {{item_4_topic}}</div><div class="ink" style="font:700 25px/31px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{item_4_title}}</div><div class="mut" style="font:16px/24px Arial,sans-serif;color:#44403c;">{{item_4_body}}</div><div style="padding-top:10px;"><a href="{{item_4_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Read this guide &rarr;</a></div></div></td></tr><tr><td class="px" style="padding:26px 36px 4px 36px;"><div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style='padding-top:20px;'><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">05 &middot; {{item_5_kicker}} &middot; {{item_5_topic}}</div><div class="ink" style="font:700 25px/31px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{item_5_title}}</div><div class="mut" style="font:16px/24px Arial,sans-serif;color:#44403c;">{{item_5_body}}</div><div style="padding-top:10px;"><a href="{{item_5_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Read this guide &rarr;</a></div></div></td></tr>
+
+<tr><td class="px" style="padding:26px 36px 4px 36px;">
+ <div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style="padding-top:22px;"><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">My take &middot; From the editor</div>
+ <div class="ink" style="font:700 25px/31px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{editor_take_headline}}</div>
+ <div class="mut" style="font:16px/24px Arial,sans-serif;color:#44403c;">{{editor_take_body}}</div>
+ </div></td></tr>
+
+<tr><td class="px" style="padding:26px 36px 4px 36px;">
+ <div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style="padding-top:22px;"><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">06 &middot; The shelf &middot; Keep for later</div>
+ <div class="ink" style="font:700 25px/31px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">One term, one tool, one skill</div>
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+  <tr><td class="card" style="background:#fffdf6;border:1px solid #e2d3b4;padding:16px 18px;">
+   <div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">Dictionary &middot; {{shelf_dictionary_term}}</div><div class="mut" style="font:14px/22px Arial,sans-serif;color:#44403c;">{{shelf_dictionary_body}}</div>
+   <div style="padding-top:10px;"><a href="{{shelf_dictionary_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Open the dictionary entry &rarr;</a></div>
+  </td></tr>
+  <tr><td style="height:12px;font-size:0;">&nbsp;</td></tr>
+  <tr><td class="card" style="background:#fffdf6;border:1px solid #e2d3b4;padding:16px 18px;">
+   <div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">Tool &middot; Stackpile</div><div class="mut" style="font:14px/22px Arial,sans-serif;color:#44403c;">{{shelf_tool_body}}</div>
+   <div style="padding-top:10px;"><a href="{{shelf_tool_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Open Stackpile tools &rarr;</a></div>
+  </td></tr>
+  <tr><td style="height:12px;font-size:0;">&nbsp;</td></tr>
+  <tr><td class="card" style="background:#fffdf6;border:1px solid #e2d3b4;padding:16px 18px;">
+   <div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">Skill &middot; Data engineering skills</div><div class="mut" style="font:14px/22px Arial,sans-serif;color:#44403c;">{{shelf_skill_body}}</div>
+   <div style="padding-top:10px;"><a href="{{shelf_skill_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Browse the skills &rarr;</a></div>
+  </td></tr>
+ </table></div></td></tr>
+
+<tr><td class="px" style="padding:26px 36px 4px 36px;">
+ <div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style="padding-top:22px;"><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">Practice &middot; One question</div>
+ <div class="ink" style="font:700 25px/31px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{practice_question}}</div>
+ <div class="mut" style="font:16px/24px Arial,sans-serif;color:#44403c;">{{practice_body}}</div>
+ <div style="padding-top:10px;"><a href="{{practice_url}}" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">Try the practice question &rarr;</a></div>
+ </div></td></tr>
+
+<!-- OPTIONAL:sponsor:START --><tr><td class="px" style="padding:26px 36px 4px 36px;">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="plate" style="background:#f7ecd4;border:1px dashed #b45309;padding:20px 22px;">
+ <div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">Sponsored</div>
+ <div class="ink" style="font:700 22px/28px Georgia,serif;color:#1c1917;padding:7px 0 8px 0;">{{sponsor_headline}}</div>
+ <div class="mut" style="font:14px/22px Arial,sans-serif;color:#44403c;">{{sponsor_body}}</div>
+ <div style="padding-top:12px;"><a href="{{sponsor_url}}" rel="sponsored nofollow" style="font:700 14px/20px Arial,sans-serif;color:#9a3412;text-decoration:underline;">{{sponsor_cta}} &rarr;</a></div>
+ </td></tr></table></td></tr><!-- OPTIONAL:sponsor:END -->
+
+<tr><td class="px" style="padding:26px 36px 22px 36px;">
+ <div class="line" style="border-top:1px solid #e2d3b4;border-bottom:3px double #c9b183;height:3px;font-size:0;line-height:0;">&nbsp;</div><div style="padding-top:22px;text-align:center;"><div class="rust" style="font:700 11px/16px Arial,sans-serif;letter-spacing:2px;color:#9a3412;text-transform:uppercase;">Closing</div>
+ <div class="ink" style="font:italic 19px/27px Georgia,serif;color:#1c1917;padding:8px 12px 0 12px;">That is the issue. One cover story, four short reads,<br>a shelf to keep, and one question to argue with.</div>
+ <div class="mut" style="font:14px/22px Arial,sans-serif;color:#44403c;">{{closing_next_issue}}</div>
+ <div class="mut" style="font:700 13px/18px Arial,sans-serif;color:#78716c;padding-top:14px;letter-spacing:1px;">— SAINATH</div>
+ </div></td></tr>
+
+<tr><td class="px" style="padding:8px 36px 30px 36px;">
+ <div class="line" style="border-top:4px double #9a3412;font-size:0;line-height:0;">&nbsp;</div>
+ <div class="footer"><div class="ink" style="font:700 20px/24px Georgia,serif;color:#1c1917;text-align:center;padding-top:16px;">DataEngineer Hub</div>
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;"><tr>
+  <td align="center" style="font:700 13px/20px Arial,sans-serif;">
+   <a href="{{preferences_url}}" style="display:inline-block;padding:13px 6px;min-height:20px;color:#9a3412;text-decoration:underline;">Manage preferences</a><span class="mut" style="color:#a8a29e;">·</span><a href="{{unsubscribe_url}}" style="display:inline-block;padding:13px 6px;min-height:20px;color:#9a3412;text-decoration:underline;">Unsubscribe</a><span class="mut" style="color:#a8a29e;">·</span><a href="{{view_in_browser_url}}" style="display:inline-block;padding:13px 6px;min-height:20px;color:#9a3412;text-decoration:underline;">View in browser</a>
+  </td></tr></table>
+ <div class="faint" style="font:13px/19px Arial,sans-serif;color:#6f6455;text-align:center;padding-top:4px;">You are receiving this because you subscribed on dataengineerhub.blog.</div>
+ <div class="mut" style="font:12px/18px Arial,sans-serif;color:#78716c;text-align:center;padding-top:6px;">{{postal_address}}</div></div>
+</td></tr>
+
+</table></td></tr></table></body></html>

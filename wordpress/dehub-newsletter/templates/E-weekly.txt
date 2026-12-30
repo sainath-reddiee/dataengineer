@@ -1,39 +1,96 @@
 DATAENGINEER HUB - EVERY FRIDAY
-Data Stack Weekly
-Issue {{issue_number}} - {{issue_date}} - 5 items - 3-minute scan
+DATA STACK WEEKLY
+No. {{issue_number}} - {{issue_date}} - 5 reads + shelf - 4-minute scan
 
-01 - {{item_1_kicker}}
+IN THIS ISSUE
+01  {{item_1_kicker}} - {{item_1_title}} ({{item_1_topic}})
+02  {{item_2_kicker}} - {{item_2_title}} ({{item_2_topic}})
+03  {{item_3_kicker}} - {{item_3_title}} ({{item_3_topic}})
+04  {{item_4_kicker}} - {{item_4_title}} ({{item_4_topic}})
+05  {{item_5_kicker}} - {{item_5_title}} ({{item_5_topic}})
+06  The shelf - One term, one tool, one skill (Keep)
+
+01 - {{item_1_kicker}} - {{item_1_topic}}
 {{item_1_title}}
+
 {{item_1_body}}
-{{item_1_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-1-read
 
-02 - {{item_2_kicker}}
+{{cover_body}}
+
+[OPTIONAL:pull_quote:START]
+"{{cover_pull_quote}}"
+[OPTIONAL:pull_quote:END]
+
+Read the cover story: {{item_1_url}}
+
+02 - {{item_2_kicker}} - {{item_2_topic}}
 {{item_2_title}}
+
 {{item_2_body}}
-{{item_2_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-2-read
+Read this guide: {{item_2_url}}
 
-03 - {{item_3_kicker}}
+03 - {{item_3_kicker}} - {{item_3_topic}}
 {{item_3_title}}
+
 {{item_3_body}}
-{{item_3_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-3-read
+Read this guide: {{item_3_url}}
 
-04 - {{item_4_kicker}}
+04 - {{item_4_kicker}} - {{item_4_topic}}
 {{item_4_title}}
-{{item_4_body}}
-{{item_4_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=item-4-read
 
-05 - SPONSORED
+{{item_4_body}}
+Read this guide: {{item_4_url}}
+
+05 - {{item_5_kicker}} - {{item_5_topic}}
+{{item_5_title}}
+
+{{item_5_body}}
+Read this guide: {{item_5_url}}
+
+MY TAKE - FROM THE EDITOR
+{{editor_take_headline}}
+
+{{editor_take_body}}
+
+06 - THE SHELF - KEEP FOR LATER
+One term, one tool, one skill
+
+Dictionary - {{shelf_dictionary_term}}: {{shelf_dictionary_body}}
+Open the dictionary entry: {{shelf_dictionary_url}}
+
+Tool - Stackpile: {{shelf_tool_body}}
+Open Stackpile tools: {{shelf_tool_url}}
+
+Skill - Data engineering skills: {{shelf_skill_body}}
+Browse the skills: {{shelf_skill_url}}
+
+PRACTICE - ONE QUESTION
+{{practice_question}}
+
+{{practice_body}}
+Try the practice question: {{practice_url}}
+
+[OPTIONAL:sponsor:START]
+SPONSORED
 {{sponsor_headline}}
+
 {{sponsor_body}}
-{{sponsor_cta}}:
-{{sponsor_url}}?utm_source=newsletter&utm_medium=email&utm_campaign={{campaign}}&utm_content=sponsor
+{{sponsor_cta}}: {{sponsor_url}}
+[OPTIONAL:sponsor:END]
+
+CLOSING
+That is the issue. One cover story, four short reads, a shelf to
+keep, and one question to argue with.
+
+{{closing_next_issue}}
+
+- SAINATH
 
 ----------------------------------------------------------------
 DataEngineer Hub
-
 Manage preferences: {{preferences_url}}
 Unsubscribe: {{unsubscribe_url}}
 View in browser: {{view_in_browser_url}}
-
+You are receiving this because you subscribed on
+dataengineerhub.blog.
 {{postal_address}}
-You subscribed at dataengineerhub.blog.
