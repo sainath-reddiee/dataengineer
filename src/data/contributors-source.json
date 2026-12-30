@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "DB dehub_guest_authors + wp_users + WXR guest_author_id join (PII-stripped)",
+  "count": 12,
+  "contributors": [
+    {
+      "id": "guest_1785075626863",
+      "slug": "jelte-lud",
+      "name": "Jelte Lud",
+      "type": "guest",
+      "bio": "Jelte Lud is the builder of DietlyAPI, a food and nutrition API with more than 4.2 million indexed records, barcode lookup, and confidence-aware search. He writes about the practical engineering work behind turning large, imperfect datasets into usable products.",
+      "jobTitle": "Guest Contributor",
+      "url": "https://www.getdietly.com",
+      "avatar": null,
+      "socials": {
+        "linkedin": null,
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "food-data-quality-pipeline-guest-post"
+      ],
+      "sortOrder": 0,
+      "featured": false,
+      "updatedAt": "2026-07-26T14:20:27+00:00"
+    },
+    {
+      "id": "guest_1786126083168",
+      "slug": "bansilal-keloth",
+      "name": "Bansilal Keloth",
+      "type": "guest",
+      "bio": "",
+      "jobTitle": "Lead data engineer",
+      "url": null,
+      "avatar": null,
+      "socials": {
+        "linkedin": null,
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "how-ai-is-reshaping-data-engineering"
+      ],
+      "sortOrder": 1,
+      "featured": false,
+      "updatedAt": "2026-08-07T18:08:04+00:00"
+    },
+    {
+      "id": "guest_1786126301072",
+      "slug": "dinesh-chandra",
+      "name": "Dinesh Chandra",
+      "type": "guest",
+      "bio": "",
+      "jobTitle": "Data Engineer",
+      "url": null,
+      "avatar": null,
+      "socials": {
+        "linkedin": null,
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "dynamic-airflow-dags-snowflake-metadata"
+      ],
+      "sortOrder": 2,
+      "featured": false,
+      "updatedAt": "2026-08-07T18:11:42+00:00"
+    },
+    {
+      "id": "guest_1787636176459",
+      "slug": "rashi-lachuriya",
+      "name": "Rashi Lachuriya",
+      "type": "guest",
+      "bio": "Rashi Lachuriya works in marketing at Samta.ai, an enterprise AI consulting firm helping regulated industries move from fragmented data to deployed, governed AI systems.She writes about AI strategy, governance, and data platform ROI.",
+      "jobTitle": "Marketing",
+      "url": "https://samta.ai/",
+      "avatar": null,
+      "socials": {
+        "linkedin": null,
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "justify-data-platform-investment"
+      ],
+      "sortOrder": 3,
+      "featured": false,
+      "updatedAt": "2026-08-25T05:34:37+00:00"
+    },
+    {
+      "id": "guest_1787756898688",
+      "slug": "pratham-yadav",
+      "name": "Pratham Yadav",
+      "type": "guest",
+      "bio": "Pratham Yadav is Data Engineering and Analytics professional with 5+ years of experience building scalable data platforms, enterprise reporting solutions, and AI-driven analytics systems. Skilled in designing ETL pipelines, cloud-based data architectures, and business intelligence solutions that transform complex data into actionable insights. His work has supported large-scale operational improvements, enhanced decision-making capabilities, and advanced the adoption of modern analytics practices across enterprise and higher education environments.",
+      "jobTitle": "Guest Contributor",
+      "url": null,
+      "avatar": null,
+      "socials": {
+        "linkedin": "https://www.linkedin.com/in/ypratham4/",
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "etl-vs-elt-vs-reverse-etl-framework"
+      ],
+      "sortOrder": 4,
+      "featured": false,
+      "updatedAt": "2026-08-26T15:06:38+00:00"
+    },
+    {
+      "id": "guest_1787757939998",
+      "slug": "srujana-sree-bathineni",
+      "name": "Srujana Sree Bathineni",
+      "type": "guest",
+      "bio": "Srujana Sree Bathineni is a Lead Data &amp; AI Platform Architect specializing in enterprise data engineering, AI platforms, and scalable software architecture. Her work focuses on designing data and AI systems that translate complex business requirements into reliable, production ready technology.",
+      "jobTitle": "Lead Data & AI Platform Architect",
+      "url": null,
+      "avatar": null,
+      "socials": {
+        "linkedin": "https://www.linkedin.com/in/srujana-sree-bathineni-5a14ba1a4/",
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "from-etl-pipelines-to-reusable-data-products"
+      ],
+      "sortOrder": 5,
+      "featured": false,
+      "updatedAt": "2026-08-26T15:24:21+00:00"
+    },
+    {
+      "id": "guest_1789627945041",
+      "slug": "filip-lauc",
+      "name": "Filip Lauc",
+      "type": "guest",
+      "bio": "Filip Lauc is the CEO and fractional CTO at Jaspero, a software development agency in Osijek, Croatia.He has built custom business systems for over a decade and now leads Jaspero's AI integration and automation work, retrofitting language models into products already in production for clients like GlycanAge, where his team has been the engineering team for six years.",
+      "jobTitle": "CEO and fractional CTO at Jaspero",
+      "url": null,
+      "avatar": null,
+      "socials": {
+        "linkedin": "https://www.linkedin.com/in/filiplauc/",
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "ai-data-pipelines-cost-control"
+      ],
+      "sortOrder": 6,
+      "featured": false,
+      "updatedAt": "2026-09-17T06:50:32+00:00"
+    },
+    {
+      "id": "guest_1791993076266",
+      "slug": "praparna-moharana",
+      "name": "Praparna Moharana",
+      "type": "guest",
+      "bio": "Praparna Moharana is an EVV Reporting Analyst at Tempus Unlimited, specializing in enterprise analytics, SQL-based data processing, reporting architecture, and scalable data workflows. Her work focuses on designing reliable and efficient analytics solutions for high-volume operational data.",
+      "jobTitle": "EVV Reporting Analyst",
+      "url": null,
+      "avatar": null,
+      "socials": {
+        "linkedin": "https://www.linkedin.com/in/praparna-moharana/",
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "incremental-data-processing-vs-full-refresh"
+      ],
+      "sortOrder": 7,
+      "featured": false,
+      "updatedAt": "2026-10-14T15:51:16+00:00"
+    },
+    {
+      "id": "guest_1795498752015",
+      "slug": "yaroslav-vikhariev",
+      "name": "Yaroslav Vikhariev",
+      "type": "guest",
+      "bio": "Yaroslav Vikhariev is the founder of AI//COST (aicost.tools), an independent price desk that tracks API pricing for 140+ LLMs and verifies every rate against the vendor’s own pricing page. He writes about what LLM workloads actually cost in production, from token accounting quirks to reasoning and caching economics.",
+      "jobTitle": "Guest Contributor",
+      "url": null,
+      "avatar": "https://i0.wp.com/app.dataengineerhub.blog/wp-content/uploads/2026/11/Picture1.png?fit=255%2C300&ssl=1",
+      "socials": {
+        "linkedin": "https://www.linkedin.com/in/yaroslav-vikhariev",
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "airflow-llm-cost-tracking-reasoning-tokens-compaction"
+      ],
+      "sortOrder": 8,
+      "featured": false,
+      "updatedAt": "2026-11-24T05:39:09+00:00"
+    },
+    {
+      "id": "guest_1795499151715",
+      "slug": "david-zollo",
+      "name": "David Zollo",
+      "type": "guest",
+      "bio": "",
+      "jobTitle": "Guest Contributor",
+      "url": null,
+      "avatar": null,
+      "socials": {
+        "linkedin": null,
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "cdc-snapshot-to-binlog-handoff-watermark-architecture"
+      ],
+      "sortOrder": 9,
+      "featured": false,
+      "updatedAt": "2026-11-24T05:45:49+00:00"
+    },
+    {
+      "id": "guest_1795500880726",
+      "slug": "deepak-kumar-gautam",
+      "name": "Deepak Kumar Gautam",
+      "type": "guest",
+      "bio": "Deepak Kumar Gautam is the founder of ProAccess.me, where small teams find premium digital tools, software, AI tools and subscriptions at affordable prices. He also runs Diggza.com, an admin-verified freelancers directory, alongside Hostimizer.com and LithiumWeb. He writes about the practical side of running a small online business: the tools, the data habits, and the systems that keep a tiny team moving",
+      "jobTitle": "Guest Contributor",
+      "url": "https://proaccess.me",
+      "avatar": null,
+      "socials": {
+        "linkedin": null,
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [
+        "small-data-habits-sqlite-watermark-pipeline"
+      ],
+      "sortOrder": 10,
+      "featured": false,
+      "updatedAt": "2026-11-24T06:14:38+00:00"
+    },
+    {
+      "id": "1",
+      "slug": "psainath123gmail-com",
+      "name": "Sainath Reddy",
+      "type": "owner",
+      "bio": "",
+      "jobTitle": "Data Engineer",
+      "url": "http://dataengineerhub.blog",
+      "avatar": null,
+      "socials": {
+        "linkedin": null,
+        "twitter": null,
+        "github": null
+      },
+      "articleSlugs": [],
+      "sortOrder": 11,
+      "featured": false,
+      "updatedAt": null
+    }
+  ]
+}

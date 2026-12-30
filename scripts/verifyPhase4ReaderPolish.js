@@ -119,11 +119,15 @@ assert(endOrder.every((idx, i) => idx > -1 && (i === 0 || idx > endOrder[i - 1])
 assert(!layout.includes('<NewsletterPopup'), 'Layout must not mount a newsletter popup');
 assert(!layout.includes('<DarkNewsletterBlock') && !layout.includes('EmailDigestBanner'), 'Layout must render no newsletter block');
 assert(!footer.includes('<DarkNewsletterBlock') && !footer.includes('EmailDigestBanner'), 'Footer must render no newsletter block');
-// SSG mirror: gated + dedupe-guarded hybridNewsletterHTML inserted once,
-// before the ladder; scoped CSS capped at prose width; template >= 63
-// so cached article shells rebuild.
-assert(ssg.includes('const articleNewsletterHtml = isAnnouncement || /class="hybrid-newsletter"/.test(crawlerBody + articleFaqHtml)'),
-  'SSG article newsletter must be announcement-gated and dedupe-guarded against an in-body block');
+// SSG mirror: legacy in-body hybrid-newsletter stripped (shared util,
+// React ArticlePage strips the same body), canonical hybridNewsletterHTML
+// inserted once before the ladder; scoped CSS capped at prose width.
+assert(ssg.includes('crawlerBody = stripLegacyNewsletterBlocks(crawlerBody)'),
+  'SSG must strip legacy in-body hybrid-newsletter blocks from the article body');
+assert(articlePage.includes('stripLegacyNewsletterBlocks(processedHtmlRaw)'),
+  'ArticlePage must strip legacy in-body hybrid-newsletter blocks before render');
+assert(ssg.includes("const articleNewsletterHtml = isAnnouncement ? '' : hybridNewsletterHTML();"),
+  'SSG article newsletter must be announcement-gated and always emit the canonical slot');
 assert(countOf(ssg, '${articleNewsletterHtml}') === 1, 'SSG must insert the article newsletter exactly once');
 assert(ssg.indexOf('${articleNewsletterHtml}') > -1 &&
   ssg.indexOf('${articleNewsletterHtml}') < ssg.indexOf('const ladder = nextStepLadderHTML(slug)'),

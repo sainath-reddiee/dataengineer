@@ -10,6 +10,7 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { GUIDES_FLOOR } from './lib/sitemapFloors.js';
 import { EXCLUDED_ARTICLE_SLUGS } from '../src/data/excludedSlugs.js';
+import { canonicalToRuntime } from '../src/lib/contributorsRuntime.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const seedDir = path.join(root, 'src/data/wp-seed');
@@ -80,7 +81,8 @@ function assertNoPii(value, where) {
 }
 
 // --- Records ---------------------------------------------------------------
-const OWNER = { id: 1, name: 'Sainath Reddy', slug: 'sainath-reddy', description: '', avatar_urls: {} };
+const OWNER = { id: 1, name: 'Sainath Reddy', slug: 'psainath123gmail-com', description: '', avatar_urls: {} };
+const OWNER_ALIASES = new Set(['sainath-reddy','sainath','dataengineerhub']);
 const sorted = [...posts].sort((a, b) =>
   String(b.date).localeCompare(String(a.date)) || a.slug.localeCompare(b.slug));
 
@@ -93,7 +95,7 @@ function embeddedTerms(p) {
 }
 function authorEmbed(p) {
   const a = p._embedded?.author?.[0];
-  if (a?.name) return a;
+  if (a?.name) return OWNER_ALIASES.has(a.slug) ? { ...a, slug: OWNER.slug } : a;
   if (p.guest_author_details?.name) {
     return { id: p.guest_author_details.id, name: p.guest_author_details.name, slug: p.guest_author_details.slug || '', description: p.guest_author_details.description || '', avatar_urls: {} };
   }
@@ -162,32 +164,16 @@ const tagFile = termFile(tags, archiveTags, 'tags');
 if (catFile.archives.length !== 13) fail(`category archives ${catFile.archives.length} != 13`);
 if (tagFile.archives.length !== 74) fail(`tag archives ${tagFile.archives.length} != 74`);
 
-// Contributors: owner + seed guest authors, allowlist projection only.
-// Live WP directory has more guests (export owed, B2) — pages keep WP
-// until that export lands; this file serves adapter getUsers fallback.
-const guests = new Map();
-for (const p of posts) {
-  const g = p.guest_author_details;
-  if (g?.slug && !guests.has(g.slug)) {
-    guests.set(g.slug, {
-      id: g.id || `guest_${g.slug}`, name: g.name, slug: g.slug,
-      description: g.description || '', url: g.url || '',
-      avatar_urls: { 24: '', 48: '', 96: '' },
-      meta: { linkedin_url: g.linkedin || '', twitter_url: g.twitter || '', github_url: g.github || '', job_title: g.job_title || 'Guest Author', author_avatar_url: '' },
-      is_guest: true,
-    });
-  }
-}
-const contributors = [
-  { ...OWNER, url: 'https://dataengineerhub.blog', avatar_urls: { 24: '', 48: '', 96: '' },
-    meta: { linkedin_url: '', twitter_url: '', github_url: '', job_title: 'Data Engineer', author_avatar_url: '' }, is_wp_user: true },
-  ...guests.values(),
-];
+// Contributors: exported 12 (src/data/contributors-source.json) verbatim slugs.
+// Seed-only byline guests (viorel-ciprian-brisc, zuch-huang) stay in
+// guest_author_details only; they are NOT directory rows (live parity 12).
+const contributors = canonicalToRuntime(
+  readJson(path.join(root, 'src/data/contributors-source.json')), { postsIndex: index });
 assertNoPii(contributors, 'contributors');
 assertNoPii(index.map((r) => r._embedded.author), 'authors');
 
 const contentHash = crypto.createHash('sha256')
-  .update(JSON.stringify([...fullBySlug.values()])).digest('hex');
+  .update(JSON.stringify([...fullBySlug.values()])).update(JSON.stringify(contributors)).digest('hex');
 const manifest = {
   schemaVersion: 1, contentHash,
   counts: { posts: posts.length, categoryArchives: 13, tagArchives: 74, contributors: contributors.length },

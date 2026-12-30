@@ -12,8 +12,7 @@ import PostCard from '@/components/PostCard';
 import wordpressApi from '@/services/wordpressApi';
 import { isBlogOwner, contributorRole, OWNER_DISPLAY_NAME } from '@/lib/contributorIdentity';
 
-const WP_BASE = import.meta.env.DEV ? '' : 'https://app.dataengineerhub.blog';
-const WP_API = `${WP_BASE}/wp-json/wp/v2`;
+import { resolveContributor, postsForContributor, paginate } from '@/lib/contributorsRuntime';
 
 function decodeHtml(html = '') {
   const txt = document.createElement('textarea');
@@ -21,13 +20,14 @@ function decodeHtml(html = '') {
   return txt.value;
 }
 
-async function fetchUserBySlug(slug) {
-  const res = await fetch(
-    `${WP_BASE}/wp-json/dehub/v1/contributors?slug=${encodeURIComponent(slug)}&t=${Date.now()}`
-  );
-  const users = await res.json();
-  if (!users || users.length === 0) throw new Error(`Contributor "${slug}" not found`);
-  return users[0];
+async function loadProfile(slug) {
+  const [users, index] = await Promise.all([
+    fetch('/data/runtime/contributors.json').then(r => { if (!r.ok) throw new Error(`contributors ${r.status}`); return r.json(); }),
+    fetch('/data/runtime/posts-index.json').then(r => r.ok ? r.json() : []),
+  ]);
+  const user = resolveContributor(users, slug);
+  if (!user) throw new Error(`Contributor "${slug}" not found`);
+  return { user, all: postsForContributor(user, Array.isArray(index) ? index : []) };
 }
 
 const ContributorProfilePage = () => {
@@ -40,48 +40,23 @@ const ContributorProfilePage = () => {
   const [error, setError] = useState(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [allPosts, setAllPosts] = useState([]);
 
   useEffect(() => {
     if (!slug) return;
     setLoading(true);
     setError(null);
 
-    fetchUserBySlug(slug)
-      .then(async (u) => {
+    loadProfile(slug)
+      .then(({ user: u, all }) => {
         setUser(u);
+        setAllPosts(all);
+        const pg = paginate(all, 1, 12);
+        setTotalPosts(pg.totalPosts);
+        setTotalPages(pg.totalPages);
+        setPage(1);
+        setPosts(wordpressApi.transformPosts(pg.posts));
         setLoading(false);
-        setPostsLoading(true);
-
-        const isGuest = u.is_guest || (typeof u.id === 'string' && u.id.startsWith('guest_'));
-        let data = [];
-        let count = 0;
-        let totalPgs = 1;
-
-        if (isGuest) {
-          const res = await fetch(
-            `${WP_API}/posts?per_page=50&status=publish&_embed=wp:featuredmedia,wp:term,author`
-          );
-          const rawPosts = await res.json();
-          const filtered = Array.isArray(rawPosts)
-            ? rawPosts.filter(p => p.guest_author_details?.id === u.id || p.guest_author_details?.slug === u.slug || p.meta?.guest_author_id === u.id)
-            : [];
-          count = filtered.length;
-          totalPgs = 1;
-          data = filtered;
-        } else {
-          const res = await fetch(
-            `${WP_API}/posts?author=${u.id}&per_page=12&page=1&status=publish&_embed=wp:featuredmedia,wp:term,author`
-          );
-          totalPgs = parseInt(res.headers.get('X-WP-TotalPages') || '1');
-          count = parseInt(res.headers.get('X-WP-Total') || '0');
-          data = await res.json();
-        }
-
-        setTotalPosts(count);
-        setTotalPages(totalPgs);
-        const transformed = wordpressApi.transformPosts(data);
-        setPosts(transformed);
-        setPostsLoading(false);
       })
       .catch(e => {
         setError(e.message);
@@ -91,21 +66,9 @@ const ContributorProfilePage = () => {
 
   const loadMorePosts = async () => {
     if (!user || page >= totalPages) return;
-    const nextPage = page + 1;
-    setPostsLoading(true);
-    try {
-      const res = await fetch(
-        `${WP_API}/posts?author=${user.id}&per_page=12&page=${nextPage}&status=publish&_embed=wp:featuredmedia,wp:term,author`
-      );
-      const data = await res.json();
-      const transformed = wordpressApi.transformPosts(data);
-      setPosts(prev => [...prev, ...transformed]);
-      setPage(nextPage);
-    } catch (e) {
-      console.error('Error loading more posts:', e);
-    } finally {
-      setPostsLoading(false);
-    }
+    const pg = paginate(allPosts, page + 1, 12);
+    setPosts(prev => [...prev, ...wordpressApi.transformPosts(pg.posts)]);
+    setPage(pg.page);
   };
 
   if (loading) {

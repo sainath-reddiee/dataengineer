@@ -38,6 +38,7 @@ import { analyzeKeyTakeaways, isElevatedTakeawaysSource } from '@/utils/articleT
 import { injectArticleContextualLinks } from '@/data/articleContextualLinks';
 import { WEEKLY_ISSUES } from '@/data/sectionsRevamp/batch4Facets';
 import { applyContentPatches } from '@/utils/contentPatches';
+import { stripLegacyNewsletterBlocks } from '@/utils/legacyNewsletter';
 import { getArticleDiagram } from '@/data/articleDiagrams';
 import { splitArticleHtmlAtDiagram } from '@/utils/articleDiagramHtml';
 // Phase 3 scrollytelling: registry is metadata-only (slug/title/anchor/
@@ -1128,9 +1129,18 @@ const ArticlePage = () => {
     return () => { cancelled = true; };
   }, [post?.content, post?.htmlReady, slug, isAnnouncement]);
 
-  const { processedHtml, keyTakeaways, takeawaysTitle, articleFaqs } = post?.htmlReady
+  const { processedHtml: processedHtmlRaw, keyTakeaways, takeawaysTitle, articleFaqs } = post?.htmlReady
     ? readyProcessed
     : (liveProcessed || { processedHtml: '', keyTakeaways: [], takeawaysTitle: 'TL;DR', articleFaqs: [] });
+  // Exactly one newsletter block: an authored legacy hybrid-newsletter
+  // aside in the body is stripped here (both htmlReady/bootstrap and
+  // live-WP paths pass through this choke point); the canonical
+  // DarkNewsletterBlock below is the page's only block. SSG mirror:
+  // stripLegacyNewsletterBlocks(crawlerBody) in the generator.
+  const processedHtml = useMemo(
+    () => stripLegacyNewsletterBlocks(processedHtmlRaw),
+    [processedHtmlRaw]
+  );
 
   // Inject copy buttons keyed on the processed HTML actually in the
   // DOM (not raw post.content): on the live path the sanitized body

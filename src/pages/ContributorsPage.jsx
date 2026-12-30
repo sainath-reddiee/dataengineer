@@ -20,8 +20,7 @@ import {
   OWNER_PROFILE_PATH,
 } from '@/lib/contributorIdentity';
 
-const WP_BASE = import.meta.env.DEV ? '' : 'https://app.dataengineerhub.blog';
-const WP_API = `${WP_BASE}/wp-json/wp/v2`;
+import { directoryRows } from '@/lib/contributorsRuntime';
 
 function initials(name = '') {
   return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) || '?';
@@ -34,41 +33,12 @@ function decodeHtml(html = '') {
 }
 
 async function loadContributors() {
-  // Fetch unified contributors list (WP Users + Guest Authors).
-  // Fresh t: LiteSpeed caches the bare URL and serves a copy without
-  // Access-Control-Allow-Origin, which the browser blocks as CORS.
-  const res = await fetch(
-    `${WP_BASE}/wp-json/dehub/v1/contributors?t=${Date.now()}`
-  );
-  const users = await res.json();
-  if (!Array.isArray(users)) return [];
-
-  // For each contributor, calculate post count
-  const withCounts = await Promise.all(
-    users.map(async (u) => {
-      try {
-        let count = 0;
-        const isGuest = u.is_guest || (typeof u.id === 'string' && u.id.startsWith('guest_'));
-        if (isGuest) {
-          const pr = await fetch(`${WP_API}/posts?per_page=100&status=publish&_fields=id,guest_author_details`);
-          const posts = await pr.json();
-          if (Array.isArray(posts)) {
-            count = posts.filter(p => p.guest_author_details?.id === u.id || p.guest_author_details?.slug === u.slug).length;
-          }
-        } else {
-          const pr = await fetch(`${WP_API}/posts?author=${u.id}&per_page=1&status=publish&_fields=id`);
-          count = parseInt(pr.headers.get('X-WP-Total') || '0');
-        }
-        return { ...u, postCount: count };
-      } catch { return { ...u, postCount: 0 }; }
-    })
-  );
-
-  return withCounts.sort((a, b) => {
-    const ownerDelta = Number(isBlogOwner(b)) - Number(isBlogOwner(a));
-    if (ownerDelta) return ownerDelta;
-    return b.postCount - a.postCount;
-  });
+  const [users, index] = await Promise.all([
+    fetch('/data/runtime/contributors.json').then(r => { if (!r.ok) throw new Error(`contributors ${r.status}`); return r.json(); }),
+    fetch('/data/runtime/posts-index.json').then(r => r.ok ? r.json() : []),
+  ]);
+  if (!Array.isArray(users) || users.length < 12) throw new Error('contributors shrink \u2014 refusing to render partial directory');
+  return directoryRows(users, Array.isArray(index) ? index : []);
 }
 
 function OwnerBadge({ size = 'sm' }) {
