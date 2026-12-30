@@ -910,6 +910,14 @@ for (const required of ['_headers', '_redirects', '404.html', 'index.html']) {
   }
 }
 
+// Static 404 must carry the pre-paint theme bootstrap (stored deh-theme wins,
+// else OS) + html.dark rules — direct unknown URLs never reach the SPA shell,
+// so without this stored-dark visitors get a light page (loop3 WS2).
+const notFoundHtml = fs.readFileSync(path.join(dest, '404.html'), 'utf8');
+if (!notFoundHtml.includes('deh-theme') || !notFoundHtml.includes('html.dark')) {
+  fail('dist-pages/404.html lacks the theme bootstrap (deh-theme/html.dark)');
+}
+
 const redirects = fs.readFileSync(path.join(dest, '_redirects'), 'utf8');
 if (/^\s*\/\* \/index\.html 200\s*$/m.test(redirects)) {
   fail('SPA catch-all /* /index.html 200 would duplicate the homepage onto unknown URLs');

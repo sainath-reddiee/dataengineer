@@ -35,6 +35,13 @@ for (const r of index) {
 const sample = read(path.join(rt, 'posts', `${index[0].slug}.json`));
 ok(sample.content?.rendered?.length > 500, 'sample full content');
 ok(!JSON.stringify(contributors).match(/"[^"]*email[^"]*"\s*:/i), 'contributor PII key');
+ok(contributors.length >= 12, `contributors ${contributors.length} < 12`);
+ok(manifest.counts.contributors === contributors.length, 'manifest contributors drift');
+ok(new Set(contributors.map(c=>c.slug)).size === contributors.length, 'dup contributor slug');
+ok(contributors.filter(c=>String(c.id)==='1').length === 1, 'exactly one owner');
+for (const c of contributors) for (const s of c.article_slugs||[]) ok(slugs.has(s), `dangling ${c.slug} -> ${s}`);
+ok(!/gravatar\.com|wp-json|dehub\/v1/.test(JSON.stringify(contributors)), 'contributor PII/WP leak');
+ok(!/sainath-reddy/.test(JSON.stringify(contributors)), 'owner alias slug in contributors');
 
 // Parity with articles.json + sitemap articles child.
 const catalog = read(path.join(root, 'public/articles.json'));

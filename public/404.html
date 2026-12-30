@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,6 +7,8 @@
     <meta name="description" content="The page you are looking for does not exist. Browse our data engineering articles and tutorials." />
     <meta name="robots" content="noindex, follow" />
 
+    <meta name="theme-color" content="#EFEAE1" />
+    <script>(function(){var K='deh-theme';function stored(){try{var v=localStorage.getItem(K);return v==='dark'||v==='light'?v:null;}catch(e){return null;}}var t=stored()||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var d=t==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#161411':'#EFEAE1');})();</script>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
@@ -74,6 +76,57 @@
       }
       .links a.primary:hover {
         opacity: 0.9;
+      }
+
+      /* Dark: same tokens as src/index.css html.dark (--deh-paper #161411,
+         --deh-ink #F6F1E8, --deh-ink-muted #D8D1C4, --deh-rust-text #E8936F).
+         data-theme is set pre-paint by the bootstrap above; the media-query
+         copy covers no-JS + OS-dark only (stored choice needs JS to read). */
+      html.dark body {
+        background: linear-gradient(135deg, #161411 0%, #1C1A16 50%, #1C1A16 100%);
+        color: #F6F1E8;
+      }
+      html.dark .error-code {
+        background: linear-gradient(135deg, #E8936F 0%, #E8936F 50%, #E8936F 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+      html.dark h1 { color: #F0EBE2; }
+      html.dark p { color: #D8D1C4; }
+      html.dark .links a {
+        background: rgba(246, 241, 232, 0.08);
+        color: #E8936F;
+        border-color: rgba(246, 241, 232, 0.16);
+      }
+      html.dark .links a:hover {
+        background: rgba(246, 241, 232, 0.12);
+        border-color: rgba(232, 147, 111, 0.4);
+      }
+      html.dark .links a.primary {
+        background: linear-gradient(135deg, #B4441F, #B4441F);
+        color: #FFFFFF;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-theme]) body {
+          background: linear-gradient(135deg, #161411 0%, #1C1A16 50%, #1C1A16 100%);
+          color: #F6F1E8;
+        }
+        html:not([data-theme]) .error-code {
+          background: linear-gradient(135deg, #E8936F 0%, #E8936F 50%, #E8936F 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+        }
+        html:not([data-theme]) h1 { color: #F0EBE2; }
+        html:not([data-theme]) p { color: #D8D1C4; }
+        html:not([data-theme]) .links a {
+          background: rgba(246, 241, 232, 0.08);
+          color: #E8936F;
+          border-color: rgba(246, 241, 232, 0.16);
+        }
+        html:not([data-theme]) .links a.primary {
+          background: linear-gradient(135deg, #B4441F, #B4441F);
+          color: #FFFFFF;
+        }
       }
     </style>
   </head>

@@ -3,8 +3,9 @@ const STORAGE_KEY = 'deh-theme';
 // Theme resolution (24 Dec 2026, owner request): an explicit stored choice
 // always wins; on first visit (nothing stored) the OS preference decides.
 // The same rule runs pre-paint in the <head> bootstrap of index.html and of
-// every SSG shell (scripts/generateStaticPagesIncremental.js) so there is
-// no light/dark flash — keep all three in sync.
+// every SSG shell (scripts/generateStaticPagesIncremental.js) and in the
+// static public/404.html (direct unknown URLs never reach the SPA shell) so
+// there is no light/dark flash — keep all four in sync.
 // The explicit user choice only (null = follow the OS). Listeners
 // need the distinction: OS changes apply only while this is null.
 export function getExplicitTheme() {
