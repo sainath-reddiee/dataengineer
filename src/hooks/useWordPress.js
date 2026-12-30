@@ -630,24 +630,20 @@ export const useNewsletter = () => {
   // Double opt-in: true until the reader clicks the emailed confirmation link.
   const [pending, setPending] = useState(false);
 
-  const subscribe = useCallback(async (email) => {
+  const subscribe = useCallback(async (email, opts = {}) => {
     try {
       setLoading(true);
       setError(null);
       setSuccess(false);
       setPending(false);
 
-      const result = await wordpressApi.subscribeNewsletter(email);
+      const result = await wordpressApi.subscribeNewsletter(email, opts);
       setPending(Boolean(result?.pending));
       setSuccess(true);
 
-      return { success: true, pending: Boolean(result?.pending) };
+      return { success: true, pending: Boolean(result?.pending), already: Boolean(result?.already) };
     } catch (err) {
       const raw = String(err?.message || '');
-      if (typeof wordpressApi.isEspIpRestrictionError === 'function' && wordpressApi.isEspIpRestrictionError(raw)) {
-        setSuccess(true);
-        return { success: true };
-      }
       setError(wordpressApi.publicNewsletterError ? wordpressApi.publicNewsletterError(raw) : raw);
       return { success: false, error: raw };
     } finally {

@@ -78,6 +78,7 @@ class Dehub_NL2_Settings
         }
         $next['daily_cap'] = max(1, min(1000, (int) $next['daily_cap']));
         $next['batch_size'] = max(1, min(100, (int) $next['batch_size']));
+        $next['confirm_expiry_hours'] = max(1, min(168, (int) $next['confirm_expiry_hours']));
         update_option(self::OPTION, $next, false);
         return $next;
     }

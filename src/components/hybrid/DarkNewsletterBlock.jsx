@@ -42,7 +42,7 @@ const DarkNewsletterBlock = ({
   const inputId = useId();
   const [email, setEmail] = useState('');
   const { subscribe, loading, error, success, pending, reset } = useNewsletter();
-  const { checkSpam, recordSuccess, cooldownSecs, honeypotProps } = useFormSpamGuard('newsletter');
+  const { checkSpam, recordSuccess, cooldownSecs, honeypotProps, honeypotVal } = useFormSpamGuard('newsletter');
   const [spamBlock, setSpamBlock] = useState(null); // null | { reason, message }
   const [formatError, setFormatError] = useState(null);
   const statusId = useId();
@@ -71,7 +71,7 @@ const DarkNewsletterBlock = ({
     }
     setSpamBlock(null);
 
-    const result = await subscribe(email);
+    const result = await subscribe(email, { source, company_url: honeypotVal });
     if (result.success) {
       trackNewsletterSignup(source);
       recordSuccess({ email: email.trim().toLowerCase() });
@@ -89,7 +89,7 @@ const DarkNewsletterBlock = ({
           <CheckCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           {pending
             ? 'Almost there: check your inbox (and spam folder) for a confirmation link.'
-            : "You're subscribed. New articles will arrive by email."}
+            : "You're subscribed. The Friday Weekly will arrive in your inbox."}
         </p>
       );
     }
