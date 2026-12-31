@@ -1,0 +1,80 @@
+{
+    "$comment": "Cloudflare zone-level Redirect Rules for dataengineerhub.blog that live OUTSIDE this repo (dashboard/API only). This file is the spec of record so the Hostinger exit cannot silently lose them: public/_redirects depends on the blog-slug rule (the /blog/<renamed-slug> pairs were consolidated away on 24 Dec 2026 and only resolve through it), and verifyCloudflarePages.js gates that this spec stays in sync. Nothing in this file changes the live zone by itself; applying or editing a rule is a dashboard/API action needing explicit owner approval, then a live check of every verification case below.",
+    "recorded": "2026-12-31",
+    "rules": [
+        {
+            "name": "blog-slug-to-articles",
+            "status": "assumed-live-verify-in-dashboard",
+            "then": {
+                "action": "redirect",
+                "preserve_query_string": true,
+                "status_code": 301,
+                "target_url_expression": "concat(\"https://dataengineerhub.blog\", regex_replace(http.request.uri.path, \"^/blog/([^/]+)/?$\", \"/articles/${1}/\"))"
+            },
+            "verification": [
+                {
+                    "expect": "301 to https://dataengineerhub.blog/articles/snowflake-sql-cheatsheets/ then _redirects 301 to https://dataengineerhub.blog/cheatsheets/snowflake-sql/",
+                    "request": "https://dataengineerhub.blog/blog/snowflake-sql-cheatsheets"
+                },
+                {
+                    "expect": "same chain, no double slash",
+                    "request": "https://dataengineerhub.blog/blog/snowflake-sql-cheatsheets/"
+                },
+                {
+                    "expect": "NOT matched here; _redirects sends /blog/ to /articles/ in one hop",
+                    "request": "https://dataengineerhub.blog/blog/"
+                }
+            ],
+            "when": "(http.host eq \"dataengineerhub.blog\" and http.request.uri.path matches \"^/blog/[^/]+/?$\")",
+            "why": "Same-slug /blog/<slug> URLs from the Nov-Dec 2026 era 301 to /articles/<slug>/. Renamed slugs chain: this rule sends /blog/<old-slug> to /articles/<old-slug>/, then the retained _redirects rule sends that to the final destination. If this zone rule is ever deleted, restore the /blog/ pairs in public/_redirects and consolidate elsewhere to stay <=100 rules."
+        },
+        {
+            "name": "www-to-apex",
+            "status": "verify-in-dashboard",
+            "then": {
+                "action": "redirect",
+                "preserve_query_string": true,
+                "status_code": 301,
+                "target_url_expression": "concat(\"https://dataengineerhub.blog\", http.request.uri.path)"
+            },
+            "verification": [
+                {
+                    "expect": "301 to https://dataengineerhub.blog/about/",
+                    "request": "https://www.dataengineerhub.blog/about/"
+                },
+                {
+                    "expect": "301 to https://dataengineerhub.blog/",
+                    "request": "https://www.dataengineerhub.blog/"
+                }
+            ],
+            "when": "(http.host eq \"www.dataengineerhub.blog\")",
+            "why": "Canonical host is the apex (sitemap, canonicals, RSS). www is attached to the Pages project (wrangler.toml) and public/.htaccess 301s www to apex on the Hostinger origin; at exit the zone/Pages layer must keep doing it so www URLs never serve a duplicate copy."
+        },
+        {
+            "name": "apex-wp-content-to-media",
+            "status": "proposed-disabled-owner-approval-required",
+            "then": {
+                "action": "redirect",
+                "preserve_query_string": true,
+                "status_code": 301,
+                "target_url_expression": "concat(\"https://media.dataengineerhub.blog\", http.request.uri.path)"
+            },
+            "verification": [
+                {
+                    "expect": "while disabled: 404 via /404.html (designed); if ever enabled: 301 to the media host equivalent",
+                    "request": "https://dataengineerhub.blog/wp-content/uploads/example.webp"
+                }
+            ],
+            "when": "(http.host eq \"dataengineerhub.blog\" and starts_with(http.request.uri.path, \"/wp-content/\"))",
+            "why": "Optional, NOT approved and NOT to be enabled from this spec alone. Apex /wp-content/uploads/* 404s by design (uploads live on app./Photon, later media.dataengineerhub.blog). Only enable if apex upload URLs are shown to circulate externally; retarget the host at the Phase-2 media bind and delete any app-host leg at exit."
+        }
+    ],
+    "zone": "dataengineerhub.blog",
+    "zone_settings_not_rules": [
+        {
+            "name": "always-use-https",
+            "status": "verify-in-dashboard",
+            "why": "http -> https is a zone SSL/TLS setting (Always Use HTTPS), not a Redirect Rule; public/.htaccess forces HTTPS on the origin today. Confirm it stays on at exit so no http copy is served."
+        }
+    ]
+}

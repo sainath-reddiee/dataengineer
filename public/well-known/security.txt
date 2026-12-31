@@ -1,0 +1,9 @@
+# DataEngineer Hub security contact (RFC 9116).
+# Served at https://dataengineerhub.blog/.well-known/security.txt via the
+# /.well-known/* -> /well-known/:splat rewrite (public/_redirects on
+# Cloudflare Pages, public/.htaccess on the Hostinger origin), because FTP
+# cannot upload a leading-dot directory.
+Contact: mailto:sainath@dataengineerhub.blog
+Expires: 2027-12-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://dataengineerhub.blog/.well-known/security.txt

@@ -91,6 +91,21 @@
 
     # Short playground URL (matches the common /playground habit).
     RewriteRule ^playground/?$ /tools/sql-playground [R=301,L]
+
+    # WordPress-era feed URL -> canonical feed file (31 Dec 2026 routes
+    # gap; mirror of public/_redirects). Ahead of the trailing-slash strip
+    # below so /feed/ redirects in one hop, not strip-then-redirect.
+    RewriteRule ^feed/?$ /rss.xml [R=301,L]
+
+    # /about/ is the canonical form (sitemap, canonical tag, /author/admin
+    # destination, Pages 308s the bare form onto it). The generic
+    # trailing-slash strip below used to 301 /about/ -> /about, fighting
+    # the canonical; serve the slash form directly and send the bare form
+    # to it, ahead of the strip. Other essential pages keep legacy
+    # behaviour until separately audited.
+    RewriteCond %{DOCUMENT_ROOT}/about/index.html -f
+    RewriteRule ^about/$ /about/index.html [END]
+    RewriteRule ^about$ /about/ [R=301,L]
     
     # ========================================================================
     # CRITICAL FIX: Handle trailing slashes consistently (SEO!)

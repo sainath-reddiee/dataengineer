@@ -6,6 +6,7 @@ import { Newsletter, sha256Hex } from './newsletter.js';
 import { SesTransport } from './transport.js';
 import { verifySnsMessage, confirmSnsSubscription, parseSesSnsEvent,
   SnsVerificationError } from './sns.js';
+import { isPreflight, preflightResponse, withCors } from './cors.js';
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj),
   { status, headers: { 'content-type': 'application/json' } });
@@ -26,7 +27,7 @@ function adminOk(req, env) { // fail closed when ADMIN_TOKEN unset; Access repla
   return !!env.ADMIN_TOKEN && req.headers.get('authorization') === `Bearer ${env.ADMIN_TOKEN}`;
 }
 
-export async function handleFetch(req, env, transport, deps = {}) {
+async function handleFetchInner(req, env, transport, deps = {}) {
   const url = new URL(req.url), path = url.pathname, nl = engine(env, transport);
   try {
     if (path === '/health') return json({ ok: true, service: 'dehub-newsletter' });
@@ -146,6 +147,14 @@ export async function handleFetch(req, env, transport, deps = {}) {
   } catch (e) {
     return json({ error: e.code ?? 'internal_error' }, e.status ?? 500);
   }
+}
+
+// Every response passes the CORS/cache layer (cors.js): preflights are
+// answered here, actual responses get allowlisted ACAO + no-store. This
+// is the LiteSpeed/functions.php replacement — see cors.js header.
+export async function handleFetch(req, env, transport, deps = {}) {
+  if (isPreflight(req)) return preflightResponse(req);
+  return withCors(req, await handleFetchInner(req, env, transport, deps));
 }
 
 export default {

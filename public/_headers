@@ -62,6 +62,7 @@ https://:project.pages.dev/*
 
 /
   Link: </.well-known/api-catalog>; rel=api-catalog, </openapi.json>; rel=service-desc; type=application/json, </llms.txt>; rel=service-doc; type=text/plain, </llm-sitemap.json>; rel=describedby; type=application/json
+  Vary: Accept
 
 
 
@@ -271,3 +272,76 @@ https://:project.pages.dev/*
 /data/runtime/posts/*.json
   Cache-Control: public, max-age=3600, must-revalidate
   Content-Type: application/json
+
+/well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
+# (integrator merge 31 Dec: routes security.txt above + htaccess parity below, both preserved)
+# --- .htaccess cache/CORS parity (31 Dec 2026, audit-htaccess A12/A13/A19) ---
+# Behavioural parity, not value-identical: where .htaccess disagreed with
+# itself (Expires vs FilesMatch vs section J, last match wins) the fresher
+# value wins — a same-name replacement must not sit stale for a week.
+# Types with zero files in public/ (pdf/doc/xls, mp4/webm/mp3/ogg,
+# woff/ttf/otf/eot, gif/jpeg/avif) get NO rule: dead .htaccess rules retire
+# by absence; re-add here if such a file ever ships. See
+# plans/htaccess-litespeed-retire-2026-12-31.md for the full retire list.
+# Sitemaps/RSS: .htaccess said 86400; 3600 keeps crawlers fresher post-deploy.
+/*.xml
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/*.txt
+  Cache-Control: public, max-age=86400
+
+/articles.json
+  Cache-Control: public, max-age=3600, must-revalidate
+  Content-Type: application/json
+
+/openapi.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: application/json
+
+/llm-sitemap.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: application/json
+
+/manifest.json
+  Cache-Control: public, max-age=604800
+  Content-Type: application/manifest+json
+
+# Agent skills: .htaccess <Files SKILL.md/index.json> set ACAO * + 86400;
+# both the real /well-known/ path and the /.well-known/ rewrite form.
+/well-known/agent-skills/index.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: application/json
+
+/.well-known/agent-skills/index.json
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: application/json
+
+/well-known/agent-skills/cite-dataengineer-hub/SKILL.md
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: text/markdown; charset=utf-8
+
+/.well-known/agent-skills/cite-dataengineer-hub/SKILL.md
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: text/markdown; charset=utf-8
+
+/well-known/agent-skills/use-article-catalog/SKILL.md
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: text/markdown; charset=utf-8
+
+/.well-known/agent-skills/use-article-catalog/SKILL.md
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+  Content-Type: text/markdown; charset=utf-8

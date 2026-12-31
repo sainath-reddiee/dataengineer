@@ -904,7 +904,7 @@ if (oversized.length) {
   fail(`still over 25 MiB after strip: ${oversized.map((file) => path.relative(dest, file)).join(', ')}`);
 }
 
-for (const required of ['_headers', '_redirects', '404.html', 'index.html']) {
+for (const required of ['_headers', '_redirects', '404.html', 'index.html', 'about/index.html', 'well-known/security.txt', 'rss.xml']) {
   if (!fs.existsSync(path.join(dest, required))) {
     fail(`dist-pages/${required} is missing`);
   }
@@ -930,6 +930,25 @@ if (!redirects.includes('/admin /app-shell/ 200')) {
 }
 if (!redirects.includes('/.well-known/* /well-known/:splat 200')) {
   fail('_redirects must map /.well-known/* onto /well-known/');
+}
+// Routes gap (31 Dec 2026): /feed pair present, file within the 100-rule
+// Pages ceiling, and the static 404 stays a real noindex 404 page whose
+// About link uses the canonical slash form (dist-pages/about/index.html
+// is required above, so /about/ can never fall through to the 404).
+for (const rule of ['/feed /rss.xml 301', '/feed/ /rss.xml 301']) {
+  if (!redirects.split(/\r?\n/).some((line) => line.trim() === rule)) {
+    fail(`_redirects is missing ${rule}`);
+  }
+}
+const redirectRuleCount = redirects.split(/\r?\n/).filter((line) => line && !/^\s*#/.test(line)).length;
+if (redirectRuleCount > 100) {
+  fail(`_redirects has ${redirectRuleCount} rules; Cloudflare Pages ignores everything past 100`);
+}
+if (!/<meta[^>]+name="robots"[^>]+content="noindex/i.test(notFoundHtml)) {
+  fail('dist-pages/404.html must carry robots noindex');
+}
+if (!notFoundHtml.includes('href="/about/"') || notFoundHtml.includes('href="/about"')) {
+  fail('dist-pages/404.html About link must use the canonical /about/ form');
 }
 if (/^\s*\/\*\/ \/:splat 301\s*$/m.test(redirects)) {
   fail('_redirects must not strip trailing slashes; Pages 308s directories onto a slash and the pair loops');

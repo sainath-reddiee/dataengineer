@@ -97,6 +97,95 @@ for (const rule of [
   assert(idx !== -1, `_redirects is missing ${rule}`);
   assert(idx < 100, `_redirects rule "${rule}" is at position ${idx + 1}; Pages ignores rules past 100`);
 }
+// Routes gap (31 Dec 2026): 8 slash pairs consolidated to prefix splats
+// (100 -> 92 rules), /feed pair added (94 total, 6 spare). Each splat
+// prefix must shadow NO sitemap URL, or a real page would 301 away; the
+// pairs must stay gone or the budget silently refills.
+const CONSOLIDATED_SPLATS = [
+  ['/articles/building-snowflake-agents-in-10-minutes', '/articles/build-snowflake-cortex-ai-agent-guide/'],
+  ['/articles/build-a-simple-rag-application-in-snowflake-using-streamlit-and-snowflake-cortex', '/articles/build-rag-snowflake-cortex-search-guide/'],
+  ['/articles/snowflake-options-automate-query-optimization-guide', '/articles/snowflake-optima-automatic-query-optimization-guide/'],
+  ['/articles/advanced-snowflake-interview-questions-experienced', '/articles/snowflake-expert-interview-questions/'],
+  ['/articles/snowflake-aiceberg-v3-migration-guide', '/articles/native-tables-to-dynamic-iceberg-v3-snowflake/'],
+  ['/articles/loading-data-from-s3-to-snowflake', '/articles/load-data-into-snowflake/'],
+  ['/articles/dbt-state-skip-unchanged-nodes', '/articles/dbt-state-skip-unchanged-models/'],
+  ['/articles/snowflake-cortex-token-usage-monitoring', '/articles/snowflake-cortex-ai-hidden-token-costs/'],
+];
+const sitemapLocs = readdirSync(join(root, 'public'))
+  .filter((name) => /^sitemap-.*\.xml$/.test(name))
+  .flatMap((name) => [...readFileSync(join(root, 'public', name), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((m) => m[1].replace('https://dataengineerhub.blog', '')));
+assert(sitemapLocs.length > 0, 'no sitemap <loc> entries found in public/; splat-shadow gate cannot run');
+for (const [prefix, destination] of CONSOLIDATED_SPLATS) {
+  assert(
+    redirectRules.some((line) => line.trim() === `${prefix}* ${destination} 301`),
+    `_redirects is missing consolidated splat ${prefix}* ${destination} 301`
+  );
+  assert(
+    !redirectRules.some((line) => line.trim() === `${prefix} ${destination} 301` || line.trim() === `${prefix}/ ${destination} 301`),
+    `_redirects still carries the unconsolidated slash pair for ${prefix}; the splat replaces both`
+  );
+  const shadowed = sitemapLocs.filter((loc) => loc.startsWith(prefix));
+  assert(
+    shadowed.length === 0,
+    `_redirects splat ${prefix}* shadows sitemap URL(s): ${shadowed.join(', ')}`
+  );
+}
+// WordPress-era /feed must land on the canonical feed file in one hop,
+// on Pages and on the Hostinger origin.
+for (const rule of ['/feed /rss.xml 301', '/feed/ /rss.xml 301']) {
+  assert(redirectRules.some((line) => line.trim() === rule), `_redirects is missing ${rule}`);
+}
+assert(existsSync(join(root, 'public/rss.xml')), 'public/rss.xml is missing; /feed would 301 to a 404');
+assert(htaccess.includes('RewriteRule ^feed/?$ /rss.xml [R=301,L]'), '.htaccess must mirror /feed -> /rss.xml (Hostinger origin parity)');
+// RFC 9116 security.txt, served at /.well-known/security.txt through the
+// existing well-known rewrite on both hosts. Expires must stay in the
+// future (and within ~1 year, per RFC 9116) so renewal cannot lapse silently.
+const securityTxtPath = join(root, 'public/well-known/security.txt');
+assert(existsSync(securityTxtPath), 'public/well-known/security.txt is missing (/.well-known/security.txt would 404)');
+const securityTxt = readFileSync(securityTxtPath, 'utf8');
+assert(/^Contact: mailto:\S+@dataengineerhub\.blog$/m.test(securityTxt), 'security.txt needs a Contact: mailto: on the site domain');
+assert(securityTxt.includes('Canonical: https://dataengineerhub.blog/.well-known/security.txt'), 'security.txt Canonical must be the /.well-known/ URL');
+const securityExpires = Date.parse((securityTxt.match(/^Expires: (.+)$/m) || [])[1] || '');
+assert(Number.isFinite(securityExpires), 'security.txt needs a parseable Expires: date');
+assert(securityExpires > Date.now(), 'security.txt Expires is in the past; renew it (RFC 9116)');
+assert(securityExpires < Date.now() + 366 * 24 * 60 * 60 * 1000, 'security.txt Expires is more than ~1 year out (RFC 9116 recommends <1 year)');
+assert(headers.includes('/.well-known/security.txt'), '_headers must set Content-Type for /.well-known/security.txt');
+// Zone Redirect Rules live outside the repo; docs/zone-redirect-rules.json
+// is the spec of record. _redirects depends on the blog-slug rule, so the
+// spec must keep naming it (and the www rule) with 301s + verification cases.
+const zoneSpec = JSON.parse(readFileSync(join(root, 'docs/zone-redirect-rules.json'), 'utf8'));
+assert(zoneSpec.zone === 'dataengineerhub.blog', 'zone-redirect-rules.json must name the dataengineerhub.blog zone');
+for (const name of ['blog-slug-to-articles', 'www-to-apex']) {
+  const rule = (zoneSpec.rules || []).find((r) => r.name === name);
+  assert(rule, `zone-redirect-rules.json is missing the ${name} rule`);
+  assert(rule.then && rule.then.status_code === 301, `zone rule ${name} must be a 301`);
+  assert(Array.isArray(rule.verification) && rule.verification.length > 0, `zone rule ${name} needs verification cases`);
+}
+const blogZoneRule = zoneSpec.rules.find((r) => r.name === 'blog-slug-to-articles');
+assert(
+  blogZoneRule.when.includes('/blog/') && blogZoneRule.then.target_url_expression.includes('/articles/'),
+  'zone blog-slug rule must send /blog/<slug> to /articles/<slug>/ (_redirects consolidation depends on it)'
+);
+// 404 guard + /about/ canonical: unknown URLs get the real static 404
+// (noindex, theme bootstrap, slash-form links), and /about/ is the SSG
+// canonical that /author/admin points at — no _redirects rule may shadow
+// it, and the origin must not strip its slash back to /about.
+const notFound = readFileSync(join(root, 'public/404.html'), 'utf8');
+assert(/<meta[^>]+name="robots"[^>]+content="noindex/i.test(notFound), 'public/404.html must carry robots noindex');
+assert(notFound.includes('deh-theme') && notFound.includes('html.dark'), 'public/404.html must carry the pre-paint theme bootstrap');
+assert(notFound.includes('href="/about/"'), 'public/404.html About link must use the canonical /about/ form');
+assert(!notFound.includes('href="/about"'), 'public/404.html must not link the bare /about form (extra redirect hop)');
+assert(!/^\/about\/?\s/m.test(redirects), '_redirects must not shadow the SSG /about/ page');
+for (const rule of ['/author/admin /about/ 301', '/author/admin/ /about/ 301']) {
+  assert(redirectRules.some((line) => line.trim() === rule), `_redirects is missing ${rule}`);
+}
+const aboutServeIdx = htaccess.indexOf('RewriteRule ^about/$ /about/index.html [END]');
+const slashStripIdx = htaccess.indexOf('RewriteRule ^(.+)/$ /$1 [R=301,L]');
+assert(aboutServeIdx !== -1, '.htaccess must serve /about/ directly (canonical slash form)');
+assert(htaccess.includes('RewriteRule ^about$ /about/ [R=301,L]'), '.htaccess must 301 bare /about to canonical /about/');
+assert(slashStripIdx !== -1 && aboutServeIdx < slashStripIdx, '.htaccess /about/ rules must sit ahead of the generic trailing-slash strip');
+
 // Sitemap/SSG must agree: neither may emit the announcements category archive.
 const sitemapGen = readFileSync(join(root, 'scripts/generateSitemap.js'), 'utf8');
 assert(sitemapGen.includes("slug === 'announcements'"), 'generateSitemap.js must exclude /category/announcements/ (dedicated /announcements/ page)');
@@ -206,4 +295,32 @@ assert(wrangler.includes('pages_build_output_dir = "dist-pages"'), 'wrangler.tom
 assert(workflow.includes('deploy_cloudflare'), 'Hostinger workflow must expose an opt-in Cloudflare Pages deploy');
 assert(workflow.includes('prepareCloudflarePages.js'), 'Cloudflare deploy must strip 25 MiB wasm before upload');
 
-console.log('✅ Cloudflare Pages headers, redirects, DuckDB fallback, and deploy wiring match Hostinger rules');
+// (integrator merge 31 Dec: htaccess parity assertions below, routes counted log kept at end)
+// .htaccess/LiteSpeed parity (31 Dec 2026): cache + agent-file CORS rules
+// and the Worker CORS layer must not silently regress. Full retire list:
+// plans/htaccess-litespeed-retire-2026-12-31.md
+for (const rule of ['/*.xml', '/*.txt', '/articles.json', '/openapi.json',
+  '/llm-sitemap.json', '/manifest.json',
+  '/well-known/agent-skills/index.json',
+  '/well-known/agent-skills/cite-dataengineer-hub/SKILL.md',
+  '/well-known/agent-skills/use-article-catalog/SKILL.md']) {
+  assert(headers.includes(`\n${rule}\n`), `_headers missing .htaccess-parity rule ${rule}`);
+}
+assert(headers.includes('Vary: Accept'), '_headers / must Vary: Accept (agent Link parity)');
+assert(!/^\/\*\n(?:[ \t]+.*\n)*?[ \t]+Access-Control-Allow-Origin/m.test(headers),
+  '_headers /* must not set ACAO (apex CORS retires; live zone ACAO would duplicate)');
+const workerCors = readFileSync(join(root, 'workers/newsletter/src/cors.js'), 'utf8');
+const workerEntry = readFileSync(join(root, 'workers/newsletter/src/worker.js'), 'utf8');
+for (const origin of ['https://dataengineerhub.blog', 'https://www.dataengineerhub.blog',
+  'https://app.dataengineerhub.blog', 'http://localhost:5173']) {
+  assert(workerCors.includes(`'${origin}'`), `Worker CORS allowlist missing ${origin}`);
+}
+assert(!workerCors.includes("access-control-allow-origin', '*'")
+  && !workerCors.includes('access-control-allow-credentials\', \'true\''),
+  'Worker CORS must never send ACAO * or Allow-Credentials (LiteSpeed workaround, retired)');
+assert(workerCors.includes("'cache-control', 'no-store'"),
+  'Worker API must no-store (LiteSpeed nocache replacement)');
+assert(workerEntry.includes('isPreflight(req)') && workerEntry.includes('withCors(req,'),
+  'Worker entry must route every response through the CORS/cache layer');
+
+console.log(`✅ Cloudflare Pages headers (${headerRuleCount}), redirects (${redirectRules.length}), DuckDB fallback, and deploy wiring match Hostinger rules`);
