@@ -89,6 +89,18 @@ for (const rel of SOURCES) {
   }
 }
 
+/* Rendered-card parity: featured card must replace, not duplicate, its
+   grid card (102-cards-for-101 defect, 30 Dec 2026). */
+const atlasSrc = readFileSync(join(root, 'src/components/concepts/ProductionAtlas.jsx'), 'utf8');
+if (!/gridRows[\s\S]{0,200}n\.slug !== featured\.slug/.test(atlasSrc)) {
+  errors.push('ProductionAtlas: featured concept not excluded from grid (duplicate card)');
+}
+if (!atlasSrc.includes('{gridRows.map((n) =>')) {
+  errors.push('ProductionAtlas: grid does not render gridRows (duplicate card risk)');
+}
+const slugs = new Set(data.nodes.map((n) => n.slug));
+if (slugs.size !== data.nodes.length) errors.push('concepts.json: duplicate node slug');
+
 for (const w of warnings) console.warn(`WARN  ${w}`);
 if (errors.length) {
   for (const e of errors) console.error(`FAIL  ${e}`);

@@ -381,6 +381,14 @@ export function ProductionAtlas() {
             ) : data.groups.map((g, gi) => {
               const rows = visible.filter((n) => n.group === g);
               if (!rows.length) return null;
+              // Featured Cardinality replaces its grid card — rendering both
+              // gave 102 cards for 101 concepts (30 Dec rendered count).
+              const featured = g === 'Data Modeling'
+                ? rows.find((n) => n.slug === cardinality?.slug) || null
+                : null;
+              const gridRows = featured
+                ? rows.filter((n) => n.slug !== featured.slug)
+                : rows;
               const meta = GROUP_META[g] || {};
               return (
                 <section key={g} id={groupAnchor(g)} aria-labelledby={`${groupAnchor(g)}-title`} className="scroll-mt-24">
@@ -398,11 +406,11 @@ export function ProductionAtlas() {
                     {meta.diagram && <GroupDiagram kind={meta.diagram} className="max-w-[420px] md:max-w-none" />}
                   </div>
                   <div className="mt-6">
-                    {g === 'Data Modeling' && cardinality && (
-                      <FeaturedCardinality node={cardinality} primers={data.primers} />
+                    {featured && (
+                      <FeaturedCardinality node={featured} primers={data.primers} />
                     )}
                     <div className="grid gap-4 sm:grid-cols-2">
-                      {rows.map((n) => (
+                      {gridRows.map((n) => (
                         <ConceptCard key={n.slug} node={n} primers={data.primers} facet={fOf(n)} />
                       ))}
                     </div>

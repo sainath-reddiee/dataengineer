@@ -1,8 +1,4 @@
 {
-  "inventory": {
-    "guides": 314,
-    "cheatsheets": 30
-  },
   "techStack": [
     "Snowflake",
     "dbt",

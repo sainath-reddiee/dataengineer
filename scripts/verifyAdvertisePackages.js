@@ -107,6 +107,39 @@ for (const href of ['/articles/','/practice/','/tools/','/technical-dictionary/'
   assert(advSsg.includes(`href="${href}"`), `advertise SSG linked tile missing ${href}`);
 }
 
+// Exact linked stat tiles (30 Dec 2026 discrepancy): assert every value+label+href
+// in BOTH surfaces, not just 316/hrefs, and forbid superseded tile copy so a
+// stale set (e.g. 25/50/60+/1/11) can never pass CI silently.
+const EXPECTED_TILES = [
+  ['316', 'in-depth guides', '', '/articles/'],
+  ['1,995', 'practice questions', '15 tracks', '/practice/'],
+  ['120', 'free DE tools', '12 categories', '/tools/'],
+  ['311', 'Technical Dictionary terms', '', '/technical-dictionary/'],
+  ['101', 'production-depth concepts', '', '/concepts/'],
+  ['60', 'DE agent skills', 'on Stackpile', 'https://stackpile.dev/skills'],
+];
+for (const tile of EXPECTED_TILES) {
+  assert(advertisePage.includes(`['${tile.join("', '")}']`),
+    `advertise React tile drifted: ${tile.join(' / ')}`);
+}
+for (const frag of [
+  '<strong>316</strong> in-depth guides',
+  '<strong>1,995</strong> practice questions across 15 tracks',
+  '<strong>120</strong> free DE tools in 12 categories',
+  '<strong>311</strong> Technical Dictionary terms',
+  '<strong>101</strong> production-depth concepts',
+  '<strong>60</strong> DE agent skills on Stackpile',
+]) {
+  assert(advSsg.includes(frag), `advertise SSG tile drifted: ${frag}`);
+}
+for (const stale of ['60+', 'author, who reads every sponsor request', 'pages in the sitemap']) {
+  assert(!advertisePage.includes(stale) && !advSsg.includes(stale),
+    `advertise stale tile copy resurfaced: ${stale}`);
+}
+// Dead stale counts must not return (nothing reads advertiseConfig.inventory).
+assert(!('inventory' in advertiseConfig),
+  'advertiseConfig.inventory is dead stale config — remove it, tiles are asserted above');
+
 console.log('✅ Advertise packages no longer look like a cheap link shop');
 console.log('✅ Guest briefs ask for production incidents');
 console.log('✅ Advertise page claims only what is real (no popularity badge, live counts, spam guard)');
