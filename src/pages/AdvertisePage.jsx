@@ -8,7 +8,6 @@ import { trackEvent } from '@/utils/analytics';
 import { getFAQSchema } from '@/lib/seoConfig';
 import advertiseConfig from '@/data/advertiseConfig.json';
 import { useFormSpamGuard } from '@/hooks/useFormSpamGuard';
-import DarkNewsletterBlock from '@/components/hybrid/DarkNewsletterBlock';
 import { getCheckoutOptions } from '@/services/checkoutService';
 
 const OPPORTUNITIES = advertiseConfig.opportunities;
@@ -442,8 +441,9 @@ const AdvertisePage = () => {
             <Link to="/contribute" className={linkClass}>Write for us</Link>.
           </p>
 
-          {/* Exactly one newsletter block on this page (Layout/Footer render none). */}
-          <DarkNewsletterBlock source="advertise" />
+          {/* No newsletter block here: the inquiry form above is this
+              page's one email form (31 Dec 2026, was inquiry + newsletter
+              = 2 visible email forms). Weekly signup lives at /newsletter. */}
         </div>
       </div>
     </>

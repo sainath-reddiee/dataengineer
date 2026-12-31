@@ -50,8 +50,10 @@ assert(!advertisePage.includes('newsletter/stats') && !advertisePage.includes('n
   'advertise hero must not display a bare subscriber count or fetch newsletter stats (29 Dec 2026)');
 assert(advertisePage.includes("Reach data engineers while they're solving the problem your product fixes."),
   'advertise hero H1 must stay the approved Option A headline');
-assert((advertisePage.match(/<DarkNewsletterBlock/g) || []).length === 1,
-  'advertise page must carry exactly one newsletter block');
+assert((advertisePage.match(/<DarkNewsletterBlock/g) || []).length === 0,
+  'advertise page must carry no newsletter block: the inquiry form is its one email form (31 Dec 2026)');
+assert((advertisePage.match(/type="email"/g) || []).length === 1,
+  'advertise page must carry exactly one email input (the inquiry form)');
 
 const header = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '../src/components/Header.jsx'),

@@ -43,17 +43,18 @@ export function CompetitorGapPage() {
         setError('');
         setResult(null);
         try {
-            // Fetch full article content
-            const data = await fetch(`https://app.dataengineerhub.blog/wp-json/wp/v2/posts?slug=${encodeURIComponent(selectedSlug)}&_fields=slug,title,content,excerpt`);
-            if (!data.ok) throw new Error(`WordPress API returned HTTP ${data.status}`);
-            const posts = await data.json();
-            if (!Array.isArray(posts) || !posts.length) throw new Error('Article not found');
+            // Fetch full article content from the build-generated runtime
+            // JSON (Hostinger exit): same WP-REST-shaped record, no WP call.
+            const data = await fetch(`/data/runtime/posts/${encodeURIComponent(selectedSlug)}.json`);
+            if (!data.ok) throw new Error(`Article data returned HTTP ${data.status}`);
+            const post = await data.json();
+            if (!post?.content?.rendered) throw new Error('Article not found');
 
             const yourArticle = {
-                slug: posts[0].slug,
-                title: posts[0].title.rendered.replace(/<[^>]*>/g, ''),
-                content: posts[0].content.rendered,
-                excerpt: posts[0].excerpt?.rendered?.replace(/<[^>]*>/g, '') || '',
+                slug: post.slug,
+                title: (post.title?.rendered || '').replace(/<[^>]*>/g, ''),
+                content: post.content.rendered,
+                excerpt: post.excerpt?.rendered?.replace(/<[^>]*>/g, '') || '',
             };
 
             let url = competitorUrl.trim();
