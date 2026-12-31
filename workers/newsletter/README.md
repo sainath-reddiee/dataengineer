@@ -71,3 +71,24 @@ filter, so landing this triggers no deploy. At cutover, apply migrations
 SES-event claim columns the code references). Workers Paid / SES signup,
 secrets (`wrangler secret put` only), DNS and the LIVE flip remain
 separate owner-approved steps; mode stays `test`, dispatch paused.
+
+## Deploy-ready shadow build (31 Dec 2026, Agent1 Phase 3)
+
+Additive only — core engine untouched. Still inert: no deploy path, no
+route, `workers_dev = false`, mode=test + dispatch paused.
+
+- `templates/` — E/D/G files verbatim from
+  `wordpress/dehub-newsletter/templates/` (byte-identical to live
+  v0.1.7 templates, verified 31 Dec 2026); `src/templates-data.js`
+  generated (`npm run build:templates`), drift-tested.
+- `src/template-renderer.js` — PHP renderer ported as-is (optional
+  blocks, placeholder scan incl. v0.1.7 dead-token rule, payload-URL
+  validation, also-published, hosted wrap). Not yet wired into
+  dispatch; wiring = cutover step with signed footer tokens.
+- `scripts/import-mysql.mjs` — MySQL→D1 importer, dry-run only:
+  counts-by-kind report (no addresses), IST→UTC, token→hash,
+  issue_number 0 blocker, `--emit-sql` writes a local file only.
+- `migrations/0004_subscriber_is_test.sql` — test-flag column (D1-1).
+- `wrangler.toml.example` + `docs/RESOURCES.md` + `docs/SECRETS.md`
+  (names only) — shadow build order and rollback.
+- Tests: `npm test` (offline, node:sqlite shim).

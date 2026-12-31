@@ -1,1 +1,12 @@
-{"description":"DataEngineer Hub newsletter on Workers + D1 + Queues (skeleton, offline tests; no deploy)","name":"dehub-newsletter-worker","private":true,"scripts":{"check":"node --check src/worker.js && node --check src/newsletter.js","test":"node --test test/*.test.js"},"type":"module"}
+{
+  "description": "DataEngineer Hub newsletter on Workers + D1 + Queues (skeleton, offline tests; no deploy)",
+  "name": "dehub-newsletter-worker",
+  "private": true,
+  "scripts": {
+    "check": "node --check src/worker.js && node --check src/newsletter.js && node --check src/template-renderer.js && node --check scripts/import-mysql.mjs",
+    "test": "node --test test/*.test.js",
+    "build:templates": "node scripts/build-templates.mjs",
+    "import:dry-run": "node scripts/import-mysql.mjs --dry-run"
+  },
+  "type": "module"
+}

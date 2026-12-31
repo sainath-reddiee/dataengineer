@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Your preferences — DataEngineer Hub</title>
+<!--
+  G-PREFERENCES · DataEngineer Hub preference centre · WEB PAGE, never email this file.
+  Production template 29 Dec 2026 · FLAG OFF until owner enables; nothing submits from this file alone.
+  Reached only via per-subscriber token link ({{preferences_url}} in email footers;
+  seed test links carry a signed, expiring test1 token instead); no login/password.
+  Server MUST: validate the hidden "token" field on POST, pre-check saved
+  frequency/topics via the {{checked_*}} placeholders (emit "checked" or ""),
+  default new subscribers to weekly_only, render the NOTICE block only when
+  there is a notice (saved / TEST preview / error - a test save must never
+  claim "Saved"), and serve this file as raw HTML, not JSON. Works without
+  JavaScript: native inputs, plain form POST. Topic checkboxes use the
+  topic[] field name so PHP receives every ticked topic, not just the last.
+  Unsubscribe-all is a separate link below the form to a one-click
+  confirmation page (GET never mutates).
+  Gold #C98A2D is not used for text (contrast, QA §1.2). Variables: see variables.md.
+-->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:0;background:#FAF6EF;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;color:#221C15}
+  a{color:#8F3C1E}
+  .sheet{max-width:600px;margin:24px auto 44px;background:#FFFDF8;border:1px solid #E7DCC9;border-radius:10px;box-shadow:0 18px 44px rgba(60,50,35,.12)}
+  .letter{padding:44px 52px 38px}
+  .masthead{width:100%;border-collapse:collapse}
+  .wordmark{font-family:Georgia,"Times New Roman",serif;font-size:21px;color:#221C15;white-space:nowrap}
+  .wordmark i{color:#B5502A;font-style:normal}
+  .mast-meta{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6F6455;text-align:right}
+  .rule{border:none;border-top:1px solid #E7DCC9;margin:16px 0 0}
+  .kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#B5502A;margin:38px 0 14px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:33px;line-height:1.22;color:#221C15;margin:0 0 14px}
+  .standfirst{font-family:Georgia,serif;font-style:italic;font-size:16.5px;line-height:1.55;color:#6F6455;margin:0}
+  .who{font-size:13px;line-height:1.6;color:#6F6455;margin:16px 0 0;word-break:break-word;overflow-wrap:anywhere}
+  .who b{color:#221C15}
+  .saved-msg{border:1px solid #E7DCC9;background:#FAF6EF;border-radius:8px;padding:14px 18px;font-size:14px;line-height:1.6;color:#221C15;margin:22px 0 0}
+  .saved-msg.notice-saved{border-color:#7A8B5A}
+  .saved-msg.notice-test{border-color:#B5502A;border-width:2px;font-weight:600}
+  .saved-msg.notice-error{border-color:#B5502A;border-width:2px}
+  .section{margin-top:40px}
+  legend.sec-label{display:block;width:100%;border-top:1px solid #E7DCC9;padding-top:26px}
+  .sec-label{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#6F6455;margin:0 0 6px}
+  .sec-label i{color:#B5502A;font-style:normal}
+  .sec-help{font-size:13.5px;line-height:1.6;color:#6F6455;margin:0 0 20px}
+  fieldset{border:none;margin:0;padding:0;min-width:0}
+  legend{padding:0}
+  .choice{display:block;border:1px solid #E7DCC9;border-radius:8px;padding:16px 18px;margin:0 0 10px;cursor:pointer;background:#FFFDF8}
+  .choice:hover{border-color:#C9BDA3}
+  .choice input{accent-color:#B5502A;width:17px;height:17px;vertical-align:-3px;margin:0 10px 0 0}
+  .choice input:focus-visible,.pill input:focus-visible{outline:2px solid #B5502A;outline-offset:2px}
+  .c-title{font-family:Georgia,serif;font-size:16.5px;color:#221C15}
+  .c-badge{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#B5502A;margin-left:8px;white-space:nowrap}
+  .c-desc{display:block;font-size:13.5px;line-height:1.55;color:#6F6455;margin:5px 0 0 29px}
+  .pills{display:flex;flex-wrap:wrap;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;color:#221C15;border:1px solid #E7DCC9;border-radius:999px;padding:9px 16px 9px 13px;background:#FFFDF8;min-height:44px}
+  .pill:hover{border-color:#C9BDA3}
+  .pill input{accent-color:#B5502A;width:16px;height:16px;margin:0}
+  .btn{display:inline-block;background:#B5502A;color:#FFFDF8;border:none;cursor:pointer;font-family:inherit;font-size:15px;font-weight:600;padding:15px 34px;border-radius:6px;min-height:48px}
+  .btn:hover{background:#8F3C1E}
+  .btn:focus-visible{outline:2px solid #B5502A;outline-offset:3px}
+  .btn-row{margin:38px 0 0}
+  .saved{font-size:13px;line-height:1.6;color:#6F6455;margin:12px 0 0}
+  .danger{border-top:1px solid #E7DCC9;margin-top:40px;padding-top:24px;font-size:14px;line-height:1.65;color:#6F6455}
+  .danger a{font-weight:600;text-decoration:none;border-bottom:1px solid #D9A184;display:inline-block;padding:10px 4px}
+  .footer{border-top:1px solid #E7DCC9;margin-top:32px;padding-top:20px;font-size:12.5px;line-height:1.7;color:#6F6455}
+  .footer a{color:#6F6455;display:inline-block;padding:10px 4px}
+  @media only screen and (max-width:640px){
+    .sheet{margin:12px 10px 28px}
+    .letter{padding:34px 24px 32px}
+    h1{font-size:28px}
+    .mast-meta{display:none}
+    .btn{display:block;width:100%;text-align:center}
+    .c-desc{margin-left:0}
+    .c-badge{display:block;margin:4px 0 0 29px}
+  }
+  @media only screen and (max-width:380px){
+    .letter{padding:28px 20px 28px}
+    h1{font-size:26px}
+    .wordmark{font-size:19px}
+  }
+  @media (prefers-color-scheme:dark){
+    body{background:#171310;color:#F2EAD9}
+    .sheet{background:#211C16;border-color:#3A332A}
+    h1,.wordmark,.c-title,.who b{color:#F2EAD9}
+    .wordmark i,.kicker,.sec-label i,.c-badge{color:#E39A76}
+    a{color:#E8A87F}
+    .standfirst,.who,.sec-help,.c-desc,.saved,.danger,.footer{color:#B7A98F}
+    .rule,legend.sec-label,.danger,.footer{border-color:#3A332A}
+    .choice,.pill{background:#211C16;border-color:#3A332A;color:#F2EAD9}
+    .saved-msg{background:#2A241C;border-color:#3A332A;color:#F2EAD9}
+    .saved-msg.notice-test,.saved-msg.notice-error{border-color:#E39A76}
+    .footer a{color:#B7A98F}
+  }
+</style>
+</head>
+<body>
+
+<main class="sheet"><div class="letter">
+
+  <table class="masthead" role="presentation"><tr>
+    <td class="wordmark">DataEngineer Hub<i>.</i></td>
+    <td class="mast-meta">Preferences</td>
+  </tr></table>
+  <hr class="rule">
+
+  <p class="kicker">Your letter, your terms</p>
+  <h1>How often, and about what?</h1>
+  <p class="standfirst">Change anything here and it applies from the next send. No dark patterns, no guilt-trip copy.</p>
+  <p class="who">Preferences for <b>{{email}}</b> · current setting: <b>{{current_frequency_label}}</b><br>Reached from your welcome letter or the footer of any email. No account, no password.</p>
+
+  <!-- NOTICE:START - server renders this block only when there is a notice
+       (saved confirmation, TEST-preview warning, or an error) -->
+  <p class="saved-msg{{notice_class}}" role="status">{{notice_message}}</p>
+  <!-- NOTICE:END -->
+
+  <form method="post" action="{{preferences_form_action}}" aria-label="Email preferences" autocomplete="off">
+    <input type="hidden" name="token" value="{{preferences_token}}">
+
+    <fieldset class="section" aria-describedby="freq-help">
+      <legend class="sec-label"><i>—</i>&nbsp; How often</legend>
+      <p class="sec-help" id="freq-help">One choice. Weekly-only readers never receive article emails.</p>
+
+      <label class="choice">
+        <input type="radio" name="frequency" value="weekly_only" {{checked_weekly_only}}>
+        <span class="c-title">Friday Weekly only</span><span class="c-badge">Default · Recommended</span>
+        <span class="c-desc">One brief every Friday: the week&rsquo;s guide and reads worth your time. Nothing else, ever.</span>
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="frequency" value="every_article" {{checked_every_article}}>
+        <span class="c-title">Every article, as it publishes</span>
+        <span class="c-desc">A letter for each new guide in your topics below. No Friday Weekly.</span>
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="frequency" value="both" {{checked_both}}>
+        <span class="c-title">Both</span>
+        <span class="c-desc">Article letters plus the Friday Weekly, for the keen. Deduplicated — a guide sent as an article letter is not repeated as a separate send.</span>
+      </label>
+    </fieldset>
+
+    <fieldset class="section" aria-describedby="topic-help">
+      <legend class="sec-label"><i>—</i>&nbsp; Topics you care about</legend>
+      <p class="sec-help" id="topic-help">Pick any. Article letters are filtered to these topics and Weekly picks lean toward them. Leaving all unpicked means &ldquo;send me the good stuff, whatever it is.&rdquo;</p>
+      <div class="pills">
+        <label class="pill"><input type="checkbox" name="topic[]" value="snowflake" {{checked_topic_snowflake}}> Snowflake</label>
+        <label class="pill"><input type="checkbox" name="topic[]" value="dbt" {{checked_topic_dbt}}> dbt</label>
+        <label class="pill"><input type="checkbox" name="topic[]" value="airflow" {{checked_topic_airflow}}> Airflow</label>
+        <label class="pill"><input type="checkbox" name="topic[]" value="sql" {{checked_topic_sql}}> SQL</label>
+        <label class="pill"><input type="checkbox" name="topic[]" value="spark" {{checked_topic_spark}}> Spark</label>
+        <label class="pill"><input type="checkbox" name="topic[]" value="kafka" {{checked_topic_kafka}}> Kafka</label>
+        <label class="pill"><input type="checkbox" name="topic[]" value="aws" {{checked_topic_aws}}> AWS</label>
+      </div>
+    </fieldset>
+
+    <p class="btn-row"><button class="btn" type="submit">Save preferences</button></p>
+    <p class="saved">Saving applies from the next send and confirms on this page. No extra confirmation email, unless the address itself changes.</p>
+  </form>
+
+  <p class="danger">Done for good? <a href="{{unsubscribe_url}}">Unsubscribe from everything</a> — one confirmation click on the next page, immediate after that, no exit survey. You can resubscribe any time; the archive stays free either way.</p>
+
+  <div class="footer"><p style="margin:0;">DataEngineer Hub<br>{{postal_address}}</p></div>
+
+</div></main>
+
+</body>
+</html>

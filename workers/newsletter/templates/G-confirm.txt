@@ -1,0 +1,38 @@
+DATAENGINEER HUB - CONFIRM YOUR SUBSCRIPTION
+One tap and you're in, {{first_name}}.
+
+Confirm this email address and the next Data Stack Weekly lands
+on Friday. Your first issue arrives this Friday.
+
+You asked to subscribe on dataengineerhub.blog. Confirming proves
+this inbox is yours, keeps bots off the list, and starts your
+subscription - nothing is sent until you tap the button.
+
+Confirm my subscription: {{confirm_url}}
+
+WHAT HAPPENS NEXT
+1. A welcome email, immediately. Start-here paths for guides,
+practice, tools, dictionary terms and skills - so the archive is
+useful from day one, not just the next issue.
+2. Data Stack Weekly, every Friday. One cover story, short
+reads, a shelf to keep, one practice question, and at most one
+clearly labelled sponsor.
+3. Article alerts, only if you choose them. New-article emails
+are a separate preference. Weekly-only is a perfectly good
+choice, and you can change it any time.
+
+DIDN'T ASK FOR THIS?
+Ignore this email and nothing happens - no subscription, no
+further messages. The confirmation link expires in
+{{confirm_expiry_label}}, and an unconfirmed address is never
+added to the list. If someone keeps entering your address, reply
+and tell me.
+
+----------------------------------------------------------------
+DataEngineer Hub
+Manage preferences: {{preferences_url}}
+Unsubscribe: {{unsubscribe_url}}
+View in browser: {{view_in_browser_url}}
+You are receiving this because this address was entered on
+dataengineerhub.blog.
+{{postal_address}}

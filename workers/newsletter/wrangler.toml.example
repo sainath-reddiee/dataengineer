@@ -1,8 +1,14 @@
 # EXAMPLE ONLY — copy to wrangler.toml at build time with real IDs.
 # Nothing here deploys: no account, database, queue or route exists yet.
+# Shadow rules: workers_dev = false, NO routes, mode = "test", dispatch
+# paused by migration seed. Route/DNS/LIVE are separate owner flips.
 name = "dehub-newsletter"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = false
+
+[observability]
+enabled = true
 
 [vars]
 # Env override wins over stored mode; keep "test" until owner LIVE flip.
@@ -29,11 +35,22 @@ max_retries = 3
 max_concurrency = 1
 dead_letter_queue = "dehub-newsletter-dispatch-dlq"
 
+# DLQ consumer: uncomment at build time so dead letters are inspected,
+# never silently dropped. Do NOT point it at the dispatch handler.
+# [[queues.consumers]]
+# queue = "dehub-newsletter-dispatch-dlq"
+# max_batch_size = 10
+# max_retries = 0
+
 [triggers]
 crons = ["*/5 * * * *"]
 
-# Secrets (wrangler secret put, never in this file / D1):
-#   ADMIN_TOKEN        gate/seed API bearer (Access replaces this at build)
-#   NL_TOKEN_SECRET    HMAC for test1./view1. signed tokens
-#   SES_ACCESS_KEY_ID / SES_SECRET_ACCESS_KEY  scoped ses:SendEmail only
-#   SNS_TOPIC_ARN      allowlist for SES event intake
+# Routes: NONE in shadow. At Flip 1 (separate approval) the API path is
+# bound on the zone, e.g.:
+# [[routes]]
+# pattern = "dataengineerhub.blog/api/newsletter/*"
+# zone_name = "dataengineerhub.blog"
+
+# Secrets (wrangler secret put, never in this file / D1) — names only,
+# see docs/SECRETS.md: ADMIN_TOKEN, NL_TOKEN_SECRET, SES_ACCESS_KEY_ID,
+# SES_SECRET_ACCESS_KEY, SES_SESSION_TOKEN (optional), SNS_TOPIC_ARN.
