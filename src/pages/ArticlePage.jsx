@@ -131,12 +131,8 @@ export const optimizeInlineArticleImages = (html) => {
     const srcMatch = attrs.match(/\bsrc=["']([^"']+)["']/i);
     const src = srcMatch ? srcMatch[1] : '';
 
-    // 1. Modern format: request WebP on Jetpack Photon (i0.wp.com) images when not specified
-    if (src && /i\d\.wp\.com\//i.test(src) && !/[?&]format=/i.test(src)) {
-      const sep = src.includes('?') ? '&' : '?';
-      const nextSrc = `${src}${sep}format=webp`;
-      attrs = attrs.replace(/\bsrc=["'][^"']+["']/i, `src="${nextSrc}"`);
-    }
+    // 1. Phase 2: media-host keys already encode format/geometry
+    // (original or -<W>w/-<W>x<H>.webp variant). No Photon params manufactured.
 
     // 2. Lazy-load below-the-fold inline images and decode off main thread
     if (!/\bloading=/i.test(attrs)) {

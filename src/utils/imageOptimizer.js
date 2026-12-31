@@ -16,40 +16,23 @@ export function optimizeWordPressImage(url, options = {}) {
 
   try {
     const urlObj = new URL(url);
-    
-    // Check if it's a WordPress image
+
+    // Phase 2 media host: keys are immutable originals/variants in R2.
+    // Never add Photon geometry, never mangle the filename.
+    if (urlObj.hostname === 'media.dataengineerhub.blog') return url;
+
+    // Legacy Photon / app-host uploads (pre-rewrite only): strip every
+    // geometry param so a stale fit/resize/crop/h can never leak through.
     if (urlObj.hostname.includes('wp.com') || url.includes('wp-content/uploads')) {
-      
-      // For WordPress.com hosted images
+      for (const k of ['fit', 'resize', 'crop', 'h', 'ssl']) {
+        urlObj.searchParams.delete(k);
+      }
       if (urlObj.hostname.includes('wp.com')) {
-        // Add query parameters for optimization
         urlObj.searchParams.set('w', width);
         urlObj.searchParams.set('quality', quality);
-        if (format === 'webp') {
-          urlObj.searchParams.set('format', 'webp');
-        }
-        return urlObj.toString();
+        if (format === 'webp') urlObj.searchParams.set('format', 'webp');
       }
-      
-      // For self-hosted WordPress
-      // Request smaller size if available
-      const sizeMap = {
-        300: 'thumbnail',
-        768: 'medium',
-        1024: 'large'
-      };
-      
-      const closestSize = Object.keys(sizeMap)
-        .map(Number)
-        .find(size => size >= width) || 1024;
-      
-      // Try to use WordPress image sizes
-      const optimizedUrl = url.replace(
-        /\.(?:jpg|jpeg|png)$/i,
-        `-${closestSize}x${closestSize}.$&`
-      );
-      
-      return optimizedUrl;
+      return urlObj.toString();
     }
     
     return url;

@@ -482,10 +482,17 @@ export function ensureAbsoluteUrl(url) {
  * Get image URL (ensure absolute)
  */
 export function getImageUrl(image) {
-  // og:image must be a raster scrapers render, on the main domain.
-  if (!image || /\.svg(\?|$)/i.test(image) || image.includes('app.dataengineerhub.blog')) {
+  // og:image must be a raster scrapers render. Phase 2: media-host
+  // ORIGINALS only -- a -<W>w.webp / -<W>x<H>.webp variant maps back to
+  // its parent original; app-host/Photon/SVG fall back to the generic card.
+  if (!image || /\.svg(\?|$)/i.test(image)
+      || image.includes('app.dataengineerhub.blog')
+      || /i\d\.wp\.com/i.test(image)) {
     return SITE_CONFIG.ogImage.url;
   }
+  const mediaVariant = image.match(
+    /^(https:\/\/media\.dataengineerhub\.blog\/wp-content\/uploads\/.+?\.(?:png|jpe?g|gif|webp))-(?:\d+w|\d+x\d+)\.webp$/i);
+  if (mediaVariant) return mediaVariant[1];
   return ensureAbsoluteUrl(image);
 }
 

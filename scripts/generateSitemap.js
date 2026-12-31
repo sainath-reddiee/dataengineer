@@ -23,6 +23,11 @@ import { warnSeedFallback } from './lib/seedFreshness.js';
 import { isMergedAwayTagSlug, tagSlugsForCanonical } from '../src/data/tagMerges.js';
 import { SITEMAP_SECTION_FLOORS, TOTAL_FLOOR } from './lib/sitemapFloors.js';
 const WP_SEED_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'wp-seed');
+// Phase 2: media-host ORIGINALS for feed/sitemap (never Photon/app uploads).
+const toMediaOriginal = (u) => !u ? u : u
+  .replace(/^https?:\/\/i[0-9]\.wp\.com\/app\.dataengineerhub\.blog\/(wp-content\/uploads\/[^?\s"<>]+)(?:\?[^\s"<>]*)?$/i, 'https://media.dataengineerhub.blog/$1')
+  .replace(/^https?:\/\/app\.dataengineerhub\.blog\/(wp-content\/uploads\/[^?\s"<>]+)(?:\?[^\s"<>]*)?$/i, 'https://media.dataengineerhub.blog/$1');
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -618,7 +623,7 @@ async function generateSitemap() {
       // Extract featured image URL from _embedded if available
       let imageUrl = null;
       if (post._embedded && post._embedded['wp:featuredmedia'] && post._embedded['wp:featuredmedia'][0]) {
-        imageUrl = post._embedded['wp:featuredmedia'][0].source_url;
+        imageUrl = toMediaOriginal(post._embedded['wp:featuredmedia'][0].source_url);
       }
 
       if (isAnnouncementPost(post)) announcementCount++;

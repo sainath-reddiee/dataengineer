@@ -7,6 +7,11 @@ import { isExcludedArticleSlug } from '../src/data/excludedSlugs.js';
 import { countArticleIndexableWords } from '../src/utils/articleIndexableWords.js';
 import { MIN_INDEXABLE_WORD_COUNT } from '../src/data/thinTags.js';
 import { mergeSeedOnlyPosts, isSeedCanonical } from './lib/seedOnlyPosts.js';
+// Phase 2: media-host ORIGINALS for feed/sitemap (never Photon/app uploads).
+const toMediaOriginal = (u) => !u ? u : u
+  .replace(/^https?:\/\/i[0-9]\.wp\.com\/app\.dataengineerhub\.blog\/(wp-content\/uploads\/[^?\s"<>]+)(?:\?[^\s"<>]*)?$/i, 'https://media.dataengineerhub.blog/$1')
+  .replace(/^https?:\/\/app\.dataengineerhub\.blog\/(wp-content\/uploads\/[^?\s"<>]+)(?:\?[^\s"<>]*)?$/i, 'https://media.dataengineerhub.blog/$1');
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -173,7 +178,7 @@ function buildRSSFeed(posts) {
         // Get featured image
         let imageUrl = '';
         if (post._embedded?.['wp:featuredmedia']?.[0]?.source_url) {
-            imageUrl = post._embedded['wp:featuredmedia'][0].source_url;
+            imageUrl = toMediaOriginal(post._embedded['wp:featuredmedia'][0].source_url);
         }
 
         return `    <item>
