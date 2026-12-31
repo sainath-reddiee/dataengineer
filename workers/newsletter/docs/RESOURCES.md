@@ -4,7 +4,7 @@ Nothing below exists yet. Creating any of it is a separate owner-approved
 step (spend/signup/flip gates in the Phase 3 packet). This file is the
 build order so the shadow can be stood up without improvising.
 
-## Cloudflare (one account, Workers Paid decision pending)
+## Cloudflare (one account, Workers Free — no Workers Paid)
 
 | Resource | Name | Notes |
 |---|---|---|
@@ -17,14 +17,21 @@ build order so the shadow can be stood up without improvising.
 | Route | `dataengineerhub.blog/api/newsletter/*` | Flip 1 only, never in shadow |
 | Shadow routes | `dataengineerhub.blog/shadow/*` | origin-blocked subscribe/checkout; own approved enablement only, `SHADOW_ENABLED=false` + `DODO_PRODUCTS_ACTIVE=false` until then |
 
-## AWS (SES gates 0/9 — no signup yet)
+## AWS SES (production approved, ap-south-1 — 31 Dec 2026)
+
+SES production access is approved in `ap-south-1`; DKIM and custom
+MAIL FROM (bounce) DNS are done and a seed message reached the inbox.
+Sender everywhere: `DataEngineer Hub <sainath@dataengineerhub.blog>`
+(display name forced in `src/policy.js` `clampSettings` + seed 0002).
+No Brevo anywhere in this send path. Payment stays later except SES
+(~$0 at current list size); no Workers Paid.
 
 | Resource | Name | Notes |
 |---|---|---|
-| SES identity | sending subdomain (owner pick, gate 0) | region `ap-south-1` |
+| SES identity | `dataengineerhub.blog` | region-locked `ap-south-1` in code |
 | Configuration set | `dehub-newsletter-prod` | event publishing to SNS |
-| SNS topic | ARN → `SNS_TOPIC_ARN` secret | bounce/complaint/delivery events |
-| IAM user/role | scoped `ses:SendEmail` only | keys → Worker secrets |
+| SNS topic | ARN → `SNS_TOPIC_ARN` secret (name only here) | bounce/complaint/delivery → suppression handler |
+| IAM user/role | scoped `ses:SendEmail` only | keys → Worker secrets, names only in repo |
 
 ## Shadow build order (each step separately approved)
 

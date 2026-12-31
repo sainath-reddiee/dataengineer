@@ -1,6 +1,7 @@
 // SNS signature verification + SES event parsing (Workers + Node, WebCrypto).
 // Built + unit-tested offline 30 Dec 2026 with signed synthetic fixtures;
-// NOT yet proven against a real SNS topic (none exists; no AWS account).
+// SES production is approved (ap-south-1); a real SNS topic wiring +
+// simulator bounce/complaint proof is still owed before any LIVE flip.
 //
 // Trust model (AWS-prescribed): the signing cert is fetched over TLS from a
 // URL whose host must be sns.<topic-region>.amazonaws.com(.cn) and whose

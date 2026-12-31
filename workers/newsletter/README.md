@@ -6,6 +6,12 @@ audit workspace). **Skeleton only:
 nothing deployed, no account/queue/database created, nothing sent.**
 Seeded defaults are `mode=test` + `dispatch_paused=true`; LIVE and
 unpause are separate owner-approved flips after cutover proof.
+Sender everywhere is `DataEngineer Hub <sainath@dataengineerhub.blog>`
+(owner-fixed 31 Dec 2026, forced in `clampSettings`). SES production
+is approved in `ap-south-1` with DKIM + custom MAIL FROM (bounce) DNS
+done and a seed in inbox; no Brevo, no Workers Paid (free tier),
+payment later except SES (~$0). This tree stays inert shadow: no
+deploy, no route, no credentials, no send from this code.
 
 ## Layout
 - `migrations/0001_init.sql` — 11 tables (subscribers, candidates, queue,
@@ -40,7 +46,8 @@ unpause are separate owner-approved flips after cutover proof.
    Tests: `test/ses-sns.test.js` 9 new (29/29 total), SigV4 + SNS canonical
    string recomputed independently, runtime-generated signing cert.
    **Proves offline logic only** — no real identity, topic, simulator, or
-   send has been exercised; SES truth gate stays 0/9 fully green.
+   send from this Worker has been exercised (SES account-level seed
+   proof is separate); SNS simulator proof still owed pre-flip.
 
 ## Deliberately NOT built here (build-time work, fail-closed stubs)
 3. **Editorial rich E/D/G templates**: renderer is payload `{{vars}}` +
@@ -68,9 +75,10 @@ logic only, nothing about live D1/SES/SNS. Inert in this repo: no real
 the site build, and `workers/**` is outside the deploy workflow's path
 filter, so landing this triggers no deploy. At cutover, apply migrations
 0001 -> 0002 -> 0003 **before** first deploy of this code (0003 adds the
-SES-event claim columns the code references). Workers Paid / SES signup,
-secrets (`wrangler secret put` only), DNS and the LIVE flip remain
-separate owner-approved steps; mode stays `test`, dispatch paused.
+SES-event claim columns the code references). Secrets
+(`wrangler secret put` only, names in docs/SECRETS.md), any route/DNS
+flip and the LIVE flip remain separate owner-approved steps; mode
+stays `test`, dispatch paused. No Workers Paid, no Brevo.
 
 ## Deploy-ready shadow build (31 Dec 2026, Agent1 Phase 3)
 

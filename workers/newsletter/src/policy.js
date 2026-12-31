@@ -12,6 +12,12 @@ export const TRANSITIONS = {
   friday_only: ['expired'],
   coalesced: [], sent: [], rejected: [], expired: [],
 };
+// Owner-fixed sender identity (31 Dec 2026): every send path reads
+// settings through clampSettings, so forcing it here makes the From
+// display name identical for confirm/welcome/Weekly/article/admin mail,
+// whatever a stale/imported settings row carries.
+export const FROM_NAME = 'DataEngineer Hub';
+export const FROM_EMAIL = 'sainath@dataengineerhub.blog';
 export const normFrequency = (f) => FREQUENCIES.includes(f) ? f : 'weekly_only'; // fail closed
 export const normTopics = (t) => [...new Set((Array.isArray(t) ? t : []).filter((x) => TOPICS.includes(x)))];
 export const parseJson = (s, fallback) => { try { return s ? JSON.parse(s) : fallback; } catch { return fallback; } };
@@ -65,6 +71,8 @@ const hourOr = (v, dflt) => {
 };
 export const clampSettings = (s) => ({
   ...s,
+  from_name: FROM_NAME, from_email: FROM_EMAIL,
+  reply_to: isEmail(s.reply_to || '') ? s.reply_to : FROM_EMAIL,
   daily_cap: Math.min(1000, Math.max(1, parseInt(s.daily_cap, 10) || 250)),
   batch_size: Math.min(100, Math.max(1, parseInt(s.batch_size, 10) || 40)),
   // Negative/huge expiry once made confirm links dead-on-arrival or

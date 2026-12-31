@@ -14,8 +14,11 @@ export const transientError = (m = 'ses_throttle') => Object.assign(new Error(m)
 export const permanentError = (m = 'ses_rejected') => Object.assign(new Error(m), { permanent: true });
 
 // ---- SES adapter (SESv2 SendEmail, SigV4, WebCrypto only: Workers + Node) ----
-// Built + unit-tested offline 30 Dec 2026 with an injected fetch; NOT yet
-// proven against a real identity/sandbox (no AWS account, DNS, or send).
+// Built + unit-tested offline 30 Dec 2026 with an injected fetch. SES
+// production access is approved in ap-south-1 with DKIM + custom MAIL
+// FROM (bounce) DNS done and a seed delivered to inbox (31 Dec 2026);
+// this Worker path itself is still inert shadow: no credentials here,
+// no deploy, no send from this code until the owner flip.
 // Config (env / wrangler secrets, never in D1 or this repo):
 //   SES_ACCESS_KEY_ID / SES_SECRET_ACCESS_KEY  (scoped ses:SendEmail only)
 //   SES_SESSION_TOKEN      optional, for temporary credentials
