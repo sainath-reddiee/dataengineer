@@ -9,12 +9,13 @@ build order so the shadow can be stood up without improvising.
 | Resource | Name | Notes |
 |---|---|---|
 | Worker | `dehub-newsletter` | `workers_dev = false`, no routes in shadow |
-| D1 database | `dehub-newsletter` | binding `DB`; migrations 0001→0002→0003→0004 before first deploy |
+| D1 database | `dehub-newsletter` | binding `DB`; migrations 0001→0002→0003→0004→0005 before first deploy |
 | Queue | `dehub-newsletter-dispatch` | binding `DISPATCH_QUEUE`; consumer max_concurrency 1 (single sender) |
 | Queue (DLQ) | `dehub-newsletter-dispatch-dlq` | inspect-only consumer at build time |
 | Cron trigger | `*/5 * * * *` | lease + enqueue; no-ops while mode=test/paused |
 | Access application | admin API path | replaces `ADMIN_TOKEN` bearer at build time |
 | Route | `dataengineerhub.blog/api/newsletter/*` | Flip 1 only, never in shadow |
+| Shadow routes | `dataengineerhub.blog/shadow/*` | origin-blocked subscribe/checkout; own approved enablement only, `SHADOW_ENABLED=false` + `DODO_PRODUCTS_ACTIVE=false` until then |
 
 ## AWS (SES gates 0/9 — no signup yet)
 
@@ -29,7 +30,7 @@ build order so the shadow can be stood up without improvising.
 
 1. Create D1 + queues; copy `wrangler.toml.example` → `wrangler.toml`,
    fill `database_id` (the only REPLACE_ME).
-2. `wrangler d1 migrations apply dehub-newsletter` (0001→0004; seed is
+2. `wrangler d1 migrations apply dehub-newsletter` (0001→0005; seed is
    mode=test + dispatch_paused=true).
 3. Importer rehearsal: export PHP tables → `scripts/import-mysql.mjs
    --dry-run --expect counts.json` → zero-diff by kind → `--emit-sql` →

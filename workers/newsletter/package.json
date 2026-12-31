@@ -3,7 +3,7 @@
   "name": "dehub-newsletter-worker",
   "private": true,
   "scripts": {
-    "check": "node --check src/worker.js && node --check src/newsletter.js && node --check src/template-renderer.js && node --check scripts/import-mysql.mjs",
+    "check": "node --check src/worker.js && node --check src/newsletter.js && node --check src/shadow.js && node --check src/template-renderer.js && node --check scripts/import-mysql.mjs",
     "test": "node --test test/*.test.js",
     "build:templates": "node scripts/build-templates.mjs",
     "import:dry-run": "node scripts/import-mysql.mjs --dry-run"

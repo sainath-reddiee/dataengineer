@@ -16,6 +16,14 @@ DEHUB_NL2_MODE = "test"
 SITE_BASE = "https://dataengineerhub.blog"
 SES_REGION = "ap-south-1"
 SES_CONFIGURATION_SET = "dehub-newsletter-prod"
+# Origin-blocked shadow (src/shadow.js): master switch OFF. Flip only in an
+# owner-approved enablement (D1 bound+migrated, test signup verified).
+SHADOW_ENABLED = "false"
+# Dodo stub refuses until products are Active (live census 31 Dec 2026:
+# 8 products, Active 0). "true" alone still cannot sell: checkout also
+# needs the DODO_API_KEY secret, plan product ids, and a verified adapter.
+DODO_PRODUCTS_ACTIVE = "false"
+# CHECKOUT_PLANS_JSON = '[{"package":"sponsored-card","plan":"monthly","price_usd":39,"dodo_product_id":"REPLACE_AFTER_DODO_ACTIVE"}]'
 
 [[d1_databases]]
 binding = "DB"
@@ -50,7 +58,10 @@ crons = ["*/5 * * * *"]
 # [[routes]]
 # pattern = "dataengineerhub.blog/api/newsletter/*"
 # zone_name = "dataengineerhub.blog"
+# Origin-blocked shadow routes (/shadow/*) likewise bind only at their
+# own approved enablement, same-origin on the apex so no CORS is needed.
 
 # Secrets (wrangler secret put, never in this file / D1) — names only,
 # see docs/SECRETS.md: ADMIN_TOKEN, NL_TOKEN_SECRET, SES_ACCESS_KEY_ID,
-# SES_SECRET_ACCESS_KEY, SES_SESSION_TOKEN (optional), SNS_TOPIC_ARN.
+# SES_SECRET_ACCESS_KEY, SES_SESSION_TOKEN (optional), SNS_TOPIC_ARN,
+# DODO_API_KEY, DODO_WEBHOOK_SECRET (shadow checkout; unset = refuses).

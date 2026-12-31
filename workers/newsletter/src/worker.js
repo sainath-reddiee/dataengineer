@@ -7,6 +7,7 @@ import { SesTransport } from './transport.js';
 import { verifySnsMessage, confirmSnsSubscription, parseSesSnsEvent,
   SnsVerificationError } from './sns.js';
 import { isPreflight, preflightResponse, withCors } from './cors.js';
+import { handleShadow } from './shadow.js';
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj),
   { status, headers: { 'content-type': 'application/json' } });
@@ -31,6 +32,14 @@ async function handleFetchInner(req, env, transport, deps = {}) {
   const url = new URL(req.url), path = url.pathname, nl = engine(env, transport);
   try {
     if (path === '/health') return json({ ok: true, service: 'dehub-newsletter' });
+    // Origin-blocked shadow subscribe/checkout (shadow.js): inert unless
+    // SHADOW_ENABLED='true' + D1 + Dodo gates all pass; sends no email.
+    // createCheckoutSession is injected only in tests — production passes
+    // none, so checkout refuses until the Dodo contract + Active products
+    // are verified and the adapter is wired in an approved step.
+    if (path === '/shadow' || path.startsWith('/shadow/'))
+      return handleShadow(req, env, { rateLimit: (...a) => nl.rateLimit(...a),
+        createCheckoutSession: deps.createCheckoutSession });
     if (path === '/api/newsletter/subscribe' && req.method === 'POST') {
       const b = await body(req);
       if (b.website) return json({ success: true, pending: true }); // honeypot fake success

@@ -92,3 +92,40 @@ route, `workers_dev = false`, mode=test + dispatch paused.
 - `wrangler.toml.example` + `docs/RESOURCES.md` + `docs/SECRETS.md`
   (names only) — shadow build order and rollback.
 - Tests: `npm test` (offline, node:sqlite shim).
+
+## Origin-blocked shadow subscribe/checkout (31 Dec 2026, WS5)
+
+`src/shadow.js` integrates the standalone origin-shadow Worker into this
+inert Worker: if the Hostinger/WordPress origin is blocked, reading keeps
+serving from Pages but WP subscribe/checkout die — these are the
+pre-built replacements, contracts mirroring WordPress so the frontend
+swap is a base-URL change. **Still inert: no deploy, no route, no D1, no
+secrets, no frontend change, no email sent.**
+
+- `POST /shadow/subscribe` — pending row in the existing `subscribers`
+  table (one list of record; no `shadow_subscribers` side table, and
+  migration `0005_shadow_checkout.sql` adds only `shadow_orders` +
+  `shadow_webhook_events`). Honeypot fake-success, repeat = `already`
+  with no token rotation / no resurrection of unsubscribed or suppressed
+  rows, `confirm_expires` NULL so cron cannot sweep outage signups.
+  Sends no email; confirmation waits for the Phase-3 transport decision.
+- `GET /shadow/checkout/options`, `POST /shadow/checkout`,
+  `GET /shadow/checkout/status`, `POST /shadow/dodo-webhook`,
+  `GET /shadow/health` (gate states only). Plans/prices come from
+  `CHECKOUT_PLANS_JSON` config, never hard-coded.
+- Gates, all fail-closed: `SHADOW_ENABLED="false"` (example config),
+  D1 binding, and for checkout the **Dodo stub refuses until products
+  are Active** — `DODO_PRODUCTS_ACTIVE="false"` (live census 31 Dec
+  2026: 8 products, Active 0), plus `DODO_API_KEY` secret, plan product
+  id, and a verified adapter (production code wires none; tests inject
+  one). Refusal = `503 checkout_not_configured`, no order row, no
+  fabricated URL; adapter URLs must be `https://*.dodopayments.com`;
+  an order reaches `paid` only via the signature-verified, idempotent
+  webhook (signature scheme/event names still to verify against Dodo
+  docs at enablement).
+- Enablement (each step owner-approved): verify Dodo contract + Active
+  products → create/bind D1, apply migrations 0001→0005 → set plans +
+  secrets via `wrangler secret put` → deploy disabled with a same-origin
+  `/shadow/*` route → flip `SHADOW_ENABLED`, smoke test signup (pending,
+  no email) / options / test checkout / webhook replay → only then
+  point the frontend at it in a serialised, on-screen-verified push.

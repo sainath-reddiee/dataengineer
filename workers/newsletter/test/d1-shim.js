@@ -14,7 +14,8 @@ class Stmt {
 }
 export function makeDb() {
   const sqlite = new DatabaseSync(':memory:');
-  for (const f of ['0001_init.sql', '0002_seed_settings.sql', '0003_ses_event_claim.sql'])
+  for (const f of ['0001_init.sql', '0002_seed_settings.sql', '0003_ses_event_claim.sql',
+    '0004_subscriber_is_test.sql', '0005_shadow_checkout.sql'])
     sqlite.exec(readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
   const db = {
     prepare: (sql) => new Stmt(sqlite, sql),
