@@ -1,0 +1,39 @@
+# EXAMPLE ONLY — copy to wrangler.toml at build time with real IDs.
+# Nothing here deploys: no account, database, queue or route exists yet.
+name = "dehub-newsletter"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Env override wins over stored mode; keep "test" until owner LIVE flip.
+DEHUB_NL2_MODE = "test"
+SITE_BASE = "https://dataengineerhub.blog"
+SES_REGION = "ap-south-1"
+SES_CONFIGURATION_SET = "dehub-newsletter-prod"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dehub-newsletter"
+database_id = "REPLACE_ME"
+migrations_dir = "migrations"
+
+[[queues.producers]]
+binding = "DISPATCH_QUEUE"
+queue = "dehub-newsletter-dispatch"
+
+[[queues.consumers]]
+queue = "dehub-newsletter-dispatch"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 3
+max_concurrency = 1
+dead_letter_queue = "dehub-newsletter-dispatch-dlq"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+# Secrets (wrangler secret put, never in this file / D1):
+#   ADMIN_TOKEN        gate/seed API bearer (Access replaces this at build)
+#   NL_TOKEN_SECRET    HMAC for test1./view1. signed tokens
+#   SES_ACCESS_KEY_ID / SES_SECRET_ACCESS_KEY  scoped ses:SendEmail only
+#   SNS_TOPIC_ARN      allowlist for SES event intake

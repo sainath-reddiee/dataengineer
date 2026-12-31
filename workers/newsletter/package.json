@@ -1,0 +1,1 @@
+{"description":"DataEngineer Hub newsletter on Workers + D1 + Queues (skeleton, offline tests; no deploy)","name":"dehub-newsletter-worker","private":true,"scripts":{"check":"node --check src/worker.js && node --check src/newsletter.js","test":"node --test test/*.test.js"},"type":"module"}
