@@ -1,17 +1,13 @@
 // src/utils/fetchBlogArticleHTML.js
-// Fetches blog article content from WordPress API and constructs a complete HTML
-// document for SEO analysis. This bypasses the SPA shell problem where fetch()
-// returns the empty index.html instead of rendered article content.
-
-import { WORDPRESS_API_URL } from '../apiConfig.js';
-
-// Same DEV-relative base as wordpressApi/apiConfig: in dev this is a
-// same-origin /wp-json path via the Vite proxy, not a cross-origin
-// call from a non-allowlisted local origin.
-const WP_API = `${WORDPRESS_API_URL}/wp-json/wp/v2`;
+// Fetches blog article content from the build-generated runtime JSON
+// (public/data/runtime/posts/<slug>.json, Hostinger exit) and constructs a
+// complete HTML document for SEO analysis. This bypasses the SPA shell
+// problem where fetch() returns the empty index.html instead of rendered
+// article content. No WordPress call: the runtime record keeps the WP REST
+// shape, so the fields below are unchanged.
 
 /**
- * If the URL is a blog article, fetches from WordPress API and returns
+ * If the URL is a blog article, fetches the runtime record and returns
  * a fully-formed HTML string with meta tags, OG tags, canonical, and content.
  * Returns null if the URL is not a blog article or fetch fails.
  */
@@ -23,13 +19,11 @@ export async function fetchBlogArticleHTML(url) {
   const slug = match[1];
 
   try {
-    const response = await fetch(`${WP_API}/posts?slug=${slug}&_embed&_fields=id,slug,title,content,excerpt,date,modified,_embedded`);
+    const response = await fetch(`/data/runtime/posts/${encodeURIComponent(slug)}.json`);
     if (!response.ok) return null;
 
-    const posts = await response.json();
-    if (!posts || posts.length === 0) return null;
-
-    const post = posts[0];
+    const post = await response.json();
+    if (!post || !post.slug) return null;
     const title = (post.title?.rendered || '').replace(/<[^>]*>/g, '');
     const content = post.content?.rendered || '';
     const excerpt = (post.excerpt?.rendered || '').replace(/<[^>]*>/g, '').trim();

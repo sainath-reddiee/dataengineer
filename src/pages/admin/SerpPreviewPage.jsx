@@ -43,7 +43,7 @@ export function SerpPreviewPage() {
 
             let html;
 
-            // For blog articles, fetch from WordPress API directly
+            // For blog articles, fetch runtime article JSON directly
             const wpHTML = await fetchBlogArticleHTML(finalUrl);
             if (wpHTML) {
                 html = wpHTML;

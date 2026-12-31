@@ -1,4 +1,4 @@
-﻿// src/pages/admin/ReadabilityPage.jsx
+// src/pages/admin/ReadabilityPage.jsx
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, Loader2, AlertTriangle, CheckCircle } from 'lucide-react';
@@ -32,13 +32,14 @@ export function ReadabilityPage() {
         setError('');
         setResult(null);
         try {
-            const res = await fetch(`https://app.dataengineerhub.blog/wp-json/wp/v2/posts?slug=${encodeURIComponent(selected)}&_fields=content`);
-            if (!res.ok) throw new Error(`WordPress API returned HTTP ${res.status}`);
-            const posts = await res.json();
-            if (!Array.isArray(posts) || posts.length === 0) {
+            // Runtime static JSON (Hostinger exit): same record shape, no WP call.
+            const res = await fetch(`/data/runtime/posts/${encodeURIComponent(selected)}.json`);
+            if (!res.ok) throw new Error(`Article data returned HTTP ${res.status}`);
+            const post = await res.json();
+            if (!post?.content?.rendered) {
                 throw new Error('Article not found');
             }
-            const analysis = analyzeReadability(posts[0].content.rendered);
+            const analysis = analyzeReadability(post.content.rendered);
             setResult(analysis);
         } catch (err) {
             console.error(err);

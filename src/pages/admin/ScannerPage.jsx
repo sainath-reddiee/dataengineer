@@ -50,7 +50,7 @@ export function ScannerPage() {
         try {
             let html;
 
-            // For blog article URLs, fetch from WordPress API directly
+            // For blog article URLs, fetch runtime article JSON directly
             // (bypasses SPA shell issue)
             const wpHTML = await fetchBlogArticleHTML(finalUrl);
             if (wpHTML) {
