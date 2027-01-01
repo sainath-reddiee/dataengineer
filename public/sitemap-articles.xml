@@ -2529,4 +2529,12 @@
       <image:title>Structuring dbt Projects in Snowflake: The Definitive Guide</image:title>
     </image:image>
   </url>
+  <url>
+    <loc>https://dataengineerhub.blog/articles/data-stack-weekly-3-connect-the-agent-second/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <image:image>
+      <image:loc>https://dataengineerhub.blog/images/articles/data-stack-weekly-3-connect-the-agent-second-featured.svg</image:loc>
+      <image:title>Data Stack Weekly #3: Connect the Agent Second</image:title>
+    </image:image>
+  </url>
 </urlset>
