@@ -282,13 +282,14 @@ async function fetchAllCategories() {
         `${WORDPRESS_API_URL}/categories?per_page=100&page=${page}&_fields=id,slug,count`,
         { headers: { 'Accept': 'application/json', 'User-Agent': 'DataEngineerHub-Sitemap-Generator' } }
       );
-      if (!response.ok) break;
+      if (!response.ok) throw new Error(`HTTP ${response.status} categories: seed fallback`);
       const batch = await response.json();
       if (!Array.isArray(batch) || batch.length === 0) break;
       categories = categories.concat(batch);
       if (batch.length < 100) break;
     }
     const activeCategories = categories.filter(cat => cat.count > 0);
+    if (!activeCategories.length) return loadSeedTerms('categories');
 
     console.log(`✅ Total categories fetched: ${activeCategories.length}`);
     return activeCategories;
@@ -310,13 +311,14 @@ async function fetchAllTags() {
         `${WORDPRESS_API_URL}/tags?per_page=100&page=${page}&_fields=id,slug,count`,
         { headers: { 'Accept': 'application/json', 'User-Agent': 'DataEngineerHub-Sitemap-Generator' } }
       );
-      if (!response.ok) break;
+      if (!response.ok) throw new Error(`HTTP ${response.status} tags: seed fallback`);
       const batch = await response.json();
       if (!Array.isArray(batch) || batch.length === 0) break;
       tags = tags.concat(batch);
       if (batch.length < 100) break;
     }
     const activeTags = tags.filter(tag => tag.count > 0);
+    if (!activeTags.length) return loadSeedTerms('tags');
 
     console.log(`✅ Total tags fetched: ${activeTags.length}`);
     return activeTags;
