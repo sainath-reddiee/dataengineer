@@ -1,7 +1,7 @@
 # DataEngineer Hub - Full Content Index for LLMs
 
-> Last generated: 2026-12-29
-> Total pages: 4340 across 33 sections
+> Last generated: 2027-01-01
+> Total pages: 4341 across 33 sections
 
 - [Main Website](https://dataengineerhub.blog): Official platform
 - [Compact LLM Context](https://dataengineerhub.blog/llms.txt): Summary context file
@@ -18,7 +18,7 @@ each with its canonical URL and a one-line summary.
 
 - [DataEngineer Hub: Guides, Tools, Concepts & Practice for Data Engineers](https://dataengineerhub.blog/): Guides, tools, concepts and practice across Snowflake, dbt, Airflow, Spark, Kafka, AWS and the modern data stack — explained the way they behave on a real pipeline, not in vendor documentation.
 
-## Articles (317 pages)
+## Articles (318 pages)
 
 - [All Articles](https://dataengineerhub.blog/articles/): Every DataEngineer Hub article: Snowflake, dbt, SQL, Airflow and pipeline production write-ups.
 - [Where Cortex Belongs in a Medallion Architecture — and What It Costs per Row](https://dataengineerhub.blog/articles/cortex-medallion-architecture-cost-per-row-snowflake/): Put Snowflake Cortex enrichment in Silver, enrich each row once, and price it per row: token maths, a labelled illustrative AI_CLASSIFY example, and the reprocessing multiplier that quietly multiplies the bill.
@@ -124,12 +124,12 @@ each with its canonical URL and a one-line summary.
 - [Snowflake AI_PARSE_DOCUMENT: Full Guide 2026](https://dataengineerhub.blog/articles/snowflake-parse-document-complete-guide-2026/): Why Document Processing Matters in 2026 Enterprises store approximately 80-90% of their business data in unstructured formats—PDFs, Word documents, scanned images, contracts, invoices, and reports. Yet most enterprise…
 - [Snowflake Cortex Cost 2026: The Definitive Expert’s Guide](https://dataengineerhub.blog/articles/snowflake-cortex-cost-comparison/): Snowflake Cortex AI matured significantly between 2023-2026, expanding from simple LLM functions to a comprehensive AI platform with AISQL, Cortex Search, Cortex Analyst, Document AI, and Agents. As adoption accelerates,
 - [Snowflake Streams & Tasks: SCD2 Pipeline Guide](https://dataengineerhub.blog/articles/snowflake-streams-tasks-pipeline-guide/): The Night Everything Broke (And How Streams Saved Me) It was 2 AM on a Tuesday. My phone was buzzing non-stop. Our nightly ETL job had failed—again. This time, it
-- [Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026](https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/): Why Snowflake Costs Spiral Out of Control If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments
+- [Snowflake Cost Optimization: 12 Proven Techniques (2026)](https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/): Snowflake cost optimization techniques that hold up in production: warehouse tuning, query optimization and storage strategies, with SQL examples and a measure-first method for finding your real cost drivers.
 - [Snowflake Query Optimization: What Actually Works in 2026](https://dataengineerhub.blog/articles/snowflake-query-optimization-guide-2026/): I’ve been working with Snowflake for the past three years, and honestly, query optimization used to keep me up at night. Our monthly bills were climbing, queries were timing out,
 - [Snowflake Interview Questions and Answers 2026](https://dataengineerhub.blog/articles/snowflake-interview-questions-answers-2026/): Last year, I interviewed for a Senior Data Engineer role at three different companies. All three used Snowflake heavily. All three asked completely different questions. The first interview? They grilled
 - [Snowflake Cortex AI and AI_COMPLETE: SQL Tutorial](https://dataengineerhub.blog/articles/snowflake-cortex-ai-complete-guide-2026/): Why I Started Exploring Snowflake Cortex AI Three months ago, I was sitting in a meeting where someone asked, “Can we analyze sentiment in these 50,000 customer reviews?” My immediate
 - [Build a Meeting Notes RAG in Snowflake: AI-Powered Meeting Intelligence System](https://dataengineerhub.blog/articles/meeting-notes-rag-snowflake-ai-assistant/): The Problem We All Face (And Nobody Talks About) You know that feeling when someone asks “What did we decide about the API redesign?” and you’re frantically scrolling through three
-- [Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass](https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/): Prepare for the Snowflake GES-C01 exam with realistic practice questions. Master Snowflake Cortex, LLMs, and RAG pipelines to get certified in 2025.
+- [Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass](https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/): A study guide for Snowflake’s SnowPro Specialty: Generative AI certification — what the exam tests, a domain-by-domain study map, original scenario questions and a four-week plan. Exam versions move, so confirm the…
 - [Snowflake OpenFlow vs Fivetran: Ingestion Compared](https://dataengineerhub.blog/articles/snowflake-openflow-ai-data-ingestion-guide/): I’ll be honest – when I first saw the OpenFlow announcement at Snowflake BUILD, my initial reaction was “Great, another data pipeline tool.” We already have dbt, Airflow, Fivetran, and
 - [Build RAG in Snowflake: Complete Cortex Search Guide](https://dataengineerhub.blog/articles/build-rag-snowflake-cortex-search-guide/): When I first heard about building Retrieval-Augmented Generation (RAG) systems directly in Snowflake, I was skeptical that a data warehouse could handle AI workloads this cleanly. After many hours experimenting
 - [7 Ways to Cut Snowflake Cortex AI Costs 2026](https://dataengineerhub.blog/articles/snowflake-cortex-aisql-query-optimization-guide/): Modern data architectures are evolving rapidly, and Snowflake Cortex AISQL is at the forefront of this change. It lets you query unstructured data—files, images, and text—directly using SQL enhanced with
@@ -337,6 +337,7 @@ each with its canonical URL and a one-line summary.
 - [The In-Demand Data Engineer in the AI Age: An India and Snowflake Cortex Lens](https://dataengineerhub.blog/articles/in-demand-data-engineer-ai-age-india-snowflake-cortex/): Pipelines are automating; definitions, governance, evaluation, and cost ownership are not. The skill stack and portfolio checklist for India data engineers working with Snowflake Cortex.
 - [dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents](https://dataengineerhub.blog/articles/dbt-mcp-server-snowflake-semantic-layer/): What the dbt MCP server exposes to agents — lineage, model health and Semantic Layer metrics — how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.
 - [Data Stack Weekly #2: Inventory Is Not Authority](https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/): Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the…
+- [Data Stack Weekly #3: Connect the Agent Second](https://dataengineerhub.blog/articles/data-stack-weekly-3-connect-the-agent-second/): Issue #3: connect the agent second — dbt MCP, serving contracts, medallion tests, refactor, reruns.
 
 ## Data Stack Weekly (1 pages)
 

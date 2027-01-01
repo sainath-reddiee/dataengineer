@@ -824,8 +824,8 @@
     {
       "url": "https://dataengineerhub.blog/articles/snowflake-cost-optimization-techniques-2026/",
       "section": "articles",
-      "title": "Snowflake Cost Optimization: 12 Proven Techniques to Cut Your Bill by 40% in 2026",
-      "summary": "Why Snowflake Costs Spiral Out of Control If your Snowflake bill jumped 200% last quarter while data volume only grew 30%, you’re not alone. I’ve audited dozens of Snowflake environments",
+      "title": "Snowflake Cost Optimization: 12 Proven Techniques (2026)",
+      "summary": "Snowflake cost optimization techniques that hold up in production: warehouse tuning, query optimization and storage strategies, with SQL examples and a measure-first method for finding your real cost drivers.",
       "author": "Sainath Reddy"
     },
     {
@@ -860,7 +860,7 @@
       "url": "https://dataengineerhub.blog/articles/snowpro-specialty-gen-ai-practice-exams/",
       "section": "articles",
       "title": "Snowflake’s New GenAI Cert is Here—And I’ve Built Something to Help You Pass",
-      "summary": "Prepare for the Snowflake GES-C01 exam with realistic practice questions. Master Snowflake Cortex, LLMs, and RAG pipelines to get certified in 2025.",
+      "summary": "A study guide for Snowflake’s SnowPro Specialty: Generative AI certification — what the exam tests, a domain-by-domain study map, original scenario questions and a four-week plan. Exam versions move, so confirm the…",
       "author": "Sainath Reddy"
     },
     {
@@ -2306,17 +2306,17 @@
       "author": "Sainath Reddy"
     },
     {
-      "url": "https://dataengineerhub.blog/articles/data-stack-weekly-3-connect-the-agent-second/",
-      "section": "articles",
-      "title": "Data Stack Weekly #3: Connect the Agent Second",
-      "summary": "Issue #3: connect the agent second — dbt MCP, serving contracts, medallion tests, refactor, reruns.",
-      "author": "Sainath Reddy"
-    },
-    {
       "url": "https://dataengineerhub.blog/articles/data-stack-weekly-2-inventory-is-not-authority/",
       "section": "articles",
       "title": "Data Stack Weekly #2: Inventory Is Not Authority",
       "summary": "Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the…",
+      "author": "Sainath Reddy"
+    },
+    {
+      "url": "https://dataengineerhub.blog/articles/data-stack-weekly-3-connect-the-agent-second/",
+      "section": "articles",
+      "title": "Data Stack Weekly #3: Connect the Agent Second",
+      "summary": "Issue #3: connect the agent second — dbt MCP, serving contracts, medallion tests, refactor, reruns.",
       "author": "Sainath Reddy"
     },
     {
