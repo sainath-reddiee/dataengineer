@@ -1,9 +1,26 @@
 {
   "frontPagePosts": [
     {
+      "slug": "data-stack-weekly-3-connect-the-agent-second",
+      "title": "Data Stack Weekly #3: Connect the Agent Second",
+      "excerpt": "Issue #3: connect the agent second \u2014 dbt MCP, serving contracts, medallion tests, refactor, reruns.",
+      "date": "2027-01-01T12:30:00",
+      "category": "dbt",
+      "tags": [
+        {
+          "slug": "data-stack-weekly",
+          "name": "Data Stack Weekly"
+        }
+      ],
+      "image": "https://dataengineerhub.blog/images/articles/data-stack-weekly-3-connect-the-agent-second-featured.svg",
+      "imageAlt": "",
+      "author": "Sainath Reddy",
+      "readTime": "5 min read"
+    },
+    {
       "slug": "data-engineering-agent-skills",
-      "title": "I Built 60 Data Engineering Skills for AI Coding Agents — Here's Why, and What They Don't Do Yet",
-      "excerpt": "60 portable SKILL.md agent skills for data engineering — Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS — with guardrails, exact commands and verification steps. Free, MIT, install in one command.",
+      "title": "I Built 60 Data Engineering Skills for AI Coding Agents \u2014 Here's Why, and What They Don't Do Yet",
+      "excerpt": "60 portable SKILL.md agent skills for data engineering \u2014 Snowflake, dbt, Airflow, SQL, Spark, Kafka and AWS \u2014 with guardrails, exact commands and verification steps. Free, MIT, install in one command.",
       "date": "2026-12-27T12:00:00",
       "category": "AI",
       "tags": [
@@ -40,7 +57,7 @@
     {
       "slug": "data-stack-weekly-2-inventory-is-not-authority",
       "title": "Data Stack Weekly #2: Inventory Is Not Authority",
-      "excerpt": "Issue #2 of Data Stack Weekly: inventory is not authority — discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the Gold table.",
+      "excerpt": "Issue #2 of Data Stack Weekly: inventory is not authority \u2014 discovery lag, data-quality memory versus judgement, quarantine reconciliation, orchestration granularity, batch scoring as a table contract, and pricing the Gold table.",
       "date": "2026-12-25T19:30:00",
       "category": "dbt",
       "tags": [
@@ -73,7 +90,7 @@
     {
       "slug": "dbt-mcp-server-snowflake-semantic-layer",
       "title": "dbt MCP Server: Lineage, Model Health and Semantic Metrics for Agents",
-      "excerpt": "What the dbt MCP server exposes to agents — lineage, model health and Semantic Layer metrics — how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.",
+      "excerpt": "What the dbt MCP server exposes to agents \u2014 lineage, model health and Semantic Layer metrics \u2014 how it differs from the Snowflake MCP server, and the guardrails to set before connecting a client.",
       "date": "2026-12-24T12:30:00",
       "category": "Articles",
       "tags": [],
@@ -85,7 +102,7 @@
     {
       "slug": "cosmos-dbt-airflow-production-pattern",
       "title": "Cosmos for dbt + Airflow: A Production Pattern Without the Opaque Shell Task",
-      "excerpt": "How to run dbt from Airflow with Astronomer Cosmos — manifest handling, selectors, pools, retries, test placement and backfills, from a Snowflake/dbt practitioner's lab evaluation.",
+      "excerpt": "How to run dbt from Airflow with Astronomer Cosmos \u2014 manifest handling, selectors, pools, retries, test placement and backfills, from a Snowflake/dbt practitioner's lab evaluation.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
       "tags": [],
@@ -97,7 +114,7 @@
     {
       "slug": "elementary-dbt-observability-vs-sodacl",
       "title": "Elementary vs SodaCL: dbt Observability, Trending and Knowing Whether Data Drifted or Broke",
-      "excerpt": "Elementary's dbt-native observability and anomaly history compared with SodaCL's authored checks and gates — what each trends, what each misses, and how a Snowflake/dbt/SodaCL practitioner would combine them.",
+      "excerpt": "Elementary's dbt-native observability and anomaly history compared with SodaCL's authored checks and gates \u2014 what each trends, what each misses, and how a Snowflake/dbt/SodaCL practitioner would combine them.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
       "tags": [],
@@ -109,7 +126,7 @@
     {
       "slug": "data-quarantine-pattern-runbook-snowflake-dbt",
       "title": "The Data Quarantine Pattern: A Snowflake + dbt Runbook for Rows That Fail Validation",
-      "excerpt": "How to quarantine bad rows in Snowflake and dbt instead of dropping or promoting them — reason codes, reconciliation, replay, retention and the on-call runbook.",
+      "excerpt": "How to quarantine bad rows in Snowflake and dbt instead of dropping or promoting them \u2014 reason codes, reconciliation, replay, retention and the on-call runbook.",
       "date": "2026-12-23T15:50:00",
       "category": "Articles",
       "tags": [],
@@ -300,7 +317,7 @@
     {
       "slug": "what-is-microsoft-fabric-data-platform",
       "title": "What Is Microsoft Fabric? The Unified Data Platform, Explained Without the Pitch",
-      "excerpt": "Microsoft Fabric explained for data engineers: OneLake, lakehouse and warehouse, Data Factory, notebooks and Power BI in one SaaS platform — strengths, capacity pricing traps and lock-in questions.",
+      "excerpt": "Microsoft Fabric explained for data engineers: OneLake, lakehouse and warehouse, Data Factory, notebooks and Power BI in one SaaS platform \u2014 strengths, capacity pricing traps and lock-in questions.",
       "date": "2026-12-20T14:43:00",
       "category": "Articles",
       "tags": [
@@ -410,7 +427,7 @@
     },
     {
       "slug": "what-is-a-pivot-table",
-      "title": "What Is a Pivot Table? Rows, Columns and Values — From Excel to SQL",
+      "title": "What Is a Pivot Table? Rows, Columns and Values \u2014 From Excel to SQL",
       "excerpt": "Pivot tables explained for data engineers: how rows, columns, values and filters reshape flat data, Excel versus SQL PIVOT versus BI tools, common traps, and why the idea still matters.",
       "date": "2026-12-20T14:40:00",
       "category": "SQL",
@@ -480,7 +497,7 @@
     }
   ],
   "generatedAt": "2026-12-30T05:34:54.537Z",
-  "articles": 316,
+  "articles": 317,
   "reference": {
     "concepts": 101,
     "how-to": 439,
@@ -496,7 +513,7 @@
     {
       "slug": "sql-in-list-builder",
       "title": "SQL IN-List Builder",
-      "tagline": "List → quoted IN clause",
+      "tagline": "List \u2192 quoted IN clause",
       "domain": "sql",
       "href": "/tools/sql-in-list-builder"
     },
@@ -523,9 +540,9 @@
     }
   ],
   "latestWeekly": {
-    "slug": "data-stack-weekly-2-inventory-is-not-authority",
-    "title": "Data Stack Weekly #2: Inventory Is Not Authority",
-    "issue": 2,
-    "href": "/articles/data-stack-weekly-2-inventory-is-not-authority"
+    "slug": "data-stack-weekly-3-connect-the-agent-second",
+    "title": "Data Stack Weekly #3: Connect the Agent Second",
+    "issue": 3,
+    "href": "/articles/data-stack-weekly-3-connect-the-agent-second"
   }
 }
