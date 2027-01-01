@@ -4,7 +4,7 @@
 // max silent loss = 0. Intentional removal lowers floor in same commit
 // ("floor: <scope> <old> -> <new> (<reason>)"); growth ratchets up same PR.
 export const SITEMAP_SECTION_FLOORS = {
-  'sitemap-articles.xml': 317,
+  'sitemap-articles.xml': 318,
   'sitemap-interview.xml': 14,
   'sitemap-practice.xml': 2084,
   'sitemap-tools.xml': 121,
@@ -15,8 +15,8 @@ export const SITEMAP_SECTION_FLOORS = {
 };
 export const CHILD_FLOORS = SITEMAP_SECTION_FLOORS;
 export const CHILDREN = Object.keys(CHILD_FLOORS);
-export const TOTAL_FLOOR = 4340;
-export const GUIDES_FLOOR = 316;
+export const TOTAL_FLOOR = 4341;
+export const GUIDES_FLOOR = 317;
 export const INDEX_CHILD_COUNT = 8;
 export const DELTA_LIMITS = { totalRemoved: 10, perChildRemoved: 5 };
 export const REQUIRED_HUB_PATHS = ['/','/articles/','/tools/','/practice/','/how-to/','/errors/','/compare/','/reference/','/cheatsheets/','/interview-prep/','/concepts/','/glossary/','/technical-dictionary/'];
